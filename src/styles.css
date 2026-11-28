@@ -1883,3 +1883,33 @@ button:focus:not(:focus-visible), [role=button]:focus:not(:focus-visible) { outl
 .fill2 .btn .ico, .fill2 .btn svg { flex: none; width: 17px; height: 17px; transform: none; vertical-align: middle; }
 .fill2 .btn span { overflow: hidden; text-overflow: ellipsis; }
 .pickscroll { max-height: 340px; overflow-y: auto; margin-top: 6px; }
+
+/* 픽업 달력 (11/29 준희 추가, components/PickupCalendar.jsx) */
+.pcal-btn { margin-left: auto; white-space: nowrap; flex: none; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line2); background: #fff; font-size: 12.5px; font-weight: 600; color: var(--ink2); }
+.pcal-btn.on { background: var(--acc-bg); border-color: #EFA9B6; color: var(--acc-ink); }
+.pcal { margin-top: 10px; padding: 12px 10px 10px; border-radius: 16px; border: 1px solid var(--line2); background: #fff; box-shadow: var(--sh1); }
+.pcal-hd { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px; }
+.pcal-hd b { font-size: 15px; }
+.pcal-hd small { display: block; font-size: 11.5px; color: var(--mute); font-weight: 500; }
+.pcal-nav { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--line2); background: #fff; display: grid; place-items: center; color: var(--ink2); }
+.pcal-nav:disabled { opacity: 0.3; }
+.pcal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
+.pcal-dow { text-align: center; font-size: 11.5px; color: var(--mute); padding-bottom: 2px; }
+.pcal-dow.sun { color: var(--danger); }
+.pcal-d { aspect-ratio: 1 / 1.05; border-radius: 10px; border: 1px solid transparent; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; padding: 0; position: relative; }
+.pcal-d b { font-size: 14px; font-weight: 600; }
+.pcal-d em { font-style: normal; font-size: 9.5px; color: var(--faint); }
+.pcal-d.ok { background: var(--okbg); border-color: #cfe9da; }
+.pcal-d.ok b, .pcal-d.ok em { color: var(--ok); }
+.pcal-d.peak { background: var(--pink50); border-color: var(--pink200); }
+.pcal-d.peak b, .pcal-d.peak em { color: var(--rose); }
+.pcal-d.closed em, .pcal-d.full em { color: var(--mute); }
+.pcal-d.full b, .pcal-d.closed b { color: var(--faint); text-decoration: line-through; }
+.pcal-d.dim b { color: var(--faint); }
+.pcal-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--candle); }
+.pcal-d.on { background: var(--acc-ink); border-color: var(--acc-ink); }
+.pcal-d.on b, .pcal-d.on em { color: #fff; }
+.pcal-lg { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; padding: 0 4px; font-size: 11.5px; color: var(--ink2); }
+.pcal-lg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--line2); }
+.pcal-sum { margin-top: 8px; padding: 0 4px; font-size: 12.5px; color: var(--mute); }
+.pcal-sum b { color: var(--ink); }
