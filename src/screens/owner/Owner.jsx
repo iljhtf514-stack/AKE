@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { OwnerTabBar } from '../../components/TabBar.jsx';
 import { NotiBell } from '../../components/Noti.jsx';
@@ -15,6 +15,7 @@ import OrderThumb from '../../components/OrderThumb.jsx';
 import OrderPaper from '../../components/OrderPaper.jsx';
 import { askUnread, askLast } from '../../lib/asks.js';
 import KakaoPaste from './KakaoPaste.jsx';
+import ShotImport from './ShotImport.jsx';
 import { pickupNotice } from '../../lib/ordertext.js';
 
 const amount = (o) => o.finalPrice ?? o.est?.lo ?? 0;
@@ -213,12 +214,30 @@ export function OwnerHome() {
   );
 }
 
-export function OwnerOrders() {
+export function OwnerOrders({ path = '' }) {
   const { shop, list } = useShopOrders();
   const [tab, setTab] = useState('new');
   const [view, setView] = useState('list');
   const [month, setMonth] = useState(() => { const d = today(); return new Date(d.getFullYear(), d.getMonth(), 1); });
   const [selDay, setSelDay] = useState(ymd(today()));
+  // 사진으로 주문 추가 (11/29 준희 추가) + 폰 '공유 → 에이크'로 받은 사진 (public/sw.js 가 잠깐 보관해 둔 것)
+  const [add, setAdd] = useState(false);
+  const [paste, setPaste] = useState(false);
+  const [shared, setShared] = useState(null);
+  useEffect(() => {
+    if (!path.includes('shared=1') || !('caches' in window)) return;
+    (async () => {
+      try {
+        const c = await caches.open('ake-share');
+        const meta = await (await c.match('./__share/meta'))?.json();
+        const blobs = [];
+        for (let i = 0; i < (meta?.count || 0); i++) { const r = await c.match(`./__share/${i}`); if (r) blobs.push(await r.blob()); }
+        await caches.delete('ake-share');
+        nav('/o/orders', { replace: true });
+        if (blobs.length) { setShared(blobs); setAdd(true); }
+      } catch { /* 공유 사진을 못 읽으면 목록만 보여 준다 */ }
+    })();
+  }, [path]);
   if (!shop) return <NoShop />;
   const groups = {
     new: list.filter((o) => o.status === 'requested'),
@@ -233,6 +252,7 @@ export function OwnerOrders() {
   return (
     <div className="screen fade">
       <div className="hdr big"><h1 style={{ paddingLeft: 12 }}>주문·대화</h1>
+        <button className="btn xs ok addord" onClick={() => setAdd(true)}><Icon n="plus" size="sm" />주문 추가</button>
         <div style={{ width: 140, marginRight: 8 }}><Seg value={view} onChange={setView} items={[['list', '목록'], ['cal', '달력']]} /></div></div>
       {view === 'list' ? (<>
         <div className="pad gingham" style={{ paddingBottom: 6 }}><div className="seg">{[['new', `새 요청 ${groups.new.length}`], ['doing', `진행 중 ${groups.doing.length}`], ['done', '완료·취소']].map(([k, l]) => <button key={k} className={tab === k ? 'on' : ''} onClick={() => setTab(k)}>{l}</button>)}</div></div>
@@ -242,7 +262,7 @@ export function OwnerOrders() {
               <i><Icon n="box" /></i>
               <b>{tab === 'new' ? '새로 온 요청이 없어요.' : tab === 'doing' ? '진행 중인 주문이 없어요.' : '완료·취소된 주문이 없어요.'}</b>
               <span>주문 링크·QR을 인스타 프로필에 걸어 두면 손님이 바로 주문해요.</span>
-              <button className="btn sec sm" onClick={() => nav('/o/shop/share')}>주문 링크·QR 보기</button>
+              <div className="row" style={{ gap: 6, justifyContent: 'center' }}><button className="btn ok sm" onClick={() => setAdd(true)}><Icon n="plus" size="sm" />주문 캡처로 추가</button><button className="btn sec sm" onClick={() => nav('/o/shop/share')}>주문 링크·QR 보기</button></div>
             </div>
           )}
           {cur.map((o) => <OCard key={o.id} o={o} quick={tab !== 'done'} list />)}
@@ -267,6 +287,8 @@ export function OwnerOrders() {
           {dayList.length === 0 ? <div className="card pad small muted">이 날은 주문이 없어요.</div> : dayList.map((o) => <OCard key={o.id} o={o} list />)}
         </div>
       )}
+      <ShotImport open={add} shared={shared} onClose={() => { setAdd(false); setShared(null); }} onPaste={() => { setAdd(false); setTimeout(() => setPaste(true), 450); }} />
+      <KakaoPaste open={paste} onClose={() => setPaste(false)} />
       <OwnerTabBar current="/o/orders" />
     </div>
   );
