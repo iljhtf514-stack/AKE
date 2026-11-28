@@ -8,7 +8,8 @@ import { useApp, setState } from '../../lib/state.js';
 import { nav } from '../../lib/router.js';
 import { createKakaoOrder } from '../../lib/orders.js';
 import { kakaoToOrder } from '../../lib/kakaoOrder.js';
-import { shrink, ocrImages, parseShots, aiReadShots, shotSummary } from '../../lib/shotOrder.js';
+import { shrink, ocrImages, parseShots, aiReadShots, shotSummary, findCard, cardToResult, cardPhoto } from '../../lib/shotOrder.js';
+import { VIA, VIA_IDS } from '../../components/SrcBadge.jsx';
 import { SIZES, FLAVORS, RICE_FLAVORS } from '../../data/catalog.js';
 import { won } from '../../lib/util.js';
 
@@ -25,12 +26,14 @@ export default function ShotImport({ open, onClose, onPaste, shared }) {
   const [price, setPrice] = useState(null);
   const [paid, setPaid] = useState(false);
   const [memo, setMemo] = useState('');
+  const [via, setVia] = useState('kakao'); // 받은 곳 (주문 목록에 작은 로고로)
+  const [viaLink, setViaLink] = useState('');
   const fileRef = useRef(null);
   useEffect(() => { if (open && shared?.length) addFiles(shared); }, [open, shared]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!shop) return null;
   const sizes = SIZES.filter((z) => shop.menu?.sizes?.[z.id] != null).length ? SIZES.filter((z) => shop.menu?.sizes?.[z.id] != null) : SIZES;
   const flavors = shop.styles?.includes('rice') ? [...FLAVORS, ...RICE_FLAVORS] : FLAVORS;
-  const reset = () => { setShots([]); setStep(null); setRes(null); setDesign(-1); setPrice(null); setPaid(false); setMemo(''); };
+  const reset = () => { setShots([]); setStep(null); setRes(null); setDesign(-1); setPrice(null); setPaid(false); setMemo(''); setVia('kakao'); setViaLink(''); };
   const close = () => { reset(); onClose(); };
   async function addFiles(list) {
     const arr = [...list].filter((f) => typeof f === 'string' || f.type?.startsWith('image/')).slice(0, 10 - shots.length);
@@ -47,7 +50,11 @@ export default function ShotImport({ open, onClose, onPaste, shared }) {
     if (!shots.length) { toast('주문 대화 캡처를 올려 주세요'); return; }
     let r = null;
     try {
-      if (st.settings.claudeKey) {
+      // 1) 에이크 주문 카드가 있으면 QR에서 그대로 (가장 정확·빠름)
+      setStep('주문 카드 QR 찾는 중…');
+      const card = await findCard(shots.map((s) => s.big));
+      if (card) r = cardToResult(card, shop.id);
+      if (!r && st.settings.claudeKey) {
         setStep('AI가 대화를 읽는 중…');
         try { r = await aiReadShots(st.settings.claudeKey, shots.map((s) => s.big)); } catch (e) { toast(`AI 대신 기기 안 글자 인식으로 읽을게요 (${e.message})`, 3000); }
       }
@@ -57,6 +64,7 @@ export default function ShotImport({ open, onClose, onPaste, shared }) {
     setPrice(r.x.price || null);
     setPaid(!!r.x.paid);
     setMemo([r.f.request, ...(r.x.notes || [])].filter(Boolean).join(' · '));
+    setVia(/인스타/.test(r.x.channel || '') ? 'insta' : 'kakao');
     // 디자인 사진: AI가 고른 것, 없으면 대화 속 케이크 사진이 있을 법한 첫 장
     setDesign(Number.isInteger(r.x.design) && r.x.design >= 0 && r.x.design < shots.length ? r.x.design : 0);
     setStep(null);
@@ -66,12 +74,14 @@ export default function ShotImport({ open, onClose, onPaste, shared }) {
   const set = (k, v) => setRes((r) => ({ ...r, f: { ...r.f, [k]: v }, miss: v ? r.miss.filter((i) => i !== k) : r.miss }));
   const Need = ({ k }) => (res?.miss.includes(k) && !f[k] ? <span className="tag warn">확인 필요</span> : null);
   const save = async () => {
-    const ref = design >= 0 ? await shrink(shots[design].big, 480, 0.78) : null;
+    const card = res.x.card;
+    const ref = design >= 0 ? (card && design === card.index ? (await cardPhoto(shots[design].big)) || (await shrink(shots[design].big, 480, 0.78)) : await shrink(shots[design].big, 480, 0.78)) : null;
     const o = kakaoToOrder({ ...f, request: [memo, paid ? '입금 완료' : ''].filter(Boolean).join(' · ') }, { shape: res.x.shape || null, extras: [...(f.plateText ? ['plate'] : []), ...(f.candles ? ['candle'] : [])] });
     if (!f.text) { o.noText = true; o.text = ''; }
+    if (card) Object.assign(o, { ...card.o, ...Object.fromEntries(Object.entries(o).filter(([k, v]) => ['size', 'flavor', 'date', 'time', 'text', 'noText', 'plateText', 'request', 'allergy'].includes(k) && v !== '' && v != null)) });
     const order = createKakaoOrder(shop, o, { name: f.name || '', phone: f.phone || '' }, price);
     const sum = shotSummary(f, { ...res.x, price, paid }, shots.length);
-    setState((s) => ({ ...s, orders: s.orders.map((x) => (x.id === order.id ? { ...x, src: 'photo', imgs: { ...(x.imgs || {}), ...(ref ? { ref } : {}) }, shots: shots.slice(0, 6).map((s2) => s2.small), shotSum: sum, shotChecks: res.x.checks || [], paid } : x)) }));
+    setState((s) => ({ ...s, orders: s.orders.map((x) => (x.id === order.id ? { ...x, src: 'photo', imgs: { ...(x.imgs || {}), ...(ref ? { ref } : {}) }, shots: shots.slice(0, 6).map((s2) => s2.small), shotSum: sum, shotChecks: res.x.checks || [], paid, via, viaLink: viaLink.trim() || null, byCard: !!card } : x)) }));
     toast('주문으로 저장했어요 · 달력 · 오늘 픽업 · 장부에도 들어갔어요', 2600);
     close();
     nav(`/o/order/${order.id}`);
@@ -100,6 +110,9 @@ export default function ShotImport({ open, onClose, onPaste, shared }) {
             {sum.map(([k, v]) => <div key={k} className="r"><span>{k}</span><b className={v ? '' : 'none'}>{v || '못 읽음'}</b></div>)}
             {res.x.checks?.length > 0 && <div className="chk">{res.x.checks.map((c, i) => <div key={i}><Icon n="alert" size="sm" />{c}</div>)}</div>}
           </div>
+          <div className="klbl">받은 곳 <span className="xs muted" style={{ fontWeight: 500 }}>주문 목록에 작은 로고로 보여요</span></div>
+          <div className="chips wrap">{VIA_IDS.map((id) => <button key={id} className={`chip sm ${via === id ? 'on' : ''}`} onClick={() => setVia(id)}>{VIA[id].name}</button>)}</div>
+          <input className="inp" style={{ marginTop: 6 }} value={viaLink} onChange={(e) => setViaLink(e.target.value)} placeholder="대화 링크 (선택) · 인스타 DM·카톡 채팅 주소를 넣으면 목록에서 바로 열려요" inputMode="url" />
           <div className="klbl">디자인 사진 <span className="xs muted" style={{ fontWeight: 500 }}>주문서에 붙일 사진을 눌러 고르세요</span></div>
           <div className="shotgrid sm">
             {shots.map((s, i) => <button key={i} className={`shot ${design === i ? 'on' : ''}`} onClick={() => setDesign(design === i ? -1 : i)}><img src={s.small} alt="" /><i>{i + 1}</i>{design === i && <em>디자인</em>}</button>)}

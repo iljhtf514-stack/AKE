@@ -7,6 +7,7 @@ import { searchPlace, getGPS, reverseLabel } from '../../lib/geo.js';
 import { aiReadMenu, aiWriteIntro, ruleIntro } from '../../lib/ai.js';
 import { loadImage, toDataURL } from '../../lib/image.js';
 import { DOW, won } from '../../lib/util.js';
+import { TEXT_POS, DEFAULT_TEXT_POS } from '../../lib/shopMenu.js';
 import { STYLES, SIZES, SHAPES, DESIGNS, FLAVORS, RICE_FLAVORS, TOPPINGS, EXTRAS, BENCH, SIZE_MULT, CREAMS, FONTS, TEXT_COLORS, NOTICE_PRESETS, THEMES, QUICK_TEXTS } from '../../data/catalog.js';
 
 const mid = (rg) => Math.round(((rg[0] + rg[1]) / 2) / 500) * 500;
@@ -17,6 +18,18 @@ function Row({ name, sub, value, onChange, on, onToggle }) {
       {onToggle && <Toggle on={on} onChange={onToggle} label={name} />}
       <div className="nm" style={{ opacity: on === false ? 0.45 : 1 }}>{name}{sub && <small>{sub}</small>}</div>
       {on !== false && <PriceInput value={value} onChange={onChange} />}
+    </div>
+  );
+}
+
+// 시트 맛 직접 추가 (예: 흑임자, 말차, 쑥)
+function AddFlavor({ onAdd }) {
+  const [v, setV] = useState('');
+  const go = () => { const n = v.trim(); if (!n) return; onAdd(n.slice(0, 12)); setV(''); };
+  return (
+    <div className="pricerow">
+      <input className="inp grow" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && go()} placeholder="맛 이름 (예: 말차, 흑임자)" maxLength={12} />
+      <button className="btn xs sec" onClick={go} disabled={!v.trim()}><Icon n="plus" size="sm" />추가</button>
     </div>
   );
 }
@@ -107,8 +120,32 @@ export function MenuEditor({ shop, set, compact = false }) {
           <div className="card" style={{ padding: '0 12px' }}>{SHAPES.filter((s) => s.id !== 'round').map((s) => <Row key={s.id} name={s.name} value={m.shapes[s.id]} onChange={(v) => setM('shapes', s.id, v ?? 0)} />)}</div>
           <div className="lbl">디자인 추가금 <span className="xs muted">끄면 손님에게 '확인 필요'로 보여요</span></div>
           <div className="card" style={{ padding: '0 12px' }}>{DESIGNS.filter((d) => d.id !== 'simple').map((d) => <Row key={d.id} name={d.name} sub={d.desc} value={m.designs[d.id]} on={m.designs[d.id] !== null && m.designs[d.id] !== undefined} onToggle={(v) => setM('designs', d.id, v ? mid(d.add) : null)} onChange={(v) => setM('designs', d.id, v ?? 0)} />)}</div>
-          <div className="lbl">맛 변경 추가금</div>
-          <div className="card" style={{ padding: '0 12px' }}>{(shop.styles.includes('rice') ? RICE_FLAVORS : FLAVORS).filter((f) => f.add[1] > 0).map((f) => <Row key={f.id} name={f.name} value={m.flavors[f.id]} onChange={(v) => setM('flavors', f.id, v ?? 0)} />)}</div>
+          {/* 시트 맛 (11/29 준희 추가): 맛마다 켜고 끄기 + 직접 추가 · 값은 추가금 */}
+          <div className="lbl">시트 맛 <span className="xs muted">끄면 손님 주문서에 안 보여요 · 없는 맛은 직접 추가</span></div>
+          <div className="card" style={{ padding: '0 12px' }}>
+            {(shop.styles.includes('rice') ? RICE_FLAVORS : FLAVORS).map((f) => <Row key={f.id} name={f.name} sub={f.add[1] > 0 ? '추가금' : '기본 맛'} value={m.flavors?.[f.id] ?? 0} on={!m.flavorOff?.[f.id]} onToggle={(v) => set({ menu: { ...m, flavorOff: { ...(m.flavorOff || {}), [f.id]: !v } } })} onChange={(v) => setM('flavors', f.id, v ?? 0)} />)}
+            {(m.customFlavors || []).map((c) => (
+              <div key={c.id} className="pricerow">
+                <div className="nm">{c.name}<small>직접 추가한 맛 · 추가금</small></div>
+                <PriceInput value={m.flavors?.[c.id] ?? 0} onChange={(v) => setM('flavors', c.id, v ?? 0)} />
+                <button className="btn xs ghost" aria-label={`${c.name} 빼기`} onClick={() => set({ menu: { ...m, customFlavors: m.customFlavors.filter((x) => x.id !== c.id) } })}><Icon n="trash" size="sm" /></button>
+              </div>
+            ))}
+            <AddFlavor onAdd={(name) => { const id = 'cf_' + Date.now().toString(36); set({ menu: { ...m, customFlavors: [...(m.customFlavors || []), { id, name }], flavors: { ...(m.flavors || {}), [id]: 0 } } }); toast(`‘${name}’ 맛을 추가했어요`); }} />
+          </div>
+          {/* 문구 글자 수 상한 (가게마다) */}
+          <div className="lbl">문구 글자 수 상한 <span className="xs muted">넘으면 손님에게 알려 주고 긴 문구 추가금</span></div>
+          <div className="card" style={{ padding: '0 12px' }}>
+            {SIZES.filter((z) => m.sizes[z.id] != null).map((z) => (
+              <div key={z.id} className="pricerow"><div className="nm">{z.name}<small>기본 {z.limit}자</small></div>
+                <Stepper value={m.textLimit?.[z.id] ?? z.limit} min={2} max={40} fmt={(v) => `${v}자`} onChange={(v) => set({ menu: { ...m, textLimit: { ...(m.textLimit || {}), [z.id]: v } } })} /></div>
+            ))}
+          </div>
+          {/* 문구 위치: 켜 둔 위치만 손님이 고름 · 값은 추가금 */}
+          <div className="lbl">문구 위치 <span className="xs muted">켜 둔 곳만 손님이 골라요</span></div>
+          <div className="card" style={{ padding: '0 12px' }}>
+            {TEXT_POS.map((p) => { const tp = m.textPos || DEFAULT_TEXT_POS; return <Row key={p.id} name={p.name} value={tp[p.id] ?? 0} on={tp[p.id] != null} onToggle={(v) => set({ menu: { ...m, textPos: { ...tp, [p.id]: v ? 0 : null } } })} onChange={(v) => set({ menu: { ...m, textPos: { ...tp, [p.id]: v ?? 0 } } })} />; })}
+          </div>
           <div className="lbl">크림 색 추가금</div>
           <div className="card" style={{ padding: '0 12px' }}>
             <Row name="파스텔 톤" sub="베이비핑크·민트·라벤더 등" value={m.creams.pastel} onChange={(v) => setM('creams', 'pastel', v ?? 0)} />

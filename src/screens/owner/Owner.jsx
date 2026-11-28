@@ -16,6 +16,7 @@ import OrderPaper from '../../components/OrderPaper.jsx';
 import { askUnread, askLast } from '../../lib/asks.js';
 import KakaoPaste from './KakaoPaste.jsx';
 import ShotImport from './ShotImport.jsx';
+import SrcBadge from '../../components/SrcBadge.jsx';
 import { pickupNotice } from '../../lib/ordertext.js';
 
 const amount = (o) => o.finalPrice ?? o.est?.lo ?? 0;
@@ -53,7 +54,7 @@ export function OCard({ o, quick = true, list = false }) {
   if (list) {
     return (
       <div className={`ocard oc3 ${['declined', 'canceled'].includes(o.status) ? 'dim' : ''}`} role="button" onClick={() => nav(`/o/order/${o.id}`)}>
-        <div className="top"><b>{maskName(o.customer?.name)}{o.sample && <span className="tag mute">예시</span>}</b><span>{mdDate(o.o.date)} {o.o.time} 픽업</span></div>
+        <div className="top"><b>{maskName(o.customer?.name)}{o.sample && <span className="tag mute">예시</span>}<SrcBadge order={o} /></b><span>{mdDate(o.o.date)} {o.o.time} 픽업</span></div>
         <div className="mid">
           <div className="th round"><OrderThumb order={o} /></div>
           <div className="grow" style={{ minWidth: 0 }}><small>{sizeOf(o.o.size).name} · {flavorName(o.o)}</small><div className="tx">{o.o.noText ? '문구 없음' : `“${o.o.text}”`}</div></div>
@@ -63,7 +64,7 @@ export function OCard({ o, quick = true, list = false }) {
         {quick && req && (
           <div className="acts3" onClick={(e) => e.stopPropagation()}>
             <button className="btn sm ghost" onClick={decline}>거절</button>
-            <button className="btn sm line" onClick={() => nav(`/o/order/${o.id}?edit=1`)}><Icon n="edit" size="sm" />수정</button>
+            <button className="btn sm line" onClick={() => nav(`/o/order/${o.id}?edit=1`)}><Icon n="chat" size="sm" />대화로 수정</button>
             <button className="btn sm ok2" onClick={approve}>주문 받기 · {man(o.est.lo)}</button>
           </div>
         )}
@@ -88,7 +89,7 @@ export function OCard({ o, quick = true, list = false }) {
       {quick && req && (
         <div className="acts2" onClick={(e) => e.stopPropagation()}>
           <button className="btn sm ghost" onClick={decline}>거절</button>
-          <button className="btn sm line" onClick={() => nav(`/o/order/${o.id}?edit=1`)}>수정</button>
+          <button className="btn sm line" onClick={() => nav(`/o/order/${o.id}?edit=1`)}>대화로 수정</button>
           <button className="btn sm ok2" onClick={approve}>주문 받기 · {man(o.est.lo)}</button>
         </div>
       )}
@@ -106,7 +107,7 @@ function ReqSheet({ o }) {
       <OrderPaper order={o} compact />
       <div className="acts3" onClick={(e) => e.stopPropagation()}>
         <button className="btn sm ghost" onClick={decline}>거절</button>
-        <button className="btn sm line" onClick={() => nav(`/o/order/${o.id}?edit=1`)}><Icon n="edit" size="sm" />수정</button>
+        <button className="btn sm line" onClick={() => nav(`/o/order/${o.id}?edit=1`)}><Icon n="chat" size="sm" />대화로 수정</button>
         <button className="btn sm ok2" onClick={approve}>주문 받기 · {man(o.est.lo)}</button>
       </div>
     </div>
