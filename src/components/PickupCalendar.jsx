@@ -43,7 +43,9 @@ const CSS = `
 export default function PickupCalendar({ store, orders = [], value, onPick }) {
   const t0 = today();
   const last = addDays(t0, RANGE - 1);
-  const base = value ? new Date(value + 'T00:00:00') : t0;
+  // 처음 펼칠 달: 고른 날짜가 있으면 그 달, 없으면 픽업 가능한 첫날이 있는 달 (월말에 빈 달이 먼저 뜨지 않게)
+  const firstOk = () => { for (let i = 0; i < RANGE; i++) { const d = addDays(t0, i); if (dayStatus(store, ymd(d), orders).ok) return d; } return t0; };
+  const base = value ? new Date(value + 'T00:00:00') : firstOk();
   const [[y, m], setYm] = useState([base.getFullYear(), base.getMonth()]);
   const firstDow = new Date(y, m, 1).getDay();
   const n = new Date(y, m + 1, 0).getDate();
