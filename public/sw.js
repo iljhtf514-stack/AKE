@@ -1,5 +1,5 @@
 // 에이크 서비스워커: 새 버전은 인터넷에서 먼저 받고(자동 업데이트), 인터넷이 없으면 저장본으로 열기
-const CACHE = 'aike-v3';
+const CACHE = 'aike-v4';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -12,6 +12,23 @@ self.addEventListener('notificationclick', (e) => {
     if (c) { c.focus(); if (link) c.navigate(c.url.split('#')[0] + '#' + link); return null; }
     return self.clients.openWindow('./' + (link ? '#' + link : ''));
   }));
+});
+// 폰 '공유 → 에이크'로 보낸 사진 받기 (11/29 준희 추가, manifest share_target)
+// 사진을 잠깐 보관하고 사장님 '주문·대화' 화면(#/o/import?shared=1)으로 넘긴다. 화면이 읽고 나면 지운다.
+self.addEventListener('fetch', (e) => {
+  const url = new URL(e.request.url);
+  if (e.request.method !== 'POST' || !url.pathname.endsWith('/share-target')) return;
+  e.respondWith((async () => {
+    try {
+      const form = await e.request.formData();
+      const files = form.getAll('images').filter((f) => f && typeof f !== 'string' && (f.type || '').startsWith('image/'));
+      await caches.delete('ake-share');
+      const c = await caches.open('ake-share');
+      await Promise.all(files.map((f, i) => c.put(`./__share/${i}`, new Response(f, { headers: { 'Content-Type': f.type } }))));
+      await c.put('./__share/meta', new Response(JSON.stringify({ count: files.length })));
+    } catch { /* 못 받으면 빈 화면 대신 그냥 목록으로 */ }
+    return Response.redirect('./#/o/import?shared=1', 303);
+  })());
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;
