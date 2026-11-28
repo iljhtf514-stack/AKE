@@ -5,6 +5,7 @@
 import { BENCH, SIZE_MULT, SHAPES, DESIGNS, FLAVORS, RICE_FLAVORS, CREAM_ADD, TOPPINGS, EXTRAS, LONG_TEXT_ADD, sizeOf, creamOf, designOf, styleName } from '../data/catalog.js';
 import { round500, textLen, fmtDate } from './util.js';
 import { dayStatus, leadDaysOf } from './stores.js';
+import { textLimitOf, textPosName } from './shopMenu.js';
 
 const r5 = (n) => round500(n);
 
@@ -51,11 +52,12 @@ export function estimate(store, o) {
   }
   // 4) 맛
   const fl = [...FLAVORS, ...RICE_FLAVORS].find((x) => x.id === o.flavor);
-  if (fl && fl.add[1] > 0) {
+  if (fl && fl.add[1] === 0 && menu?.flavors?.[fl.id] > 0) add(`${fl.name} 맛`, menu.flavors[fl.id]); // 기본 맛에 가게가 값을 매긴 경우
+  else if (fl && fl.add[1] > 0) {
     const known = menu?.flavors?.[fl.id];
     if (known != null) { if (known > 0) add(`${fl.name} 맛`, known); }
     else { const [a, b] = scaled(fl.add); add(`${fl.name} 맛`, a, b); }
-  }
+  } else if (!fl && o.flavor && menu?.flavors?.[o.flavor] > 0) add(`${o.flavorName || '가게 맛'} 맛`, menu.flavors[o.flavor]); // 사장님이 직접 추가한 맛
   // 5) 크림 색
   const cr = creamOf(o.cream);
   if (cr.tone !== 'base') {
@@ -64,11 +66,13 @@ export function estimate(store, o) {
     else { const [a, b] = CREAM_ADD[cr.tone]; if (b > 0) add(`${cr.name} 크림`, a, b); }
   }
   // 6) 긴 문구
-  const limit = sizeOf(size).limit;
+  const limit = textLimitOf(store, size);
   if (!o.noText && textLen(o.text) > limit) {
     const known = menu?.longText;
     if (known != null) add(`긴 문구 (${limit}자 초과)`, known); else add(`긴 문구 (${limit}자 초과)`, LONG_TEXT_ADD[0], LONG_TEXT_ADD[1]);
   }
+  // 6-1) 문구 위치 추가금 (가게가 정한 것)
+  if (!o.noText && o.textPos && menu?.textPos?.[o.textPos] > 0) add(`문구 위치 · ${textPosName(o.textPos)}`, menu.textPos[o.textPos]);
   // 7) 토핑·추가
   for (const id of o.toppings || []) {
     const t = TOPPINGS.find((x) => x.id === id); if (!t) continue;
@@ -108,7 +112,7 @@ export function ruleCheck(store, o, { orders = [] } = {}) {
   if (d.needPhoto && !o.refPhoto) out.push({ ok: false, t: '포토 케이크 — 인쇄할 사진을 첨부해 주세요' });
   if (o.toppings?.includes('freshflower')) out.push({ ok: false, t: '생화 — 생화 종류·수급은 사장님이 확인해요' });
   if (!o.noText) {
-    const len = textLen(o.text), lim = sizeOf(size).limit;
+    const len = textLen(o.text), lim = textLimitOf(store, size);
     if (len === 0) out.push({ ok: false, t: '문구가 비어 있어요 — 문구 없이 주문하려면 "문구 없이"를 눌러 주세요' });
     else out.push({ ok: len <= lim, t: len <= lim ? `문구 ${len}자 — ${sizeOf(size).name} 권장 ${lim}자 안이에요` : `문구 ${len}자 — 권장 ${lim}자를 넘어 글씨 크기를 사장님이 확인해요` });
   }

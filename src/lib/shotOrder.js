@@ -8,6 +8,8 @@ import { parseKakaoOrder, KAKAO_NEED } from './kakaoOrder.js';
 import { ruleParseOrder, askClaude } from './ai.js';
 import { today, ymd, DOW } from './util.js';
 import { SIZES, SHAPES, FLAVORS, RICE_FLAVORS, CREAMS } from '../data/catalog.js';
+import { readPayload, CARD_W, CARD_H, CARD_PHOTO } from './orderCard.js';
+import { textPosName } from './shopMenu.js';
 
 const p2 = (n) => String(n).padStart(2, '0');
 
@@ -50,6 +52,61 @@ export async function ocrImages(urls, onStep) {
     }
   } finally { await w.terminate(); }
   return out;
+}
+
+// ── 에이크 주문 카드 (손님이 보낸 카드 사진의 QR에 주문 내용이 그대로 들어 있음) ──
+let JQ = null;
+function loadJsQR() {
+  if (window.jsQR) return Promise.resolve(window.jsQR);
+  if (!JQ) JQ = new Promise((res, rej) => {
+    const s = document.createElement('script');
+    s.src = 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';
+    s.onload = () => res(window.jsQR);
+    s.onerror = () => { JQ = null; rej(new Error('QR 읽기 도구를 불러오지 못했어요')); };
+    document.head.appendChild(s);
+  });
+  return JQ;
+}
+const imgOf = (src) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => rej(new Error('사진을 읽지 못했어요')); i.src = src; });
+export async function findCard(urls) {
+  let jsQR;
+  try { jsQR = await loadJsQR(); } catch { return null; }
+  for (let i = 0; i < urls.length; i++) {
+    try {
+      const im = await imgOf(urls[i]);
+      const c = document.createElement('canvas'); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0);
+      // 카드 QR은 오른쪽 아래 → 그 부분만 먼저 크게 보고, 안 되면 사진 전체
+      const tries = [[c.width * 0.4, c.height * 0.5, c.width * 0.6, c.height * 0.5], [0, 0, c.width, c.height]];
+      for (const [sx, sy, sw, sh] of tries) {
+        const d = x.getImageData(Math.floor(sx), Math.floor(sy), Math.floor(sw), Math.floor(sh));
+        const r = jsQR(d.data, d.width, d.height, { inversionAttempts: 'dontInvert' });
+        const p = r?.data && readPayload(r.data);
+        if (p) return { p, index: i, w: im.naturalWidth, h: im.naturalHeight };
+      }
+    } catch { /* 다음 사진 */ }
+  }
+  return null;
+}
+export function cardToResult(card, shopId) {
+  const { p, index } = card;
+  const o = p.o || {};
+  const f = { name: p.c?.n || '', phone: p.c?.p || '', date: o.date || '', time: o.time || '', size: o.size || '', flavor: o.flavor || '', cream: o.cream || '', text: o.noText ? '' : o.text || '', plateText: o.plateText || '', candles: o.candles || '', allergy: o.allergy || '', request: o.request || '' };
+  const notes = [o.flavorName && `맛 ${o.flavorName}`, o.textPos && o.textPos !== 'top' && `문구 위치 ${textPosName(o.textPos)}`, o.pickName && `디자인 ${o.pickName}`].filter(Boolean);
+  const checks = shopId && p.s && p.s !== shopId ? [`이 카드는 ‘${p.sn}’ 앞으로 만든 주문이에요. 우리 가게 가격으로 다시 확인해 주세요`] : [];
+  const x = { notes, checks, shape: o.shape || null, price: p.e?.[0] || null, channel: '에이크 주문 카드', design: index, card: { index, o, id: p.id } };
+  const miss = KAKAO_NEED.filter((k) => !f[k] && !(k === 'text' && (f.plateText || o.noText)) && k !== 'cream');
+  return { f, x, miss };
+}
+// 카드 사진에서 디자인 사진 자리만 잘라 오기 (카드와 같은 비율이면)
+export async function cardPhoto(src) {
+  const im = await imgOf(src);
+  const s = im.naturalWidth / CARD_W;
+  if (Math.abs(im.naturalHeight / s - CARD_H) > 40) return null; // 카드 모양이 아니면 (캡처 등) 자르지 않음
+  const P = CARD_PHOTO;
+  const c = document.createElement('canvas'); c.width = Math.round(Math.min(480, P.w * s)); c.height = Math.round(c.width * P.h / P.w);
+  c.getContext('2d').drawImage(im, P.x * s, P.y * s, P.w * s, P.h * s, 0, 0, c.width, c.height);
+  return c.toDataURL('image/jpeg', 0.8);
 }
 
 // ── 글 → 주문 칸 ──
@@ -216,6 +273,6 @@ export function shotSummary(f, x, n) {
     f.plateText && ['판 문구', `“${f.plateText}”`],
     ['금액', x.price ? `${x.price.toLocaleString('ko-KR')}원${x.paid ? ' · 입금 완료' : x.depositAsked ? ' · 입금 안내함' : ''}` : null],
     x.notes?.length && ['메모', x.notes.join(' · ')],
-    ['받은 곳', `${x.channel} 캡처 ${n}장`],
+    ['받은 곳', x.card ? '에이크 주문 카드 (QR로 정확히 읽음)' : `${x.channel} 캡처 ${n}장`],
   ].filter(Boolean);
 }
