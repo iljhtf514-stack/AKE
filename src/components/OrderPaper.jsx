@@ -3,6 +3,8 @@
 // · 손님이 주문을 고쳤으면 아래에 '변경 기록' (예: 문구 Happy Birthday → HBD 지수 · 11/25 14:02)
 // · zoom: 크게 보기 — 모든 칸 + 문구 한 글자씩 + 금액 내역
 import OrderThumb from './OrderThumb.jsx';
+import SrcBadge from './SrcBadge.jsx';
+import { textPosName } from '../lib/shopMenu.js';
 import { sizeOf, designOf, creamOf, fontOf, textColorOf, optName, SHAPES } from '../data/catalog.js';
 import { flavorName, decoList } from '../lib/ordertext.js';
 import { range, won, mdDate, maskName, maskPhone, ago } from '../lib/util.js';
@@ -19,6 +21,7 @@ export default function OrderPaper({ order, compact = false, zoom = false, sumLa
   const lettering = x.noText ? '문구 없음' : (
     <>
       <span>“{x.text}”</span>
+      {x.textPos && x.textPos !== 'top' && <em className="tpos">{textPosName(x.textPos)}</em>}
       {ok && <span className="okstamp" title="손님이 한 글자씩 확인했어요"><i>손님 확인</i><small>{mdhm(x.textOk)}</small></span>}
     </>
   );
@@ -35,8 +38,7 @@ export default function OrderPaper({ order, compact = false, zoom = false, sumLa
     x.request && ['요청사항', x.request],
     x.allergy && ['알레르기', x.allergy],
     full && ['주문하는 분', `${zoom ? order.customer?.name || '' : maskName(order.customer?.name)}${order.customer?.phone ? ` · ${zoom ? order.customer.phone : maskPhone(order.customer.phone)}` : ''}`],
-    zoom && order.src === 'kakao' && ['받은 곳', '카톡 주문 붙여넣기'],
-    order.src === 'photo' && ['받은 곳', `주문 대화 캡처 ${order.shots?.length || 0}장${order.paid ? ' · 입금 완료' : ''}`],
+    (zoom || order.src === 'photo' || order.src === 'kakao' || order.via) && ['받은 곳', <span className="viarow"><SrcBadge order={order} />{order.src === 'photo' ? `캡처 ${order.shots?.length || 0}장` : order.src === 'kakao' ? '글 붙여넣기' : ''}{order.paid ? ' · 입금 완료' : ''}</span>],
   ].filter(Boolean);
   // 변경 기록 (손님이 주문을 고친 것)
   // 손님이 고친 것(revise) + 사장님이 수정 제안한 것(change, '사장님' 표시)
