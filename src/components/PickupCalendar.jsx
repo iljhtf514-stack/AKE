@@ -9,36 +9,7 @@ import { today, addDays, ymd, DOW } from '../lib/util.js';
 
 const RANGE = 60; // 오늘부터 60일까지 보여 준다
 
-const CSS = `
-.pcal-btn { margin-left: auto; display: inline-flex; align-items: center; gap: 4px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--line2); background: #fff; font-size: 12.5px; font-weight: 600; color: var(--ink2); }
-.pcal-btn.on { background: var(--acc-bg); border-color: #EFA9B6; color: var(--acc-ink); }
-.pcal { margin-top: 10px; padding: 12px 10px 10px; border-radius: 16px; border: 1px solid var(--line2); background: #fff; box-shadow: var(--sh1); }
-.pcal-hd { display: flex; align-items: center; justify-content: space-between; padding: 0 4px 8px; }
-.pcal-hd b { font-size: 15px; }
-.pcal-hd small { display: block; font-size: 11.5px; color: var(--mute); font-weight: 500; }
-.pcal-nav { width: 32px; height: 32px; border-radius: 10px; border: 1px solid var(--line2); background: #fff; display: grid; place-items: center; color: var(--ink2); }
-.pcal-nav:disabled { opacity: 0.3; }
-.pcal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 4px; }
-.pcal-dow { text-align: center; font-size: 11.5px; color: var(--mute); padding-bottom: 2px; }
-.pcal-dow.sun { color: var(--danger); }
-.pcal-d { aspect-ratio: 1 / 1.05; border-radius: 10px; border: 1px solid transparent; background: transparent; display: flex; flex-direction: column; align-items: center; justify-content: center; line-height: 1.15; padding: 0; position: relative; }
-.pcal-d b { font-size: 14px; font-weight: 600; }
-.pcal-d em { font-style: normal; font-size: 9.5px; color: var(--faint); }
-.pcal-d.ok { background: var(--okbg); border-color: #cfe9da; }
-.pcal-d.ok b, .pcal-d.ok em { color: var(--ok); }
-.pcal-d.peak { background: var(--pink50); border-color: var(--pink200); }
-.pcal-d.peak b, .pcal-d.peak em { color: var(--rose); }
-.pcal-d.closed em, .pcal-d.full em { color: var(--mute); }
-.pcal-d.full b, .pcal-d.closed b { color: var(--faint); text-decoration: line-through; }
-.pcal-d.dim b { color: var(--faint); }
-.pcal-d.today::after { content: ''; position: absolute; top: 4px; right: 5px; width: 5px; height: 5px; border-radius: 50%; background: var(--candle); }
-.pcal-d.on { background: var(--acc-ink); border-color: var(--acc-ink); }
-.pcal-d.on b, .pcal-d.on em { color: #fff; }
-.pcal-lg { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; padding: 0 4px; font-size: 11.5px; color: var(--ink2); }
-.pcal-lg i { display: inline-block; width: 10px; height: 10px; border-radius: 3px; margin-right: 4px; vertical-align: -1px; border: 1px solid var(--line2); }
-.pcal-sum { margin-top: 8px; padding: 0 4px; font-size: 12.5px; color: var(--mute); }
-.pcal-sum b { color: var(--ink); }
-`;
+// 스타일은 src/styles.css 맨 아래 '픽업 달력' 부분에 있음 (버튼이 달력보다 먼저 보이므로 공통 CSS에 둠)
 
 export default function PickupCalendar({ store, orders = [], value, onPick }) {
   const t0 = today();
@@ -77,7 +48,6 @@ export default function PickupCalendar({ store, orders = [], value, onPick }) {
   const sel = value ? new Date(value + 'T00:00:00') : null;
   return (
     <div className="pcal fadeup">
-      <style>{CSS}</style>
       <div className="pcal-hd">
         <button type="button" className="pcal-nav" disabled={!canPrev} onClick={() => move(-1)} aria-label="이전 달"><Icon n="back" size="sm" /></button>
         <div style={{ textAlign: 'center' }}><b>{y}년 {m + 1}월</b><small>픽업 가능한 날 {okCount}일</small></div>
