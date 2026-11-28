@@ -65,12 +65,13 @@ export default function ShotImport({ open, onClose, onPaste, shared }) {
   const f = res?.f || {};
   const set = (k, v) => setRes((r) => ({ ...r, f: { ...r.f, [k]: v }, miss: v ? r.miss.filter((i) => i !== k) : r.miss }));
   const Need = ({ k }) => (res?.miss.includes(k) && !f[k] ? <span className="tag warn">확인 필요</span> : null);
-  const save = () => {
+  const save = async () => {
+    const ref = design >= 0 ? await shrink(shots[design].big, 480, 0.78) : null;
     const o = kakaoToOrder({ ...f, request: [memo, paid ? '입금 완료' : ''].filter(Boolean).join(' · ') }, { shape: res.x.shape || null, extras: [...(f.plateText ? ['plate'] : []), ...(f.candles ? ['candle'] : [])] });
     if (!f.text) { o.noText = true; o.text = ''; }
     const order = createKakaoOrder(shop, o, { name: f.name || '', phone: f.phone || '' }, price);
     const sum = shotSummary(f, { ...res.x, price, paid }, shots.length);
-    setState((s) => ({ ...s, orders: s.orders.map((x) => (x.id === order.id ? { ...x, src: 'photo', imgs: { ...(x.imgs || {}), ...(design >= 0 ? { ref: shots[design].small } : {}) }, shots: shots.slice(0, 6).map((s2) => s2.small), shotSum: sum, shotChecks: res.x.checks || [], paid } : x)) }));
+    setState((s) => ({ ...s, orders: s.orders.map((x) => (x.id === order.id ? { ...x, src: 'photo', imgs: { ...(x.imgs || {}), ...(ref ? { ref } : {}) }, shots: shots.slice(0, 6).map((s2) => s2.small), shotSum: sum, shotChecks: res.x.checks || [], paid } : x)) }));
     toast('주문으로 저장했어요 · 달력 · 오늘 픽업 · 장부에도 들어갔어요', 2600);
     close();
     nav(`/o/order/${order.id}`);
