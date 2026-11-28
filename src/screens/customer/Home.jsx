@@ -215,9 +215,12 @@ export default function CustomerHome() {
 
   const avail = H - 60;
   const cardMode = !!sel && !cmpMode;
-  const height = drag?.h ?? Math.round(avail * SNAP[snap]);
+  // 목록을 크게 올려도 위 검색창·필터 줄을 가리지 않게 (11/29 준희 요청): 시트 위쪽이 검색 영역 아래에서 멈춘다
+  const topH = (wrap.current?.querySelector('.mtop')?.offsetHeight || 118) + 4;
+  const maxH = Math.max(200, H - 60 - topH);
+  const height = Math.min(maxH, drag?.h ?? Math.round(avail * SNAP[snap]));
   const startDrag = (e) => { e.currentTarget.setPointerCapture?.(e.pointerId); setDrag({ y: e.clientY, h0: height, h: height }); };
-  const moveDrag = (e) => { if (drag) setDrag({ ...drag, h: Math.max(74, Math.min(avail * 0.94, drag.h0 - (e.clientY - drag.y))) }); };
+  const moveDrag = (e) => { if (drag) setDrag({ ...drag, h: Math.max(74, Math.min(maxH, drag.h0 - (e.clientY - drag.y))) }); };
   const endDrag = () => {
     if (!drag) return;
     const r = drag.h / avail;

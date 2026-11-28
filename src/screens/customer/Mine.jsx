@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { CustomerTabBar } from '../../components/TabBar.jsx';
 import { CakeView, Header, Empty, StatusTag, toast } from '../../components/ui.jsx';
@@ -21,6 +21,7 @@ import { flavorName } from '../../lib/ordertext.js';
 import { fromSeed } from '../../lib/claim.js';
 import { askUnread, askLast } from '../../lib/asks.js';
 import { AiAvatar } from '../Ask.jsx';
+import { makeOrderCard, shareCard, saveCard } from '../../lib/orderCard.js';
 
 // 주문서 보냄 화면 한 줄 (디자인 핸드오프 문구 3가지)
 const DONE_LINES = ['세상에 하나뿐인 케이크를 만들어 드릴게요!', '마음을 담아 정성껏 준비할게요.', '특별한 날, 더 달콤해지도록 만들어 드릴게요!'];
@@ -29,6 +30,9 @@ export function OrderDone({ params }) {
   const st = useApp();
   const order = st.orders.find((x) => x.id === params.id);
   const [link, setLink] = useState(null);
+  // 주문 카드 사진 (11/29 준희 추가): 주문서를 사진 한 장으로 → 가게 카톡·인스타에 사진으로 보내면 사장님이 에이크에 올려 주문서가 바로 생김
+  const [card, setCard] = useState(null);
+  useEffect(() => { let on = true; if (order) makeOrderCard(order).then((u) => { if (on) setCard(u); }).catch(() => {}); return () => { on = false; }; }, [order?.id]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!order) return <div className="screen"><Header title="주문" fallback="/c" /><Empty icon="receipt">주문을 찾을 수 없어요.</Empty></div>;
   const store = getStores(st).find((s) => s.id === order.storeId);
   const ext = order.status === 'external';
@@ -64,6 +68,9 @@ export function OrderDone({ params }) {
             : auto ? <>사장님이 정해 둔 규칙 안의 주문이라 자동 확정됐어요.</>
             : <>사장님이 확인하면 최종 금액을 알려드릴게요.</>}
         </p>
+        {ext && card ? (
+          <div className="ordcard"><img src={card} alt="에이크 주문 카드" /><small>이 사진 한 장이 주문서예요. 사장님이 에이크에 올리면 주문서가 바로 만들어져요.</small></div>
+        ) : (
         <div className="sumcard">
           <div className="kv"><span>가게</span><b>{order.storeName}</b></div>
           <div className="kv"><span>디자인</span><b>{o.pickName || (order.imgs?.ref ? '원하는 사진으로' : designOf(o.design).name)}</b></div>
@@ -72,6 +79,7 @@ export function OrderDone({ params }) {
           <div className="kv"><span>픽업</span><b>{fmtDate(o.date)} {o.time}</b></div>
           <div className="kv"><span>{order.finalPrice != null ? '확정 금액' : '예상 금액'}</span><b>{order.finalPrice != null ? won(order.finalPrice) : `약 ${won(order.est?.lo)}`}</b></div>
         </div>
+        )}
         <div style={{ flex: 1, minHeight: 22 }} />
         {!ext && (
           <div className="btns donebtns">
@@ -81,12 +89,14 @@ export function OrderDone({ params }) {
         )}
         <div className="col donemore" style={{ marginTop: 10 }}>
           {ext ? (<>
-            <button className="btn pri block" onClick={async () => { const l = await getLink(); const ok = await copyText(orderText(order, l)); toast(ok ? '주문서를 복사했어요. 가게 채팅창에 붙여 넣으세요' : '복사하지 못했어요'); }}><Icon n="copy" size="sm" /> 주문서 글 복사하기</button>
-            <button className="btn line block" onClick={async () => { const l = await getLink(); const r = await shareText({ title: '케이크 주문서', text: orderText(order), url: l }); if (r === 'copied') toast('공유 대신 복사했어요'); }}><Icon n="share" size="sm" /> 카톡·문자로 보내기</button>
+            <button className="btn pri block" disabled={!card} onClick={async () => { const r = await shareCard(card, order); if (r === 'saved') toast('주문 카드 사진을 저장했어요. 가게 카톡·인스타 DM에 사진으로 보내 주세요', 3400); }}><Icon n="share" size="sm" /> 주문 카드 사진으로 보내기</button>
+            <button className="btn line block" onClick={async () => { const l = await getLink(); const ok = await copyText(orderText(order, l)); toast(ok ? '주문서를 복사했어요. 가게 채팅창에 붙여 넣으세요' : '복사하지 못했어요'); }}><Icon n="copy" size="sm" /> 주문서 글 복사하기</button>
+            <button className="linkbtn" onClick={async () => { const l = await getLink(); const r = await shareText({ title: '케이크 주문서', text: orderText(order), url: l }); if (r === 'copied') toast('공유 대신 복사했어요'); }}><Icon n="share" size="sm" /> 카톡·문자로 보내기</button>
             {store && <div className="linkrow" style={{ marginTop: 0 }}>{store.insta && <a href={mapLinks(store).insta} target="_blank" rel="noreferrer"><Icon n="insta" />인스타 열기</a>}<a href={mapLinks(store).kakao} target="_blank" rel="noreferrer"><Icon n="chat" />카카오맵</a><a href={mapLinks(store).naver} target="_blank" rel="noreferrer"><Icon n="search" />네이버지도</a></div>}
           </>) : null}
           {order.gift && <button className="btn sec block" onClick={async () => { const url = await giftLink(order); const r = await shareText({ title: '케이크 선물이 도착했어요', text: `${order.gift.to}님, ${order.gift.from || '친구'}님이 보낸 케이크 선물이 도착했어요!`, url }); if (r === 'copied') toast('선물 카드 링크를 복사했어요. 받는 분께 보내 주세요'); }}><Icon n="gift" size="sm" /> {order.gift.to}님께 선물 카드 보내기</button>}
           {store && (local || store.kind === 'public') && <button className="linkbtn" onClick={tryOwner}><Icon n="swap" size="sm" /> (체험) 이 가게 사장님 화면에서 받아 보기</button>}
+          {!ext && card && <button className="linkbtn" onClick={() => saveCard(card, order)}><Icon n="image" size="sm" /> 주문 카드 사진 저장</button>}
           <button className="linkbtn" onClick={() => nav('/c', { replace: true })}>지도로 돌아가기</button>
         </div>
         <div style={{ height: 24 }} />

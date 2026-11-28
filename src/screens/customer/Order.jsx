@@ -7,6 +7,7 @@ import Icon from '../../components/Icon.jsx';
 import { CakeView, Header, toast, PhotoPick, Empty, Toggle, Portal } from '../../components/ui.jsx';
 import AIStudio from '../../components/AIStudio.jsx';
 import PickupCalendar from '../../components/PickupCalendar.jsx';
+import { flavorsOf, textLimitOf, textPosOf } from '../../lib/shopMenu.js';
 import Sketch from '../../components/Sketch.jsx';
 import { fitImage, saveEdited } from '../../lib/imagegen.js';
 import { useApp, setState } from '../../lib/state.js';
@@ -45,7 +46,7 @@ function initialOrder(store, from, photo, ai) {
   const sizes = store.menu ? SIZES.filter((z) => store.menu.sizes?.[z.id] != null).map((z) => z.id) : SIZES.map((z) => z.id);
   const rice = store.styles?.includes('rice') && !store.styles?.includes('lettering');
   const o = {
-    shape: 'round', size: sizes.includes('h1') ? 'h1' : sizes[0] || 'h1', design: 'simple', cream: 'white', flavor: rice ? 'baek' : 'vanilla',
+    shape: 'round', size: sizes.includes('h1') ? 'h1' : sizes[0] || 'h1', design: 'simple', cream: 'white', flavor: flavorsOf(store, rice)[0]?.id || (rice ? 'baek' : 'vanilla'), flavorName: flavorsOf(store, rice)[0]?.custom ? flavorsOf(store, rice)[0].name : undefined,
     text: '', noText: false, font: 'jua', textColor: 'berry', toppings: [], extras: [], date: null, time: null,
     request: '', allergy: '', refPhoto: null, plateText: '', variant: 0, pickId: null, pickName: null,
   };
@@ -86,6 +87,8 @@ export default function OrderForm({ params, path }) {
   const [step, setStep] = useState(() => (from || o?._ai || o?._fromPhoto || (pickQ && o?.pickId) ? 2 : 1));
   const [more, setMore] = useState(false);
   const [cal, setCal] = useState(false); // 픽업 달력 펼침 (11/29 준희 추가)
+  // 레터링 주문 (11/29 준희 추가): 피드에서 고른 케이크 그대로 만들고 문구만 바꾼다 · 커스텀 주문은 지금처럼 다 바꿀 수 있음
+  const [letter, setLetter] = useState(() => queryOf(path).get('mode') === 'lettering' && !!o?.pickId);
   const [studio, setStudio] = useState(null); // AI 실사 창 { inputs }
   const [sketchSrc, setSketchSrc] = useState(null); // 그림판 바탕
   const [name, setName] = useState(st.me?.name || '');
@@ -103,9 +106,10 @@ export default function OrderForm({ params, path }) {
   const form = store.form || {};
   const toggleIn = (key, id) => setO((x) => ({ ...x, [key]: x[key].includes(id) ? x[key].filter((i) => i !== id) : [...x[key], id] }));
   const rice = store.styles?.includes('rice') && !store.styles?.includes('lettering');
-  const flavors = rice ? RICE_FLAVORS : FLAVORS;
+  const flavors = flavorsOf(store, rice); // 가게가 켜 둔 맛 + 직접 추가한 맛
   const sizesOK = store.menu ? SIZES.filter((z) => store.menu.sizes?.[z.id] != null) : SIZES;
-  const lim = sizeOf(o.size).limit;
+  const lim = textLimitOf(store, o.size); // 가게가 정한 글자 수 상한
+  const posList = textPosOf(store);
   const tl = textLen(o.text);
   const days = Array.from({ length: 21 }, (_, i) => { const d = addDays(today(), i); const key = ymd(d); return { key, d, i, ds: dayStatus(store, key, st.orders) }; });
   const times = slotsOf(store).filter((t) => { if (o.date !== ymd(today())) return true; const now = new Date(); const [h, m] = t.split(':').map(Number); return h * 60 + m > now.getHours() * 60 + now.getMinutes() + 120; });
@@ -163,7 +167,10 @@ export default function OrderForm({ params, path }) {
     setState({ me: { name: name.trim(), phone: phone.trim() } });
     const { _fromPhoto, _ai, ...oo } = o; // eslint-disable-line no-unused-vars
     // 가게 사진을 골랐으면 그 사진을 주문서 사진으로 함께 (사장님이 바로 알아보게)
-    const withPic = pick?.shopPhoto && !oo.refPhoto ? { ...oo, refPhoto: pick.src } : oo;
+    const withPic0 = pick?.shopPhoto && !oo.refPhoto ? { ...oo, refPhoto: pick.src } : oo;
+    // 화면에서 고른(또는 기본으로 보인) 문구 위치를 그대로 저장
+    const tp = posList.some((p) => p.id === o.textPos) ? o.textPos : posList[0]?.id;
+    const withPic = { ...withPic0, ...(tp ? { textPos: tp } : {}), ...(letter ? { orderType: 'lettering' } : {}) };
     const order = createOrder(store, withPic, { name: name.trim(), phone: phone.trim() }, gift ? { to: to.trim(), msg: gmsg.trim(), from: name.trim() } : null);
     nav(`/done/${order.id}`, { replace: true });
   };
@@ -216,17 +223,20 @@ export default function OrderForm({ params, path }) {
               <b>{o.pickName && o.pickId ? o.pickName : o.pickName || '원하는 사진'}</b>
               <span>{sizeOf(o.size).name} · {optName(flavors, o.flavor)}</span>
             </div>
-            <button className="btn xs line" onClick={() => setStep(1)}>바꾸기</button>
+            {!letter && <button className="btn xs line" onClick={() => setStep(1)}>바꾸기</button>}
           </div>
           )}
+          {letter && <div className="letnote"><b>레터링 주문</b><span>사진 속 케이크 그대로 만들고, 문구만 바꿔요.</span><button onClick={() => setLetter(false)}>커스텀으로 바꾸기</button></div>}
 
+          {!letter && (<>
           <div className="flbl">사이즈</div>
           <div className="g4">
             {sizesOK.map((z) => <button key={z.id} className={`opt2 ${o.size === z.id ? 'on' : ''}`} onClick={() => set({ size: z.id })}>{z.name}<small>{z.cm}cm</small></button>)}
           </div>
 
           <div className="flbl">{rice ? '설기 맛' : '시트 맛'}</div>
-          <div className="chips wrap">{flavors.map((f) => { const [a, b] = f.add[1] === 0 ? [0, 0] : addOf(store, 'flavors', f.id, f.add, o.size); return <button key={f.id} className={`chip ${o.flavor === f.id ? 'on' : ''}`} onClick={() => set({ flavor: f.id })}>{f.name}{plus(a, b)}</button>; })}</div>
+          <div className="chips wrap">{flavors.map((f) => { const [a, b] = f.add[1] === 0 && store.menu?.flavors?.[f.id] == null ? [0, 0] : addOf(store, 'flavors', f.id, f.add, o.size); return <button key={f.id} className={`chip ${o.flavor === f.id ? 'on' : ''}`} onClick={() => set({ flavor: f.id, flavorName: f.custom ? f.name : undefined })}>{f.name}{plus(a, b)}</button>; })}</div>
+          </>)}
 
           <div className="flbl row" id="f-text"><span className="grow">레터링 문구</span><span className={`cnt2 ${tl > lim ? 'over' : ''}`}>{tl}/{lim}</span></div>
           <input className="inp" maxLength={40} value={o.text} disabled={o.noText} placeholder="예) 다희야 생일 축하해" onChange={(e) => set({ text: e.target.value, noText: false, textOk: null })} />
@@ -234,6 +244,10 @@ export default function OrderForm({ params, path }) {
           {tl > 0 && <div className="spell">한 글자씩 확인: <b>{[...o.text].map((c) => (c === ' ' ? '␣' : c)).join(' ')}</b>{tl > lim && <div style={{ color: 'var(--warn)', fontWeight: 700, marginTop: 4 }}>권장 {lim}자를 넘었어요. 글씨가 작아질 수 있어 사장님이 확인해요.</div>}
             {/* 손님이 확인하면 종이 주문서 문구 옆에 '손님 확인' 도장이 찍힌다 */}
             <button className={`spellok ${o.textOk ? 'on' : ''}`} onClick={() => set({ textOk: o.textOk ? null : new Date().toISOString() })}>{o.textOk ? <><Icon n="check" size="sm" />문구 확인 완료 · 사장님 주문서에 도장이 찍혀요</> : '한 글자씩 맞는지 확인했어요'}</button></div>}
+          {!o.noText && posList.length > 1 && (<>
+            <div className="flbl" style={{ marginTop: 14 }}>문구 위치</div>
+            <div className="chips wrap">{posList.map((p) => <button key={p.id} className={`chip ${(o.textPos || posList[0].id) === p.id ? 'on' : ''}`} onClick={() => set({ textPos: p.id })}>{p.name}{p.add ? plus(p.add, p.add) : ''}</button>)}</div>
+          </>)}
           <label className="check" style={{ marginTop: 4 }}><input type="checkbox" checked={o.noText} onChange={(e) => set({ noText: e.target.checked })} />문구 없이 주문할게요</label>
 
           <div className="flbl row" id="f-pick">픽업<button type="button" className={`pcal-btn ${cal ? 'on' : ''}`} onClick={() => setCal(!cal)}><Icon n="calendar" size="sm" />{cal ? '달력 접기' : '달력으로 보기'}</button></div>
@@ -263,10 +277,10 @@ export default function OrderForm({ params, path }) {
           {form.allergy !== false && <input className="inp" style={{ marginTop: 8 }} maxLength={60} value={o.allergy} onChange={(e) => set({ allergy: e.target.value })} placeholder="알레르기가 있으면 적어 주세요 (예: 견과류)" />}
 
           {/* 예전 주문서의 세부 항목은 접어 둔다 */}
-          <button className="morebtn" onClick={() => setMore(!more)}>
+          <button className="morebtn" style={letter ? { display: 'none' } : undefined} onClick={() => setMore(!more)}>
             <span className="grow"><b>더 꾸미기</b> <span className="xs muted">(선택) 크림 색 · 글씨 · 장식</span></span><Icon n={more ? 'down' : 'right'} size="sm" />
           </button>
-          {more && (
+          {more && !letter && (
             <div className="fadeup">
               <div className="flbl">겉 크림 색</div>
               <div className="swatches">{CREAMS.map((c) => { const known = store.menu?.creams?.[c.tone]; const [a, b] = c.tone === 'base' ? [0, 0] : known != null ? [known, known] : CREAM_ADD[c.tone]; return <button key={c.id} className={`sw ${o.cream === c.id ? 'on' : ''}`} onClick={() => set({ cream: c.id })}><i style={{ background: c.hex }} />{c.name}<small>{b === 0 ? '기본' : plus(a, b).trim()}</small></button>; })}</div>

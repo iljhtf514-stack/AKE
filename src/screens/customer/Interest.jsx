@@ -1,4 +1,6 @@
-// 관심: 가게 사진(팀이 모은 수원 가게 실제 케이크 사진, 가게별로) + 케이크 사진 둘러보기(핀터레스트처럼) + 찜한 가게
+// 관심 (11/29 준희 개편): 내 근처(가게별 사진, 가까운 순) · 피드(인스타그램처럼 한 장씩) · 찜(찜한 가게)
+//  예전 '케이크 둘러보기'는 ?tab=cake · ?q= · ?cat= 로 들어오면 그대로 보여 준다.
+//  사진 크게 보기의 [주문] → 예상 견적 + 레터링 주문(문구만 바꿈) / 커스텀 주문(다 바꿈)
 // 사진은 공개 AI 모델(FLUX.1 schnell)로 만든 '예시 사진'이다 — 실제 가게 작품이 아니라서 화면에 항상 표시한다.
 // 입점 가게 사장님이 올린 작품 사진은 '가게 작품'으로 함께 보여 준다.
 import { useEffect, useMemo, useState } from 'react';
@@ -16,8 +18,9 @@ import CAKE_CATS from '../../data/cakeCats.json';
 import { MAKE_CATS } from '../../data/makeCats.js';
 import { PICKS } from '../../data/picks.js';
 import { loadImage, toDataURL, analyzeImage, loadDataURL } from '../../lib/image.js';
-import { shareText, ago, hash } from '../../lib/util.js';
-import { SHAPES, creamOf, optName, sizeOf, designOf } from '../../data/catalog.js';
+import { shareText, ago, hash, range } from '../../lib/util.js';
+import { estimate, basisText } from '../../lib/price.js';
+import { SHAPES, SIZES, creamOf, optName, sizeOf, designOf } from '../../data/catalog.js';
 import { StoreCard, usePlaces } from './Home.jsx';
 import G from '../../data/gallery.json';
 
@@ -122,17 +125,17 @@ export function Interest({ path }) {
   const st = useApp();
   const q0 = queryOf(path).get('q') || '';
   const cat0 = queryOf(path).get('cat') || 'all';
-  const [tab, setTab] = useState(() => { const qq = queryOf(path); return qq.get('tab') === 'store' ? 'store' : qq.get('q') || qq.get('cat') || qq.get('tab') === 'cake' ? 'cake' : 'shop'; });
+  const [tab, setTab] = useState(() => { const qq = queryOf(path); const t = qq.get('tab'); return t === 'store' ? 'store' : t === 'near' || t === 'shop' ? 'near' : qq.get('q') || qq.get('cat') || t === 'cake' ? 'cake' : 'feed'; });
   const n = st.favs.length;
   return (
     <div className="screen fade">
       <div className="apphdr"><h1>관심</h1></div>
       <div className="utabs">
-        <button className={tab === 'shop' ? 'on' : ''} onClick={() => setTab('shop')}>가게 사진</button>
-        <button className={tab === 'cake' ? 'on' : ''} onClick={() => setTab('cake')}>케이크 둘러보기</button>
-        <button className={tab === 'store' ? 'on' : ''} onClick={() => setTab('store')}>찜한 가게{n > 0 && <small>{n}</small>}</button>
+        <button className={tab === 'near' ? 'on' : ''} onClick={() => setTab('near')}>내 근처</button>
+        <button className={tab === 'feed' ? 'on' : ''} onClick={() => setTab('feed')}>피드</button>
+        <button className={tab === 'store' ? 'on' : ''} onClick={() => setTab('store')}>찜{n > 0 && <small>{n}</small>}</button>
       </div>
-      {tab === 'shop' ? <ShopFeed /> : tab === 'cake' ? <CakeFeed cat0={cat0} /> : <SavedStores />}
+      {tab === 'near' ? <ShopFeed /> : tab === 'feed' ? <InstaFeed /> : tab === 'cake' ? <CakeFeed cat0={cat0} /> : <SavedStores />}
       <CustomerTabBar current="/c/saved" />
     </div>
   );
@@ -233,11 +236,121 @@ function ShopFeed() {
     </div>
   );
 }
-// 가게 사진 크게 보기: 옆으로 넘기기 · 출처 · 가게 보기 · 이 케이크로 주문서 쓰기
+// ── 피드: 인스타그램처럼 한 줄에 사진 한 장 (가까운 가게부터, 가게가 번갈아 나오게) ──
+function InstaFeed() {
+  const st = useApp();
+  usePlaces();
+  const [likes, toggleLike] = useLike();
+  const [n, setN] = useState(12);
+  const [view, setView] = useState(null); // { g, i }
+  const stores = getStores(st);
+  const posts = useMemo(() => {
+    const byNo = new Map(stores.filter((s) => s.no != null && !s.hidden).map((s) => [s.no, s]));
+    const groups = SHOP_PHOTO_GROUPS.map((g) => {
+      const s = byNo.get(g.no) || null;
+      return { ...g, s, gu: s?.gu || PICKS.find((p) => p.no === g.no)?.gu || '', d: s?.lat != null ? distKm(st.loc, s) : 999 };
+    }).sort((a, b) => a.d - b.d);
+    // 한 바퀴에 가게마다 한 장씩 (한 가게가 피드를 다 차지하지 않게)
+    const out = [];
+    const max = Math.max(0, ...groups.map((g) => g.photos.length));
+    for (let r = 0; r < max; r++) for (const g of groups) if (g.photos[r]) out.push({ g, i: r, p: g.photos[r], id: `${g.no}-${g.photos[r].n}` });
+    return out;
+  }, [stores.length, st.loc.lat, st.loc.lng]); // eslint-disable-line react-hooks/exhaustive-deps
+  const toggleFav = (s) => {
+    if (!s) { toast('이 가게는 지도에서 아직 찾지 못했어요'); return; }
+    const on = st.favs.includes(s.id);
+    setState((x) => ({ ...x, favs: on ? x.favs.filter((i) => i !== s.id) : [...x.favs, s.id] }));
+    toast(on ? '찜에서 뺐어요' : '찜한 가게에 담았어요');
+  };
+  const share = async (g) => {
+    const url = g.s ? `${location.href.split('#')[0]}#/store/${g.s.id}` : location.href.split('#')[0];
+    const r = await shareText({ title: g.name, text: `${g.name} 케이크 — 에이크`, url });
+    if (r === 'copied') toast('링크를 복사했어요');
+  };
+  if (!posts.length) return <div className="scroll with-tab"><Empty icon="image">아직 피드에 올라온 사진이 없어요.</Empty></div>;
+  return (
+    <div className="scroll with-tab ig-feed">
+      {posts.slice(0, n).map(({ g, i, p, id }) => {
+        const liked = likes.includes(id);
+        const fav = g.s && st.favs.includes(g.s.id);
+        const pr = g.s?.price?.h1 ? `1호 ${range(g.s.price.h1[0], g.s.price.h1[1], true)}` : g.s?.priceNote || '';
+        return (
+          <article key={id} className="ig-post">
+            <div className="ig-head">
+              <button className="ig-av" onClick={() => g.s && nav(`/store/${g.s.id}`)} aria-label={`${g.name} 가게 보기`}><img src={g.photos[0].thumb} alt="" loading="lazy" /></button>
+              <div className="ig-who" role="button" tabIndex={0} onClick={() => g.s && nav(`/store/${g.s.id}`)}>
+                <b>{g.name}</b>
+                <small>{[g.gu, g.d < 999 ? fmtKm(g.d) : null].filter(Boolean).join(' · ') || '수원'}</small>
+              </div>
+              {g.s && <button className="ig-go" onClick={() => nav(`/store/${g.s.id}`)}>가게 보기</button>}
+            </div>
+            <div className="ig-img" role="button" tabIndex={0} onClick={() => setView({ g, i })} onDoubleClick={() => { if (!liked) toggleLike(id); }} style={{ aspectRatio: `${p.w || 4} / ${p.h || 5}` }}>
+              <img src={p.url} alt={`${g.name} ${photoName(p)}`} loading="lazy" decoding="async" />
+            </div>
+            <div className="ig-acts">
+              <button className={liked ? 'on' : ''} onClick={() => toggleLike(id)} aria-label={liked ? '좋아요 취소' : '좋아요'}><Icon n="heart" fill={liked} /></button>
+              <button onClick={() => share(g)} aria-label="공유"><Icon n="share" /></button>
+              <span className="grow" />
+              <button className={fav ? 'on' : ''} onClick={() => toggleFav(g.s)} aria-label={fav ? '찜 빼기' : '찜하기'}><Icon n="bookmark" fill={fav} /></button>
+            </div>
+            <div className="ig-cap"><b>{g.name}</b> {photoName(p)}{pr ? <span className="ig-pr"> · {pr}</span> : null}</div>
+            {p.src && <a className="ig-src" href={p.src} target="_blank" rel="noreferrer">사진 출처: {p.credit} ›</a>}
+          </article>
+        );
+      })}
+      {posts.length > n ? <div style={{ padding: '6px 16px 22px' }}><button className="btn line block" onClick={() => setN(n + 12)}>더 보기 · {posts.length - n}장 남음</button></div>
+        : <div className="xs muted center" style={{ padding: '6px 16px 22px' }}>사진을 다 봤어요. 사진은 카카오맵 · 네이버 블로그에 올라온 사진이에요.</div>}
+      {view && <ShopPhotoViewer group={view.g} index={view.i} onClose={() => setView(null)} />}
+    </div>
+  );
+}
+
+// 사진 크게 보기의 [주문]: 이 케이크 예상 견적 + 레터링 주문 / 커스텀 주문 고르기
+// (사진 보기 창 안에 겹쳐 띄움 · 고르면 사진 창을 닫는 '뒤로가기'가 끝난 뒤 주문서로)
+export function baseOrderOf(store) {
+  const sizes = store?.menu ? SIZES.filter((z) => store.menu.sizes?.[z.id] != null).map((z) => z.id) : SIZES.map((z) => z.id);
+  const size = sizes.includes('h1') ? 'h1' : sizes[0] || 'h1';
+  return { size, shape: 'round', design: 'simple', cream: 'white', flavor: 'vanilla', text: '', noText: true, toppings: [], extras: [] };
+}
+function OrderChoice({ store, photo, onGo, onClose }) {
+  const est = useMemo(() => estimate(store, baseOrderOf(store)), [store]);
+  const base = baseOrderOf(store);
+  return (
+    <div className="ordsheet-wrap" role="dialog" aria-label="주문 방법 고르기">
+      <div className="ordsheet-bg" onClick={onClose} />
+      <div className="ordsheet">
+        <div className="ordsheet-grab" />
+        <div className="ordsheet-head">
+          <div className="ordsheet-th">{photo ? <img src={photo.thumb || photo.url} alt="" /> : null}</div>
+          <div className="grow" style={{ minWidth: 0 }}>
+            <small>{store.name}</small>
+            <b>예상 견적 약 {est.lo === est.hi ? range(est.lo) : range(est.lo, est.hi)}</b>
+            <span>{sizeOf(base.size).name} 기본 · {basisText(est.basis)}</span>
+          </div>
+          <button className="ordsheet-x" onClick={onClose} aria-label="닫기"><Icon n="close" size="sm" /></button>
+        </div>
+        <button className="ordsheet-opt" onClick={() => onGo('lettering')}>
+          <span className="ic"><Icon n="text" /></span>
+          <span className="grow"><b>레터링 주문</b><small>사진 속 케이크 그대로, 문구만 바꿔요</small></span>
+          <Icon n="right" size="sm" />
+        </button>
+        <button className="ordsheet-opt" onClick={() => onGo('custom')}>
+          <span className="ic"><Icon n="palette" /></span>
+          <span className="grow"><b>커스텀 주문</b><small>사이즈·맛·크림·디자인까지 다 바꿀 수 있어요 (금액이 달라질 수 있어요)</small></span>
+          <Icon n="right" size="sm" />
+        </button>
+        <div className="ordsheet-note">최종 금액은 사장님이 주문서를 보고 정해요.</div>
+      </div>
+    </div>
+  );
+}
+
+// 가게 사진 크게 보기: 옆으로 넘기기 · 출처 · 가게 보기 · 주문(레터링 / 커스텀)
 function ShopPhotoViewer({ group, index, onClose }) {
   const [i, setI] = useState(index);
   const close = useBackClose(onClose);
   const x0 = useMemo(() => ({ v: null }), []);
+  const [pick, setPick] = useState(false); // [주문] 고르기 창
   const len = group.photos.length;
   const p = group.photos[i];
   const gs = p.store !== undefined ? p.store : group.s, gname = p.shopName || group.name;
@@ -255,9 +368,10 @@ function ShopPhotoViewer({ group, index, onClose }) {
         <div className="spv-btns">
           {gs ? (<>
             <button className="btn line" onClick={() => go(`/store/${gs.id}`)}>가게 보기</button>
-            <button className="btn pri" style={{ flex: 2 }} onClick={() => go(`/order/${gs.id}?pick=sp${p.n}`)}>이 케이크로 주문서 쓰기</button>
+            <button className="btn pri" style={{ flex: 2 }} onClick={() => setPick(true)}>주문</button>
           </>) : <div className="xs muted center" style={{ width: '100%' }}>이 가게는 지도에서 아직 찾지 못했어요.</div>}
         </div>
+        {pick && gs && <OrderChoice store={gs} photo={p} onClose={() => setPick(false)} onGo={(mode) => { setPick(false); go(`/order/${gs.id}?pick=sp${p.n}&mode=${mode}`); }} />}
       </div>
     </Portal>
   );
