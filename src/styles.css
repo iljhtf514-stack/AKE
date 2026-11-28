@@ -1939,3 +1939,74 @@ button:focus:not(:focus-visible), [role=button]:focus:not(:focus-visible) { outl
 .pp-shots { display: flex; gap: 6px; overflow-x: auto; margin-top: 10px; padding-bottom: 2px; }
 .pp-shots button { padding: 0; border: 0; background: none; flex: none; }
 .pp-shots img { width: 54px; height: 96px; object-fit: cover; object-position: top; border-radius: 8px; border: 1px solid var(--line2); display: block; }
+
+/* 11/29 준희 요청 묶음 */
+/* 1. 고른 디자인 카드: 체크무늬 대신 흰 바탕 */
+.picked { background: #fff; background-image: none; border: 1px solid var(--line2); }
+.letnote { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: var(--acc-bg); color: var(--acc-ink); font-size: 13px; }
+.letnote b { font-weight: 800; }
+.letnote span { flex: 1; min-width: 150px; color: var(--ink2); }
+.letnote button { border: 0; background: #fff; border-radius: 999px; padding: 5px 10px; font-size: 12px; font-weight: 700; color: var(--acc-ink); }
+/* 4. 문구 위치 */
+.tpos { font-style: normal; margin-left: 6px; font-size: 11.5px; font-weight: 700; color: var(--acc-ink, var(--rose)); background: var(--acc-bg, var(--pink50)); border-radius: 6px; padding: 1px 6px; }
+/* 5. 주문 카드 사진 */
+.ordcard { display: flex; flex-direction: column; gap: 8px; align-items: center; }
+.ordcard img { width: 100%; max-width: 340px; border-radius: 18px; box-shadow: 0 6px 24px rgba(61, 42, 42, 0.12); background: #fff; display: block; }
+.ordcard small { font-size: 12px; color: var(--mute); text-align: center; }
+/* 6. 주문이 들어온 곳 로고 */
+.viab { display: inline-flex; align-items: center; gap: 3px; margin-left: 6px; padding: 1px 7px 1px 2px; border-radius: 999px; font-size: 11px; font-weight: 700; vertical-align: 1px; line-height: 18px; text-decoration: none; background: var(--bg2); color: var(--ink2); }
+.viab i { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; font-style: normal; overflow: hidden; }
+.viab i svg { width: 11px; height: 11px; }
+.viab i img { width: 12px; height: 12px; object-fit: contain; }
+.viab.kakao { background: #FFF6B8; color: #3C1E1E; } .viab.kakao i { background: #FEE500; color: #3C1E1E; }
+.viab.insta { background: #FCE7F3; color: #9D174D; } .viab.insta i { background: linear-gradient(45deg, #F58529, #DD2A7B, #8134AF); color: #fff; }
+.viab.ake { background: var(--pink50); color: var(--rose); } .viab.ake i { background: #fff; }
+.viab.sms i, .viab.phone i, .viab.etc i { background: #fff; color: var(--ink2); }
+a.viab > svg { width: 10px; height: 10px; margin-left: 1px; }
+.viarow { display: inline-flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.viarow .viab { margin-left: 0; }
+/* 7. 수정은 채팅으로 */
+.fixnote { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 0 12px 6px; padding: 9px 12px; border-radius: 12px; background: var(--bg2); font-size: 12.5px; color: var(--ink2); }
+.fixnote span { flex: 1; min-width: 180px; }
+.fixnote button { border: 0; background: none; padding: 0; font-size: 12px; color: var(--mute); text-decoration: underline; }
+
+/* 관심 피드 (인스타식) · 주문 선택 */
+
+/* 관심 > 피드 (인스타그램처럼, 11/29 준희 추가, screens/customer/Interest.jsx) */
+.ig-feed { background: #fff; }
+.ig-post { background: #fff; border-bottom: 1px solid var(--line); padding-bottom: 12px; }
+.ig-head { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.ig-av { width: 36px; height: 36px; border-radius: 50%; overflow: hidden; padding: 0; border: 1.5px solid var(--acc-bg, var(--pink100)); box-shadow: 0 0 0 1.5px var(--rose) inset; flex: none; background: var(--bg2); }
+.ig-av img { width: 100%; height: 100%; object-fit: cover; display: block; border-radius: 50%; }
+.ig-who { flex: 1; min-width: 0; display: flex; flex-direction: column; line-height: 1.25; cursor: pointer; }
+.ig-who b { font-size: 14px; font-weight: 700; color: var(--ink); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ig-who small { font-size: 11.5px; color: var(--mute); }
+.ig-go { flex: none; padding: 5px 10px; border-radius: 8px; border: 1px solid var(--line2); background: #fff; font-size: 12px; font-weight: 600; color: var(--ink2); }
+.ig-img { width: 100%; max-height: 560px; background: var(--bg2); overflow: hidden; cursor: pointer; }
+.ig-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ig-acts { display: flex; align-items: center; gap: 4px; padding: 6px 8px 0; }
+.ig-acts button { width: 40px; height: 40px; display: grid; place-items: center; border-radius: 10px; background: none; border: 0; color: var(--ink); padding: 0; }
+.ig-acts button.on { color: var(--rose); }
+.ig-cap { padding: 2px 14px 0; font-size: 13.5px; color: var(--ink); line-height: 1.45; }
+.ig-cap b { font-weight: 700; margin-right: 2px; }
+.ig-pr { color: var(--mute); }
+.ig-src { display: inline-block; padding: 4px 14px 0; font-size: 11.5px; color: var(--mute); text-decoration: none; }
+
+/* 사진 크게 보기 > [주문] 고르기 창 */
+.ordsheet-wrap { position: absolute; inset: 0; z-index: 130; display: flex; flex-direction: column; justify-content: flex-end; }
+.ordsheet-bg { position: absolute; inset: 0; background: rgba(20, 14, 12, 0.5); animation: fadeIn 0.2s; }
+.ordsheet { position: relative; background: #fff; color: var(--ink); border-radius: 20px 20px 0 0; padding: 8px 16px calc(18px + var(--sb)); animation: up 0.26s cubic-bezier(0.2, 0.9, 0.3, 1); box-shadow: var(--sh3); }
+.ordsheet-grab { width: 38px; height: 4px; border-radius: 2px; background: var(--line2); margin: 2px auto 12px; }
+.ordsheet-head { display: flex; align-items: center; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+.ordsheet-th { width: 58px; height: 58px; border-radius: 12px; overflow: hidden; background: var(--bg2); flex: none; }
+.ordsheet-th img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ordsheet-head small { display: block; font-size: 12px; color: var(--mute); }
+.ordsheet-head b { display: block; font-size: 17px; font-weight: 800; color: var(--ink); margin: 1px 0; }
+.ordsheet-head span { display: block; font-size: 11.5px; color: var(--mute); }
+.ordsheet-x { width: 32px; height: 32px; border-radius: 16px; background: var(--bg2); border: 0; display: grid; place-items: center; color: var(--ink2); flex: none; align-self: flex-start; }
+.ordsheet-opt { width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 14px; margin-bottom: 8px; border-radius: 16px; border: 1px solid var(--line2); background: #fff; color: var(--ink); }
+.ordsheet-opt:active { background: var(--acc-bg); border-color: var(--acc-ink); }
+.ordsheet-opt .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; background: var(--acc-bg); color: var(--acc-ink); flex: none; }
+.ordsheet-opt b { display: block; font-size: 15.5px; font-weight: 700; }
+.ordsheet-opt small { display: block; font-size: 12px; color: var(--mute); margin-top: 2px; line-height: 1.4; }
+.ordsheet-note { font-size: 11.5px; color: var(--mute); text-align: center; margin-top: 4px; }
