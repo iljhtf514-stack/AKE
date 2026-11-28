@@ -1942,7 +1942,8 @@ button:focus:not(:focus-visible), [role=button]:focus:not(:focus-visible) { outl
 
 /* 11/29 준희 요청 묶음 */
 /* 1. 고른 디자인 카드: 체크무늬 대신 흰 바탕 */
-.picked { background: #fff; background-image: none; border: 1px solid var(--line2); }
+.picked, .th-c .picked, .th-o .picked { background: #fff; background-image: none; border: 1px solid var(--line2); }
+.picked .btn, .th-c .picked .btn { border: 1px solid var(--line2); }
 .letnote { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 10px; padding: 10px 12px; border-radius: 14px; background: var(--acc-bg); color: var(--acc-ink); font-size: 13px; }
 .letnote b { font-weight: 800; }
 .letnote span { flex: 1; min-width: 150px; color: var(--ink2); }
