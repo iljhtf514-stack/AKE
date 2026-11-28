@@ -36,6 +36,7 @@ export default function OrderPaper({ order, compact = false, zoom = false, sumLa
     x.allergy && ['알레르기', x.allergy],
     full && ['주문하는 분', `${zoom ? order.customer?.name || '' : maskName(order.customer?.name)}${order.customer?.phone ? ` · ${zoom ? order.customer.phone : maskPhone(order.customer.phone)}` : ''}`],
     zoom && order.src === 'kakao' && ['받은 곳', '카톡 주문 붙여넣기'],
+    order.src === 'photo' && ['받은 곳', `주문 대화 캡처 ${order.shots?.length || 0}장${order.paid ? ' · 입금 완료' : ''}`],
   ].filter(Boolean);
   // 변경 기록 (손님이 주문을 고친 것)
   // 손님이 고친 것(revise) + 사장님이 수정 제안한 것(change, '사장님' 표시)
@@ -50,7 +51,7 @@ export default function OrderPaper({ order, compact = false, zoom = false, sumLa
       <div className="pp-head">
         <span className="pp-t">주문서</span>
         <span className="grow" />
-        <small>{order.sample ? '예시 · ' : ''}{order.src === 'kakao' ? '카톡 주문 · ' : ''}{ago(order.createdAt)} {order.src === 'kakao' ? '입력' : '도착'}</small>
+        <small>{order.sample ? '예시 · ' : ''}{order.src === 'kakao' ? '카톡 주문 · ' : order.src === 'photo' ? '캡처로 추가 · ' : ''}{ago(order.createdAt)} {order.src === 'kakao' || order.src === 'photo' ? '입력' : '도착'}</small>
       </div>
       <div className="pp-who"><b>{order.customer?.name ? `${zoom ? order.customer.name : maskName(order.customer.name)}님` : '손님'}</b><small>No. {order.id}</small></div>
       <div className="pp-img"><OrderThumb order={order} />{ai && <span className="ai">AI로 만든 케이크</span>}</div>
@@ -60,6 +61,8 @@ export default function OrderPaper({ order, compact = false, zoom = false, sumLa
         <span>{sumLabel || (order.finalPrice != null ? '확정 금액' : '예상가')}</span>
         <b>{order.finalPrice != null ? won(order.finalPrice) : range(order.est?.lo, order.est?.hi)}</b>
       </div>
+      {order.shotChecks?.length > 0 && <div className="pp-log"><b>다시 확인할 것</b>{order.shotChecks.map((c, i) => <div key={i}><span>{c}</span></div>)}</div>}
+      {full && order.shots?.length > 0 && <div className="pp-shots">{order.shots.map((s, i) => <button key={i} type="button" onClick={async (e) => { e.stopPropagation(); const b = await (await fetch(s)).blob(); window.open(URL.createObjectURL(b), '_blank'); }}><img src={s} alt={`받은 캡처 ${i + 1}`} /></button>)}</div>}
       {log.length > 0 && (
         <div className="pp-log">
           <b>변경 기록</b>
