@@ -145,7 +145,8 @@ export function parseShots(texts) {
   // 3) 금액 · 입금 · 받은 곳
   const price = priceIn(all);
   if (price) x.price = price;
-  x.paid = /송금\s*(했|완료|드렸)|입금\s*(했|완료|드렸)|이체\s*(했|완료|드렸)/.test(all);
+  // 글자 인식이 '송금'을 '속금'처럼 잘못 읽는 일이 있어 비슷한 글자도 받는다
+  x.paid = /[송속솜숭]\s*금\s*(했|햇|완료|드렸)|[입잉]\s*금\s*(했|햇|완료|드렸)|이\s*체\s*(했|햇|완료|드렸)/.test(all);
   x.depositAsked = /입금\s*하시|입금\s*부탁|계좌|예약금/.test(all);
   x.channel = /채널\s*추가|톡\s*주시면|카카오톡|카톡/.test(all) ? '카톡 채널' : /instagram|인스타|DM|팔로우|게시물/i.test(all) ? '인스타 DM' : '대화 캡처';
   if (/instagram|인스타|게시물|팔로우/i.test(all) && x.channel === '카톡 채널') x.notes.push('손님이 인스타 게시물 사진을 디자인 참고로 보냄');
