@@ -245,6 +245,12 @@ textarea.inp { resize: none; min-height: 76px; line-height: 1.45; }
 .fsheet-pr { font-size: 14px; }
 .fsheet-meta { margin-top: 4px; font-size: 14px; color: #6F6560; }
 .fsheet-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
+.qmatch { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; width: 100%; margin: 0 0 8px; padding: 12px 14px; border-radius: 14px; background: #fff; border: 1px solid #F0EBE6; text-align: left; }
+.qmatch b { font-size: 16px; }
+.qmatch small { color: #6F6560; font-size: 12.5px; }
+.qmatch p { margin: 4px 0 0; font-size: 14px; }
+.qprice { color: #B03444; }
+.qref { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; display: block; margin: 8px 0; }
 .sheet .sh-b { overflow-y: auto; padding: 0 20px calc(20px + var(--sb)); overscroll-behavior: contain; }
 .sheet .sh-f { flex: none; padding: 10px 16px calc(12px + var(--sb)); border-top: 1px solid var(--line); background: #fff; }
 .toast-wrap { position: absolute; left: 0; right: 0; top: calc(14px + var(--st)); z-index: 98; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }

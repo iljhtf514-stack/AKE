@@ -149,7 +149,7 @@ export function Nearby() {
 // 피드 탭: 가까운 가게 카드와 정사각 사진.
 export function FeedPage() {
   return (
-    <Screen title="피드" tab="/c/feed" extra={<button className="btn xs line" style={{ marginRight: 10 }} onClick={() => nav('/c/posts')}>한 장씩</button>}>
+    <Screen title="피드" tab="/c/feed" extra={<><button className="btn xs line" style={{ marginRight: 4 }} onClick={() => nav('/c/quote')}>견적</button><button className="btn xs line" style={{ marginRight: 10 }} onClick={() => nav('/c/posts')}>한 장씩</button></>}>
       <ShopFeed />
     </Screen>
   );

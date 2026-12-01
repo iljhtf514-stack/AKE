@@ -17,6 +17,7 @@ import OrderForm from './screens/customer/Order.jsx';
 import { OrderDone, MyOrders, My } from './screens/customer/Mine.jsx';
 import { Interest, CakeDetail, Nearby, FeedPage, PostsPage, BrowsePage } from './screens/customer/Interest.jsx';
 import { MakeHome, MakeForm, MakeResult, MakeShops } from './screens/customer/Make.jsx';
+import { QuoteForm, QuoteMatch, QuoteInbox } from './screens/customer/Quote.jsx';
 import { CustomerOrder, PayScreen } from './screens/OrderRoom.jsx';
 import { AskAI, AskRoomC, AskRoomO } from './screens/Ask.jsx';
 
@@ -43,6 +44,7 @@ const ROUTES = [
   ['/role', RoleSelect], ['/guide', Guide],
   ['/c', CustomerHome], ['/c/near', Nearby], ['/c/feed', FeedPage], ['/c/posts', PostsPage], ['/c/browse', BrowsePage], ['/c/saved', Interest], ['/c/cake/:id', CakeDetail], ['/c/orders', MyOrders], ['/c/order/:id', CustomerOrder], ['/c/pay/:id', PayScreen],['/c/my', My],
   ['/c/make', MakeHome], ['/c/make/result', MakeResult], ['/c/make/shops', MakeShops], ['/c/make/:cat', MakeForm],
+  ['/c/quote', QuoteForm], ['/c/quote/match', QuoteMatch], ['/c/quote/inbox', QuoteInbox],
   ['/c/ai/:id', AskAI], ['/c/ask/:id', AskRoomC], ['/o/ask/:id', AskRoomO],
   ['/store/:id', StoreDetail], ['/order/:id', OrderForm], ['/done/:id', OrderDone],
   ['/o', OwnerHome], ['/o/orders', OwnerOrders], ['/o/import', OwnerOrders], ['/o/order/:id', OwnerOrderDetail], ['/o/shop', OwnerShop], ['/o/shop/:sec', ShopEdit], ['/o/sales', Sales], ['/o/setup', Setup],

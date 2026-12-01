@@ -177,6 +177,7 @@ export function My() {
         <div className="my-noti"><NotiSettings role="c" /></div>
         <div className="sec-t"><h3>설정</h3></div>
         <div className="card" style={{ padding: '0 14px' }}>
+          <button className="list-row" onClick={() => nav('/c/quote')}><Icon n="receipt" /><div className="grow"><div className="t">견적 요청</div><div className="s">원하는 케이크 조건을 적고 근처 가게 견적을 받아요</div></div><Icon n="right" size="sm" /></button>
           <button className="list-row" onClick={() => { setState({ role: 'owner' }); nav(st.shop ? '/o' : '/o/setup', { replace: true }); }}><Icon n="swap" /><div className="grow"><div className="t">사장님 모드로 바꾸기</div><div className="s">가게 등록·주문 관리</div></div><Icon n="right" size="sm" /></button>
           <button className="list-row" onClick={() => nav('/settings')}><Icon n="map" /><div className="grow"><div className="t">지도 · AI 연결</div><div className="s">{kakaoKeyOf(st.settings) ? '카카오 지도' : st.settings.googleKey ? '구글 지도' : '기본 지도'} · {st.settings.claudeKey ? 'AI 연결됨' : 'AI 키 없음'}</div></div><Icon n="right" size="sm" /></button>
           <button className="list-row" onClick={() => { setState({ seenTour: false }); nav('/c', { replace: true }); }}><Icon n="info" /><div className="grow"><div className="t">사용법 다시 보기</div><div className="s">지도 화면에서 하나씩 짚어 드려요</div></div><Icon n="right" size="sm" /></button>
