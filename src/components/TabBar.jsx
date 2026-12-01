@@ -23,12 +23,12 @@ export default function TabBar({ tabs, current }) {
     </nav>
   );
 }
-// 고객 하단 탭 5개. 사장님 탭(OWNER_TABS)과는 따로다.
-// 홈 = 지도, 저장 = 하트한 가게·사진, 내 주변 = 예전 관심 › 내 근처, 마이 케이크 = 주문·대화, 내 계정 = 마이
+// 고객 하단 탭 4개. 사장님 탭(OWNER_TABS)과는 따로다.
+// 지도 홈(/c)은 탭이 아니다. 머리의 초 로고로 돌아가고, 고객으로 들어오면 기본 화면이다.
+// 피드 = 가까운 가게 사진, 저장 = 하트, 마이 케이크 = 주문·대화, 내 계정 = 마이
 export const CUSTOMER_TABS = [
-  { path: '/c', icon: 'home', label: '홈', fillOn: false },
+  { path: '/c/feed', icon: 'grid', label: '피드', fillOn: false },
   { path: '/c/saved', icon: 'heart', label: '저장', coach: 'tab-saved' },
-  { path: '/c/near', icon: 'pin', label: '내 주변', fillOn: false },
   { path: '/c/orders', icon: 'cake', label: '마이 케이크', fillOn: false },
   { path: '/c/my', icon: 'user', label: '내 계정' },
 ];
