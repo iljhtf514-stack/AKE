@@ -240,7 +240,12 @@ textarea.inp { resize: none; min-height: 76px; line-height: 1.45; }
 .sheet .grab { flex: none; padding: 8px 0 4px; display: flex; justify-content: center; cursor: grab; touch-action: none; }
 .sheet .grab i { width: 36px; height: 4px; border-radius: 9px; background: #e3dad4; }
 .sheet .sh-h { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 16px 10px 20px; }
-.sheet .sh-h h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.5px; flex: 1; }
+.sheet .sh-h h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.5px; flex: 1; min-width: 0; }
+.kmlink { display: inline; max-width: 100%; padding: 0; border: 0; background: none; color: #1B64DA; font: inherit; font-weight: 800; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.fsheet-photo { width: 100%; height: 120px; object-fit: cover; border-radius: 14px; display: block; margin-bottom: 10px; }
+.fsheet-pr { font-size: 14px; }
+.fsheet-meta { margin-top: 4px; font-size: 14px; color: #6F6560; }
+.fsheet-tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 12px; }
 .sheet .sh-b { overflow-y: auto; padding: 0 20px calc(20px + var(--sb)); overscroll-behavior: contain; }
 .sheet .sh-f { flex: none; padding: 10px 16px calc(12px + var(--sb)); border-top: 1px solid var(--line); background: #fff; }
 .toast-wrap { position: absolute; left: 0; right: 0; top: calc(14px + var(--st)); z-index: 98; display: flex; flex-direction: column; align-items: center; gap: 6px; pointer-events: none; }

@@ -5,17 +5,17 @@
 //  사진 크게 보기의 [주문] → 예상 견적 + 레터링 주문(문구만 바꿈) / 커스텀 주문(다 바꿈)
 // 사진은 공개 AI 모델(FLUX.1 schnell)로 만든 '예시 사진'이다 — 실제 가게 작품이 아니라서 화면에 항상 표시한다.
 // 입점 가게 사장님이 올린 작품 사진은 '가게 작품'으로 함께 보여 준다.
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { HomeButton } from '../../components/Logo.jsx';
 import { CustomerTabBar } from '../../components/TabBar.jsx';
-import { Empty, toast, PhotoPick, Header, Loading, Portal, useBackClose } from '../../components/ui.jsx';
+import { Empty, toast, PhotoPick, Header, Loading, Portal, Sheet, useBackClose } from '../../components/ui.jsx';
 import AIStudio from '../../components/AIStudio.jsx';
 import Sketch from '../../components/Sketch.jsx';
 import { removePic, saveEdited } from '../../lib/imagegen.js';
 import { useApp, setState } from '../../lib/state.js';
 import { nav, back, queryOf, navAfterSheet } from '../../lib/router.js';
-import { getStores, rankStores, distKm, fmtKm, headlinePrice } from '../../lib/stores.js';
+import { getStores, rankStores, distKm, fmtKm, headlinePrice, keywordsOf } from '../../lib/stores.js';
 import { SHOP_PHOTO_GROUPS, photoName } from '../../lib/shopPhotos.js';
 import CAKE_CATS from '../../data/cakeCats.json';
 import { MAKE_CATS } from '../../data/makeCats.js';
@@ -243,24 +243,77 @@ function CakeFeed({ cat0 = 'all' }) {
   );
 }
 
-// ── 가게 사진: 가게마다 묶어서 핀터레스트처럼 (가까운 가게부터) ──
+// ── 피드 가게 사진: 들어올 때마다 한 번 섞고, 스크롤·뒤로가기 동안은 그 순서를 유지 ──
 const GU4 = ['전체', '영통구', '팔달구', '권선구', '장안구'];
+const FEED_ORDER = 'ake-feed-order';
+const FEED_KEEP = 'ake-feed-keep';
+function fisherYates(list) {
+  const a = list.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    const t = a[i]; a[i] = a[j]; a[j] = t;
+  }
+  return a;
+}
+function feedTags(s) {
+  if (!s) return [];
+  const extra = String(s.tags || '').split(/[,，·]/).map((t) => t.trim()).filter(Boolean);
+  return [...new Set([...keywordsOf(s, 8), ...extra])].slice(0, 6);
+}
 function ShopFeed() {
   const st = useApp();
-  usePlaces(); // 카카오에서 가게 위치가 오면 거리순으로 다시
+  usePlaces();
   const [q, setQ] = useState('');
   const [gu, setGu] = useState('전체');
   const [n, setN] = useState(8);
-  const [view, setView] = useState(null); // { g, i }
+  const [info, setInfo] = useState(null); // 사진 탭 → 가게 정보 시트
+  const orderRef = useRef(undefined); // undefined = 아직, null = 새로 섞기, array = 복원
+  if (orderRef.current === undefined) {
+    let saved = null;
+    try {
+      if (sessionStorage.getItem(FEED_KEEP) === '1') saved = JSON.parse(sessionStorage.getItem(FEED_ORDER) || 'null');
+      sessionStorage.removeItem(FEED_KEEP);
+    } catch { saved = null; }
+    orderRef.current = saved;
+  }
   const stores = getStores(st);
-  const groups = useMemo(() => {
+  const base = useMemo(() => {
     const byNo = new Map(stores.filter((s) => s.no != null && !s.hidden).map((s) => [s.no, s]));
-    const qq = norm(q);
     return SHOP_PHOTO_GROUPS.map((g) => {
       const s = byNo.get(g.no) || null;
       return { ...g, s, gu: s?.gu || PICKS.find((p) => p.no === g.no)?.gu || '', d: s?.lat != null ? distKm(st.loc, s) : 999 };
-    }).filter((g) => (gu === '전체' || g.gu === gu) && (!qq || norm(g.name).includes(qq))).sort((a, b) => a.d - b.d);
-  }, [stores.length, gu, q, st.loc.lat, st.loc.lng]); // eslint-disable-line react-hooks/exhaustive-deps
+    });
+  }, [stores.length, st.loc.lat, st.loc.lng]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ordered = useMemo(() => {
+    if (!base.length) return [];
+    if (!orderRef.current) {
+      const next = fisherYates(base).map((g) => ({ ...g, photos: fisherYates(g.photos) }));
+      orderRef.current = next.map((g) => ({ no: g.no, photos: g.photos.map((p) => p.n) }));
+      try { sessionStorage.setItem(FEED_ORDER, JSON.stringify(orderRef.current)); } catch { /* 저장 실패는 이번 화면만 유지 */ }
+      return next;
+    }
+    const byNo = new Map(base.map((g) => [g.no, g]));
+    const out = [];
+    for (const item of orderRef.current) {
+      const g = byNo.get(item.no);
+      if (!g) continue;
+      const byN = new Map(g.photos.map((p) => [p.n, p]));
+      const photos = item.photos.map((pn) => byN.get(pn)).filter(Boolean);
+      for (const p of g.photos) if (!photos.includes(p)) photos.push(p);
+      out.push({ ...g, photos });
+      byNo.delete(item.no);
+    }
+    for (const g of byNo.values()) out.push({ ...g, photos: fisherYates(g.photos) });
+    return out;
+  }, [base]);
+  const qq = norm(q);
+  const groups = ordered.filter((g) => (gu === '전체' || g.gu === gu) && (!qq || norm(g.name).includes(qq)));
+  const openStore = (id) => {
+    try { sessionStorage.setItem(FEED_KEEP, '1'); } catch { /* 순서 유지 실패해도 이동 */ }
+    setInfo(null);
+    setTimeout(() => nav(`/store/${id}`), 0);
+  };
+  const priceOf = (s) => { const hp = s ? headlinePrice(s) : null; return hp ? range(hp.lo, hp.hi, true) : ''; };
   return (
     <div className="scroll with-tab">
       <div className="feedtop">
@@ -269,18 +322,18 @@ function ShopFeed() {
           <input value={q} onChange={(e) => { setQ(e.target.value); setN(8); }} placeholder="가게 이름으로 찾기" aria-label="가게 이름으로 찾기" />
           {q && <button className="x" onClick={() => setQ('')} aria-label="지우기"><Icon n="close" size="sm" /></button>}
         </div>
-        <div className="chips">{GU4.map((g) => <button key={g} className={`chip sm ${gu === g ? 'on' : ''}`} onClick={() => { setGu(g); setN(8); }}>{g}</button>)}</div>
+        <div className="chips">{GU4.map((gname) => <button key={gname} className={`chip sm ${gu === gname ? 'on' : ''}`} onClick={() => { setGu(gname); setN(8); }}>{gname}</button>)}</div>
       </div>
       {groups.length === 0 && <Empty icon="search">찾는 가게 사진이 없어요.</Empty>}
       {groups.slice(0, n).map((g) => (
         <div key={g.no} className="shopgrp">
           <div className="sg-h">
-            <div className="grow" style={{ minWidth: 0 }}><b>{g.name}</b>{(() => { const hp = g.s ? headlinePrice(g.s) : null; return hp ? <span className="sg-pr">{range(hp.lo, hp.hi, true)}</span> : null; })()}<small>{[g.gu, g.d < 999 ? fmtKm(g.d) : null, `사진 ${g.photos.length}장`].filter(Boolean).join(' · ')}</small></div>
-            {g.s && <button className="btn xs line" onClick={() => nav(`/store/${g.s.id}`)}>가게 보기 ›</button>}
+            <div className="grow" style={{ minWidth: 0 }}><b>{g.name}</b>{priceOf(g.s) && <span className="sg-pr">{priceOf(g.s)}</span>}<small>{[g.gu, g.d < 999 ? fmtKm(g.d) : null, `사진 ${g.photos.length}장`].filter(Boolean).join(' · ')}</small></div>
+            {g.s && <button className="btn xs line" onClick={() => openStore(g.s.id)}>가게 보기 ›</button>}
           </div>
           <div className="masonry">
-            {g.photos.map((p, i) => (
-              <div key={p.n} className="mi" role="button" tabIndex={0} onClick={() => setView({ g, i })}>
+            {g.photos.map((p) => (
+              <div key={p.n} className="mi" role="button" tabIndex={0} onClick={() => setInfo({ g, p })}>
                 <div className="im"><img src={p.thumb} alt={`${g.name} ${photoName(p)}`} loading="lazy" decoding="async" />{p.main && <span className="own">대표</span>}</div>
               </div>
             ))}
@@ -288,8 +341,17 @@ function ShopFeed() {
         </div>
       ))}
       {groups.length > n && <div style={{ padding: '4px 16px 20px' }}><button className="btn line block" onClick={() => setN(n + 8)}>가게 더 보기 · {groups.length - n}곳 남음</button></div>}
-      <div className="xs muted" style={{ padding: '0 16px 16px' }}>사진은 카카오맵 · 네이버 블로그에 올라온 사진이에요. 크게 보기에서 출처로 갈 수 있어요.</div>
-      {view && <ShopPhotoViewer group={view.g} index={view.i} onClose={() => setView(null)} />}
+      <div className="xs muted" style={{ padding: '0 16px 16px' }}>사진은 카카오맵 · 네이버 블로그에 올라온 사진이에요.</div>
+      {info && (
+        <Portal>
+          <Sheet open onClose={() => setInfo(null)} title={info.g.s ? <button type="button" className="kmlink" onClick={() => openStore(info.g.s.id)}>{info.g.name}</button> : info.g.name}>
+            {info.p?.thumb && <img className="fsheet-photo" src={info.p.thumb} alt="" />}
+            {priceOf(info.g.s) && <div className="sg-pr fsheet-pr">{priceOf(info.g.s)}</div>}
+            <div className="fsheet-meta">{[info.g.gu, info.g.d < 999 ? fmtKm(info.g.d) : null, `사진 ${info.g.photos.length}장`].filter(Boolean).join(' · ')}</div>
+            {feedTags(info.g.s).length > 0 && <div className="fsheet-tags">{feedTags(info.g.s).map((t) => <span key={t} className="tag">{t}</span>)}</div>}
+          </Sheet>
+        </Portal>
+      )}
     </div>
   );
 }
