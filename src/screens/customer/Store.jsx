@@ -56,7 +56,8 @@ export default function StoreDetail({ params, path }) {
   // 구글 키가 있으면 실제 사진·별점을 받아 오고, 입점 가게면 최신 가격표를 받아 온다
   useEffect(() => { if (s && st.settings.googleKey) enrich(st.settings.googleKey, s); if (s?.remote) refreshPartner(s.id); }, [params.id, st.settings.googleKey]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!s) return <div className="screen"><Header title="가게" fallback="/c" /><Empty icon="search">가게 정보를 찾을 수 없어요.</Empty></div>;
-  const d = distKm(st.loc, s);
+  const placed = Number.isFinite(s.lat) && Number.isFinite(s.lng);
+  const d = placed ? distKm(st.loc, s) : null;
   const fav = st.favs.includes(s.id);
   const inApp = canOrderInApp(s);
   const links = mapLinks(s);
@@ -111,7 +112,7 @@ export default function StoreDetail({ params, path }) {
             {hp && <span>{hp.z.name} {s.menu || s.price ? '예상가' : '평균 추정'}</span>}
           </div>
           <div className="factchips">
-            <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="6.5" /><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4" /></svg>{fmtKm(d)}{s.geo === 'area' ? ' (대략)' : ''}</span>
+            {placed && <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><circle cx="12" cy="12" r="6.5" /><path d="M12 2.5v4M12 17.5v4M2.5 12h4M17.5 12h4" /></svg>{fmtKm(d)}{s.geo === 'area' ? ' (대략)' : ''}</span>}
             {keywordsOf(s, 1).map((k) => <span key={k}>{k}</span>)}
             <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="8.5" /><path d="M12 7.5V12l3 2" /></svg>{hrs.time || '영업시간 확인 필요'}{hrs.off && <small> · {hrs.off}</small>}</span>
           </div>
@@ -183,14 +184,16 @@ export default function StoreDetail({ params, path }) {
         <div className="band" />
 
         <div className="pad" style={{ paddingTop: 4 }}>
-          <div className="sec-t"><h3>위치</h3><span className="more">{s.geo === 'exact' ? '' : '지도 위치는 대략이에요'}</span></div>
-          <div className="minimap"><MapView center={s} zoom={16} pins={[{ s, name: s.name, price: '' }]} selected={s.id} interactive={false} googleKey={st.settings.googleKey} kakaoKey={kKey} prefer="kakao" /></div>
-          <div className="small" style={{ marginTop: 10 }}>{s.k?.road || s.addr}</div>
-          <div className="linkrow">
-            <a href={kl ? kl.route : links.route} target="_blank" rel="noreferrer"><Icon n="nav" />길찾기</a>
-            <button onClick={() => setShareOpen(true)}><Icon n="send" />위치 공유</button>
-            {links.insta ? <a href={links.insta} target="_blank" rel="noreferrer"><Icon n="insta" />인스타</a> : <a href={links.kakao} target="_blank" rel="noreferrer"><Icon n="map" />카카오맵</a>}
-          </div>
+          {placed ? (<>
+            <div className="sec-t"><h3>위치</h3><span className="more">{s.geo === 'exact' ? '' : '지도 위치는 대략이에요'}</span></div>
+            <div className="minimap"><MapView center={s} zoom={16} pins={[{ s, name: s.name, price: '' }]} selected={s.id} interactive={false} googleKey={st.settings.googleKey} kakaoKey={kKey} prefer="kakao" /></div>
+            <div className="small" style={{ marginTop: 10 }}>{s.k?.road || s.addr}</div>
+            <div className="linkrow">
+              <a href={kl ? kl.route : links.route} target="_blank" rel="noreferrer"><Icon n="nav" />길찾기</a>
+              <button onClick={() => setShareOpen(true)}><Icon n="send" />위치 공유</button>
+              {links.insta ? <a href={links.insta} target="_blank" rel="noreferrer"><Icon n="insta" />인스타</a> : <a href={links.kakao} target="_blank" rel="noreferrer"><Icon n="map" />카카오맵</a>}
+            </div>
+          </>) : (s.k?.road || s.addr) && <div className="small" style={{ marginTop: 4 }}>{s.k?.road || s.addr}</div>}
 
           <div className="sec-t"><h3>에이크 후기 {reviews.length > 0 && <span className="pink">{reviews.length}</span>}</h3></div>
           {reviews.length === 0 ? <div className="small muted">아직 앱 주문 후기가 없어요. 후기는 앱으로 주문하고 픽업한 손님만 쓸 수 있어요.</div> : (

@@ -73,6 +73,15 @@ export function getStores(state) {
   // 이 기기에서 사장님이 등록한 내 가게
   if (state.shop) map.set(state.shop.id, { ...(map.get(state.shop.id) || {}), ...shopToStore(state.shop, 'partner'), local: true, hidden: false });
   for (const x of state.found || []) if (!map.has(x.id)) map.set(x.id, x);
+  // 사진만 있고 지도 좌표가 없는 팀 목록 가게. 주문·가게 화면은 되고, 지도·거리에는 안 나온다.
+  const placed = new Set([...map.values()].filter((s) => s.no != null && !s.hidden).map((s) => s.no));
+  for (const p of PICKS) {
+    if (p.no == null || placed.has(p.no)) continue;
+    map.set(`pick-${p.no}`, {
+      id: `pick-${p.no}`, no: p.no, name: p.name, gu: p.gu || '', addr: p.addr || '',
+      styles: p.styles || ['lettering'], tags: p.tags || '', kind: 'public', level: 'list', geo: 'none', unplaced: true,
+    });
+  }
   return [...map.values()].map(withG);
 }
 export const canOrderInApp = (s) => !!s && s.kind === 'partner';

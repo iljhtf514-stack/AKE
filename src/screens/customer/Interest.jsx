@@ -337,7 +337,7 @@ function ShopFeed() {
             {priceOf(info.g.s) && <div className="sg-pr fsheet-pr">{priceOf(info.g.s)}</div>}
             <div className="fsheet-meta">{[info.g.gu, info.g.d < 999 ? fmtKm(info.g.d) : null, `사진 ${info.g.photos.length}장`].filter(Boolean).join(' · ')}</div>
             {feedTags(info.g.s).length > 0 && <div className="fsheet-tags">{feedTags(info.g.s).map((t) => <span key={t} className="tag">{t}</span>)}</div>}
-            {!info.g.s && <div className="xs muted" style={{ marginTop: 10 }}>이 가게는 지도에서 아직 찾지 못했어요.</div>}
+            {!info.g.s && <div className="xs muted" style={{ marginTop: 10 }}>이 가게 정보를 아직 불러오지 못했어요.</div>}
           </Sheet>
           {pick && info.g.s && (
             <OrderChoice store={info.g.s} photo={info} onClose={() => setPick(false)} onGo={(mode) => {
