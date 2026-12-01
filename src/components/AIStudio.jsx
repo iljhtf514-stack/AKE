@@ -90,7 +90,7 @@ export default function AIStudio({ open, onClose, input = null, inputs = null, o
               <b>무료 대기열에서 만드는 중이에요</b>
               <span className="small muted">{job.queue != null ? `앞에 ${job.queue}명 · 약 ${Math.max(1, Math.round((job.wait || 60) / 60))}분` : '줄 서는 중…'}</span>
               {note && <span className="xs muted">{note}</span>}
-              <span className="xs muted">이 창을 닫아도 돼요. 다 되면 알림으로 알려 드리고, 관심 › 내가 만든 사진에 모여요.</span>
+              <span className="xs muted">이 창을 닫아도 돼요. 다 되면 알림으로 알려 드리고, 마이 케이크 › 만든 사진에 모여요.</span>
             </div>
           )}
           {(busy || job) && (<>
@@ -106,7 +106,7 @@ export default function AIStudio({ open, onClose, input = null, inputs = null, o
               <button className="btn line" onClick={() => { setPic(null); }}><Icon n="refresh" size="sm" />다시 만들기</button>
             </div>
             {onUse && <button className="btn pri block" style={{ marginTop: 8 }} onClick={() => { onUse(pic.src, pic); onClose(); }}>{useLabel}</button>}
-            <div className="xs muted center" style={{ marginTop: 10 }}>{pic.engine === 'gallery' ? '관심 탭의 예시 사진이에요.' : '만든 사진은 관심 › 내가 만든 사진에도 모여요.'} 실제 케이크는 가게마다 조금 달라요.</div>
+            <div className="xs muted center" style={{ marginTop: 10 }}>{pic.engine === 'gallery' ? '둘러보기의 예시 사진이에요.' : '만든 사진은 마이 케이크 › 만든 사진에도 모여요.'} 실제 케이크는 가게마다 조금 달라요.</div>
           </div>
         )}
       </Sheet>
