@@ -1,6 +1,10 @@
 // 에이크 서비스워커: 새 배포는 바로 적용(skipWaiting). index.html 은 HTTP 캐시(Pages max-age=600)를 쓰지 않는다.
-const CACHE = 'aike-v5';
-self.addEventListener('install', () => self.skipWaiting());
+const CACHE = 'aike-v6';
+// 설치할 때 첫 문서와 오프라인 안내 화면을 미리 담아 둔다(하나라도 못 받아도 설치는 계속)
+const PRECACHE = ['./', './index.html', './offline.html', './brand/logo.webp'];
+self.addEventListener('install', (e) => {
+  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PRECACHE.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
+});
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== 'ake-share').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
@@ -49,6 +53,17 @@ self.addEventListener('fetch', (e) => {
   e.respondWith(
     fetch(req, { cache: 'no-store' })
       .then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; })
-      .catch(() => caches.match(req).then((r) => r || caches.match('./') || caches.match('./index.html'))),
+      .catch(async () => {
+        const hit = await caches.match(req);
+        if (hit) return hit;
+        if (req.mode === 'navigate') {
+          // 앱 파일(/assets/)이 저장돼 있으면 앱 첫 문서, 없으면(처음 설치 직후 등) 오프라인 안내 화면
+          const ks = await (await caches.open(CACHE)).keys();
+          const hasApp = ks.some((k) => k.url.includes('/assets/'));
+          const shell = hasApp && ((await caches.match('./')) || (await caches.match('./index.html')));
+          return shell || (await caches.match('./offline.html')) || Response.error();
+        }
+        return Response.error();
+      }),
   );
 });
