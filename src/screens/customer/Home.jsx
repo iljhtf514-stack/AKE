@@ -74,7 +74,7 @@ export function StoreCard({ r, sel, onClick, fav, onFav, picked, className = '' 
 // 입점 가게 도장 (케이크 모양)
 const STAMP = <span className="stamp" title="iAKE 입점 · 앱 주문"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h16M5.5 20v-6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6M5.5 15.6c1.4.9 2.8.9 4.2 0s2.8-.9 4.2 0 2.8.9 4.1 0M12 12V8.6" /><path d="M12 3.6c1 1.1 1 2.2 0 2.8-1-.6-1-1.7 0-2.8z" fill="currentColor" /></svg></span>;
 
-// 사진으로 보기(3칸): [사진 · 찜 · 태그] 이름 / 1호 가격 / 거리 · 키워드
+// 사진으로 보기(2칸): [사진 · 찜 · 태그] 이름 / 1호 가격 / 거리 · 키워드
 export function StoreTile({ r, sel, onClick, fav, onFav, picked }) {
   const { s, d } = r;
   const hp = headlinePrice(s);
@@ -152,7 +152,7 @@ export default function CustomerHome() {
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('rec');
   const [sortOpen, setSortOpen] = useState(false);
-  const view = st.homeView || 'grid'; // 'grid'(사진 3칸) | 'list'
+  const view = st.homeView || 'grid'; // 'grid'(사진 2칸) | 'list'
   const [snap, setSnap] = useState('half');
   const [drag, setDrag] = useState(null);
   const [locOpen, setLocOpen] = useState(false);
@@ -218,7 +218,9 @@ export default function CustomerHome() {
   // 목록을 크게 올려도 위 검색창·필터 줄을 가리지 않게 (11/29 준희 요청): 시트 위쪽이 검색 영역 아래에서 멈춘다
   const topH = (wrap.current?.querySelector('.mtop')?.offsetHeight || 118) + 4;
   const maxH = Math.max(200, H - 60 - topH);
-  const height = Math.min(maxH, drag?.h ?? Math.round(avail * SNAP[snap]));
+  // 사진 2칸은 칸이 더 커서, 반만 연 시트에서도 이름·가격·거리가 보이게 조금만 높인다. 목록 모드는 그대로.
+  const snapRatio = view === 'grid' && snap === 'half' ? 0.52 : SNAP[snap];
+  const height = Math.min(maxH, drag?.h ?? Math.round(avail * snapRatio));
   const startDrag = (e) => { e.currentTarget.setPointerCapture?.(e.pointerId); setDrag({ y: e.clientY, h0: height, h: height }); };
   const moveDrag = (e) => { if (drag) setDrag({ ...drag, h: Math.max(74, Math.min(maxH, drag.h0 - (e.clientY - drag.y))) }); };
   const endDrag = () => {
@@ -366,7 +368,7 @@ export default function CustomerHome() {
                   <div className="row" style={{ marginTop: 12, justifyContent: 'center' }}>{(nFind > 0 || find?.text) && <button className="btn sec sm" onClick={clearFind}>조건 지우기</button>}<button className="btn line sm" onClick={() => setLocOpen(true)}>범위 넓히기</button></div></div>
               )}
               {view === 'grid' ? (() => {
-                // 사진 3칸: 조건에 딱 맞는 가게 / 조금 다른 가게를 나눠서
+                // 사진 2칸: 조건에 딱 맞는 가게 / 조금 다른 가게를 나눠서
                 const cut = firstPartial ? ranked.indexOf(firstPartial) : ranked.length;
                 const tile = (r) => <StoreTile key={r.s.id} r={r} sel={sel === r.s.id} fav={st.favs.includes(r.s.id)} onFav={() => toggleFav(r.s.id)} picked={cmpMode ? cmp.includes(r.s.id) : undefined} onClick={() => tap(r)} />;
                 return (<>
