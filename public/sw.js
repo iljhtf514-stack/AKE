@@ -1,9 +1,22 @@
 // 에이크 서비스워커: 새 배포는 바로 적용(skipWaiting). index.html 은 HTTP 캐시(Pages max-age=600)를 쓰지 않는다.
-const CACHE = 'aike-v6';
+const CACHE = 'aike-v7';
 // 설치할 때 첫 문서와 오프라인 안내 화면을 미리 담아 둔다(하나라도 못 받아도 설치는 계속)
 const PRECACHE = ['./', './index.html', './offline.html', './brand/logo.webp'];
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all(PRECACHE.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})))).then(() => self.skipWaiting()));
+  e.waitUntil((async () => {
+    try {
+      const c = await caches.open(CACHE);
+      await Promise.all(PRECACHE.map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+      // 첫 문서가 쓰는 ./assets/ 파일도 미리 담아 둔다(첫 설치 직후 오프라인에서도 앱이 뜨게). 실패해도 설치는 성공.
+      try {
+        const html = await (await fetch(new Request('./', { cache: 'reload' }))).text();
+        const urls = new Set();
+        for (const m of html.matchAll(/(?:src|href)=["'](\.?\/?assets\/[^"']+)["']/g)) urls.add(new URL(m[1].replace(/^\//, './'), self.registration.scope).href);
+        await Promise.all([...urls].map((u) => c.add(new Request(u, { cache: 'reload' })).catch(() => {})));
+      } catch { /* 무시 */ }
+    } catch { /* 무시 */ }
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener('activate', (e) => {
   e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== 'ake-share').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -41,7 +54,7 @@ self.addEventListener('fetch', (e) => {
   if (url.origin !== location.origin) return;
   if (url.pathname.includes('/assets/')) {
     e.respondWith(caches.open(CACHE).then(async (c) => {
-      const hit = await c.match(req);
+      const hit = await c.match(req, { ignoreVary: true });
       if (hit) return hit;
       const res = await fetch(req);
       if (res.ok) c.put(req, res.clone());
@@ -54,16 +67,14 @@ self.addEventListener('fetch', (e) => {
     fetch(req, { cache: 'no-store' })
       .then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; })
       .catch(async () => {
-        const hit = await caches.match(req);
-        if (hit) return hit;
         if (req.mode === 'navigate') {
-          // 앱 파일(/assets/)이 저장돼 있으면 앱 첫 문서, 없으면(처음 설치 직후 등) 오프라인 안내 화면
+          // 앱 파일(/assets/)이 실제로 저장돼 있을 때만 첫 문서, 없으면(처음 설치 직후 등) 오프라인 안내 화면
           const ks = await (await caches.open(CACHE)).keys();
           const hasApp = ks.some((k) => k.url.includes('/assets/'));
-          const shell = hasApp && ((await caches.match('./')) || (await caches.match('./index.html')));
+          const shell = hasApp && ((await caches.match(req, { ignoreVary: true })) || (await caches.match('./')) || (await caches.match('./index.html')));
           return shell || (await caches.match('./offline.html')) || Response.error();
         }
-        return Response.error();
+        return (await caches.match(req, { ignoreVary: true })) || Response.error();
       }),
   );
 });
