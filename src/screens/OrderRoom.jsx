@@ -313,6 +313,7 @@ export function PayScreen({ params }) {
             <div className="w">{fmtDate(x.date)} {x.time} 픽업</div>
           </div>
         </div>
+        <div className="xs center" style={{ margin: '0 0 8px', fontWeight: 700, color: 'var(--danger)' }}>체험용 · 실제로 돈이 나가지 않아요</div>
         <div className="paynote"><span className="ck">✓</span><span><b>사장님이 금액을 확정했어요.</b><br />결제하면 바로 제작이 시작돼요.</span></div>
         <div className="paybox">
           {rows.map(([l, v], i) => <div key={i} className="kv"><span>{l}</span><span>{v < 0 ? '-' : ''}{won(Math.abs(v))}</span></div>)}

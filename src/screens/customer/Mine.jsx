@@ -183,6 +183,7 @@ export function My() {
           <button className="list-row" onClick={() => nav('/insight')}><Icon n="chart" /><div className="grow"><div className="t">시장 데이터 · 인사이트</div><div className="s">수원 가게 분석 · 가격 분포 · 시장 근거</div></div><Icon n="right" size="sm" /></button>
           <button className="list-row" onClick={() => nav('/about')}><Icon n="receipt" /><div className="grow"><div className="t">앱 정보 · 데이터 출처</div><div className="s">가게 정보와 가격 추정 방법</div></div><Icon n="right" size="sm" /></button>
         </div>
+        <div className="xs muted center" style={{ margin: '14px 0 6px' }}><a href="#/privacy" style={{ color: 'inherit' }}>개인정보처리방침</a> · <a href="#/terms" style={{ color: 'inherit' }}>이용약관</a></div>
       </div>
       <CustomerTabBar current="/c/my" />
     </div>

@@ -37,6 +37,8 @@ const About = pick(settings, 'About');
 const SharedOrder = pick(settings, 'SharedOrder');
 const GiftView = pick(settings, 'GiftView');
 const JoinShop = pick(settings, 'JoinShop');
+const Privacy = pick(settings, 'Privacy');
+const Terms = pick(settings, 'Terms');
 const Insight = lazy(() => import('./screens/Insight.jsx'));
 
 const ROUTES = [
@@ -46,7 +48,7 @@ const ROUTES = [
   ['/c/ai/:id', AskAI], ['/c/ask/:id', AskRoomC], ['/o/ask/:id', AskRoomO],
   ['/store/:id', StoreDetail], ['/order/:id', OrderForm], ['/done/:id', OrderDone],
   ['/o', OwnerHome], ['/o/orders', OwnerOrders], ['/o/import', OwnerOrders], ['/o/order/:id', OwnerOrderDetail], ['/o/shop', OwnerShop], ['/o/shop/:sec', ShopEdit], ['/o/sales', Sales], ['/o/setup', Setup],
-  ['/settings', Settings], ['/about', About], ['/s/:code', SharedOrder], ['/g/:code', GiftView], ['/j/:code', JoinShop], ['/insight', Insight],
+  ['/settings', Settings], ['/about', About], ['/s/:code', SharedOrder], ['/g/:code', GiftView], ['/j/:code', JoinShop], ['/insight', Insight], ['/privacy', Privacy], ['/terms', Terms],
 ];
 
 // 앱을 열 때마다 '사장님용 / 고객용' 고르기부터 보여 준다.
@@ -137,7 +139,7 @@ export default function App() {
         <DemoSteps />
         <div className="row">
           <button className="btn line sm" onClick={() => nav('/insight')}><Icon n="chart" size="sm" />시장 데이터 보기</button>
-          <a className="btn line sm" href="https://github.com/jshhh0130-stack/AKE" target="_blank" rel="noreferrer">GitHub</a>
+          <a className="btn line sm" href="https://github.com/iljhtf514-stack/AKE" target="_blank" rel="noreferrer">GitHub</a>
         </div>
       </aside>
       <div className={`phone ${themeOf(path)}`}>

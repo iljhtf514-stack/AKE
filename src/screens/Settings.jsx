@@ -31,6 +31,7 @@ export function Settings() {
           <div className="row"><Icon n="map" /><b className="grow">구글 지도 연결</b>{st.settings.googleKey ? <span className="tag ok">사용 중</span> : <span className="tag mute">기본 지도</span>}</div>
           <div className="small muted" style={{ margin: '6px 0 10px' }}>Google Maps API 키를 넣으면 <b>구글 지도</b>로 바뀌고, 가게의 <b>실제 사진·별점·영업시간·정확한 위치</b>를 구글에서 받아 와요. 전국 케이크 가게 검색도 구글로 해요.</div>
           <input className="inp" value={gk} onChange={(e) => setGk(e.target.value.trim())} placeholder="Google Maps API 키 (AIza…)" autoComplete="off" />
+          <div className="xs muted" style={{ marginTop: 6 }}>키는 이 기기에만 저장돼요.</div>
           <div className="btns" style={{ marginTop: 8 }}>
             <button className="btn line sm" onClick={() => { setGk(''); save({ googleKey: '' }); toast('기본 지도로 바꿨어요'); }}>지우기</button>
             <button className="btn dark sm" disabled={!gk || busy === 'g'} onClick={async () => {
@@ -45,7 +46,7 @@ export function Settings() {
             2. 결제 계정 등록(카드 필요 · 매달 무료 사용량 안에서는 청구되지 않아요)<br />
             3. ‘API 및 서비스 › 라이브러리’에서 <b>Maps JavaScript API</b>와 <b>Places API (New)</b> 사용 설정<br />
             4. ‘사용자 인증 정보 › API 키 만들기’ → 키 복사<br />
-            5. 키 제한: 웹사이트에 <b>https://jshhh0130-stack.github.io/*</b> 추가 (다른 사람이 못 쓰게)<br />
+            5. 키 제한: 웹사이트에 <b>https://iljhtf514-stack.github.io/*</b> 추가 (다른 사람이 못 쓰게)<br />
             6. 여기에 붙여 넣고 ‘저장하고 확인’
           </details>
         </div>
@@ -68,6 +69,7 @@ export function Settings() {
           <div className="row"><Icon n="map" /><b className="grow">카카오 지도</b>{st.settings.kakaoKey ? <span className="tag ok">내 키 사용 중</span> : KAKAO_BUILTIN ? <span className="tag ok">기본 키 사용 중</span> : <span className="tag mute">꺼짐</span>}</div>
           <div className="small muted" style={{ margin: '6px 0 10px' }}>고객 지도는 카카오 지도를 먼저 써요. 수원 케이크 가게 정보도 카카오맵에서 받아 와요. 다른 카카오 <b>JavaScript 키</b>를 쓰려면 여기에 넣어 주세요.</div>
           <input className="inp" value={kk} onChange={(e) => setKk(e.target.value.trim())} placeholder="카카오 JavaScript 키" autoComplete="off" />
+          <div className="xs muted" style={{ marginTop: 6 }}>키는 이 기기에만 저장돼요.</div>
           <div className="btns" style={{ marginTop: 8 }}>
             <button className="btn line sm" onClick={() => { setKk(''); save({ kakaoKey: '' }); toast('카카오 키를 지웠어요'); }}>지우기</button>
             <button className="btn dark sm" disabled={!kk || busy === 'kk'} onClick={async () => { setBusy('kk'); try { await loadKakao(kk); save({ kakaoKey: kk }); toast('카카오 지도 연결 성공!'); } catch { toast('연결 실패: 키와 등록한 도메인을 확인해 주세요', 4000); } setBusy(''); }}>{busy === 'kk' ? '확인 중…' : '저장하고 확인'}</button>
@@ -116,6 +118,7 @@ function ImageAICard({ save }) {
         <button className="btn line sm" onClick={() => { setGk(''); save({ geminiKey: '' }); toast('제미나이 키를 지웠어요'); }}>지우기</button>
         <button className="btn dark sm" disabled={!gk || busy === 'gm'} onClick={testGemini}>{busy === 'gm' ? '확인 중…' : '저장하고 확인'}</button>
       </div>
+      <div className="xs muted" style={{ marginTop: 6 }}>키·토큰은 이 기기에만 저장돼요.</div>
       <div className="lbl" style={{ marginTop: 16 }}>허깅페이스 토큰 <span className="xs muted">무료 계정 · 하루 사용량이 늘어요</span></div>
       <input className="inp" type="password" value={ht} onChange={(e) => setHt(e.target.value.trim())} placeholder="hf_… (huggingface.co › Settings › Access Tokens)" autoComplete="off" />
       <div className="btns" style={{ marginTop: 8 }}>
@@ -276,5 +279,72 @@ export function SharedOrder({ params }) {
         )}
       </div>
     </div>
+  );
+}
+
+// ── 개인정보처리방침 · 이용약관 ──
+const Doc = ({ title, fallback, children }) => (
+  <div className="screen">
+    <Header title={title} fallback={fallback} />
+    <div className="scroll pad">
+      <div className="card pad small" style={{ lineHeight: 1.75 }}>{children}</div>
+      <div style={{ height: 24 }} />
+    </div>
+  </div>
+);
+const H = ({ children }) => <h3 style={{ margin: '18px 0 6px', fontSize: 15 }}>{children}</h3>;
+const OPERATOR = '[운영자 이름/연락처 기입 필요]';
+
+export function Privacy() {
+  const st = useApp();
+  return (
+    <Doc title="개인정보처리방침" fallback={st.role === 'owner' ? '/o/shop' : '/c/my'}>
+      <div className="xs muted">시행일 2026-12-02 · 운영자 {OPERATOR}</div>
+      <p>에이크(AKE)는 회원가입·로그인이 없고 자체 서버·데이터베이스도 없는 앱이에요. 아래는 이 앱이 실제로 하는 일을 그대로 적은 거예요.</p>
+      <H>1. 이 기기에 저장하는 것</H>
+      <p>주문 내역, 찜한 가게·사진, 사장님과의 대화, 가게 정보(사장님 모드), 설정, 그리고 직접 넣은 API 키·토큰(카카오·구글 지도, Claude, 제미나이, 허깅페이스)은 <b>이 기기 브라우저의 저장소(localStorage)에만</b> 저장돼요. 운영자 서버로 보내지 않아요. 설정 › ‘모든 데이터 지우기’ 또는 브라우저 사이트 데이터 삭제로 언제든 지울 수 있어요.</p>
+      <H>2. 위치 정보</H>
+      <p>‘내 주변 찾기’, ‘현재 위치’ 버튼을 눌렀을 때만 위치 권한을 요청해요. 위치는 주변 가게를 찾고 지도를 맞추는 데만 쓰고, 운영자 서버로 보내거나 저장하지 않아요. 위치 좌표를 지도·장소 검색 서비스(아래 4번)에 보내 주변 가게를 찾을 수 있어요. 권한은 브라우저·앱 설정에서 언제든 끌 수 있어요.</p>
+      <H>3. 주문·대화 전달(암호화 중계)</H>
+      <p>입점 가게로 보낸 주문과 대화는 기기에서 <b>암호화</b>(AES-GCM / ECDH)한 뒤 공개 중계 서비스 ntfy.sh를 거쳐 상대 기기로 전달돼요. 중계 서버는 내용을 읽을 수 없고 <b>12시간만</b> 보관해요.</p>
+      <H>4. 외부 서비스 호출</H>
+      <ul style={{ paddingLeft: 18, margin: 0 }}>
+        <li>카카오 지도·장소 검색, 구글 지도·장소(Places) API: 지도 표시와 가게 검색을 위해 검색어·위치 범위가 해당 회사로 전달돼요. 각 회사의 방침이 적용돼요.</li>
+        <li>OpenStreetMap(Nominatim·Overpass): 주소 검색과 주변 가게 찾기.</li>
+        <li>제미나이(구글) 이미지 생성: 사용자가 직접 넣은 키로, 이 기기에서 구글로 바로 호출해요. 올린 사진과 요청 문구가 구글로 전달되고, 비용은 키 주인 계정에 청구돼요.</li>
+        <li>Claude(Anthropic), 허깅페이스·AI Horde(무료 AI 사진): 해당 기능을 쓸 때만 입력한 글·사진이 전달돼요.</li>
+        <li>글꼴: Pretendard, Google Fonts, SUIT(CDN).</li>
+      </ul>
+      <H>5. 가게 사진 출처</H>
+      <p>일부 가게 사진·정보는 카카오맵과 네이버 블로그 등 공개 자료에서 가져왔어요. 가게나 권리자가 삭제를 요청하면 지체 없이 지워요. 요청은 {OPERATOR}로 보내 주세요.</p>
+      <H>6. 결제</H>
+      <p>앱 안의 결제는 <b>체험용 가상 결제</b>예요. 카드·계좌 정보를 받지 않고 실제로 돈이 나가지 않아요.</p>
+      <H>7. 이용자의 권리와 문의</H>
+      <p>저장된 정보는 이 기기에만 있어 이용자가 직접 지우거나 내보낼 수 있어요. 문의·삭제 요청: {OPERATOR}.</p>
+      <p className="xs muted">이 방침이 바뀌면 이 화면에 새 시행일과 함께 알려요.</p>
+    </Doc>
+  );
+}
+
+export function Terms() {
+  const st = useApp();
+  return (
+    <Doc title="이용약관" fallback={st.role === 'owner' ? '/o/shop' : '/c/my'}>
+      <div className="xs muted">시행일 2026-12-02 · 운영자 {OPERATOR}</div>
+      <H>1. 서비스</H>
+      <p>에이크(AKE)는 내 주변 커스텀 케이크 가게를 찾고, 가격을 미리 보고, 사장님과 대화하며 주문을 정리하는 앱이에요. 케이크 제작·판매·배송은 각 가게가 직접 해요. 에이크는 판매 당사자가 아니에요.</p>
+      <H>2. 가격·가게 정보</H>
+      <p>예상 가격과 가게 정보는 공개 자료로 추정한 값이라 달라질 수 있어요. 최종 금액·제작 가능 여부·픽업 조건은 가게가 확정해요.</p>
+      <H>3. 결제</H>
+      <p>앱 안의 결제 화면은 체험용이에요. 실제 대금은 가게와 직접 정한 방법으로 주고받아요.</p>
+      <H>4. 이용자 책임</H>
+      <p>직접 넣은 API 키는 이용자가 관리해야 하고, 키 사용에 따른 요금은 키 주인에게 청구돼요. 다른 사람의 사진·상표를 허락 없이 쓰거나 법에 어긋나는 내용을 올리면 안 돼요.</p>
+      <H>5. AI 결과물</H>
+      <p>AI가 만든 사진·글은 실제 제작물과 다를 수 있어요. 주문 전 가게와 시안을 꼭 확인해 주세요.</p>
+      <H>6. 책임의 한계</H>
+      <p>에이크는 가게와 이용자 사이의 주문·대금·품질 분쟁의 당사자가 아니에요. 외부 서비스(지도·중계 등) 장애로 기능이 멈출 수 있어요.</p>
+      <H>7. 문의</H>
+      <p>{OPERATOR}</p>
+    </Doc>
   );
 }

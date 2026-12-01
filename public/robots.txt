@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://iljhtf514-stack.github.io/AKE/sitemap.xml
