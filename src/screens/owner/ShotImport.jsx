@@ -96,7 +96,7 @@ export default function ShotImport({ open, onClose, onPaste, shared }) {
         <input ref={fileRef} type="file" accept="image/*" multiple hidden onChange={(e) => { const fl = e.target.files; e.target.value = ''; if (fl?.length) addFiles(fl); }} />
         <div className="shotgrid">
           {shots.map((s, i) => (
-            <div key={i} className="shot"><img src={s.small} alt="" /><i>{i + 1}</i><button className="x" aria-label="빼기" onClick={() => setShots((a) => a.filter((_, j) => j !== i))}><Icon n="close" size="sm" /></button></div>
+            <div key={i} className="shot"><img loading="lazy" decoding="async" src={s.small} alt="" /><i>{i + 1}</i><button className="x" aria-label="빼기" onClick={() => setShots((a) => a.filter((_, j) => j !== i))}><Icon n="close" size="sm" /></button></div>
           ))}
           {shots.length < 10 && <button className="shot add" onClick={() => fileRef.current?.click()}><Icon n="plus" /><span>{shots.length ? '더 올리기' : '캡처 고르기'}</span></button>}
         </div>
@@ -115,7 +115,7 @@ export default function ShotImport({ open, onClose, onPaste, shared }) {
           <input className="inp" style={{ marginTop: 6 }} value={viaLink} onChange={(e) => setViaLink(e.target.value)} placeholder="대화 링크 (선택) · 인스타 DM·카톡 채팅 주소를 넣으면 목록에서 바로 열려요" inputMode="url" />
           <div className="klbl">디자인 사진 <span className="xs muted" style={{ fontWeight: 500 }}>주문서에 붙일 사진을 눌러 고르세요</span></div>
           <div className="shotgrid sm">
-            {shots.map((s, i) => <button key={i} className={`shot ${design === i ? 'on' : ''}`} onClick={() => setDesign(design === i ? -1 : i)}><img src={s.small} alt="" /><i>{i + 1}</i>{design === i && <em>디자인</em>}</button>)}
+            {shots.map((s, i) => <button key={i} className={`shot ${design === i ? 'on' : ''}`} onClick={() => setDesign(design === i ? -1 : i)}><img loading="lazy" decoding="async" src={s.small} alt="" /><i>{i + 1}</i>{design === i && <em>디자인</em>}</button>)}
           </div>
           {res.miss.length > 0 && <div className="note warn" style={{ margin: '10px 0 8px' }}>못 읽은 칸 {res.miss.length}개는 비워 뒀어요. ‘확인 필요’ 칸을 채워 주세요.</div>}
           <div className="kf2">

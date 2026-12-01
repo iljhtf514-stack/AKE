@@ -64,7 +64,7 @@ export default function AIStudio({ open, onClose, input = null, inputs = null, o
         {!pic && (<>
           <div className="lbl">바탕 사진</div>
           <div className="ai-in">
-            <div className="ai-thumb">{src ? <img src={src} alt="" /> : <Icon n="image" />}</div>
+            <div className="ai-thumb">{src ? <img loading="lazy" decoding="async" src={src} alt="" /> : <Icon n="image" />}</div>
             <div className="grow">
               {inputs?.length > 1 && <div className="chips" style={{ marginBottom: 8 }}>{inputs.map((x) => <button key={x.id} className={`chip sm ${src === x.src ? 'on' : ''}`} onClick={() => { setSrc(x.src); setPic(null); }}>{x.label}</button>)}</div>}
               <div className="row wrap">
@@ -95,12 +95,12 @@ export default function AIStudio({ open, onClose, input = null, inputs = null, o
           )}
           {(busy || job) && (<>
             <div className="lbl" style={{ marginTop: 18 }}>기다리는 동안 비슷한 예시 사진 <span className="xs muted">눌러서 바로 써요</span></div>
-            <div className="ai-sim">{similar.map((g) => <button key={g.id} onClick={() => useSample(g)}><img src={`${BASE}gallery/s/${g.id}.webp`} alt={g.t} /></button>)}</div>
+            <div className="ai-sim">{similar.map((g) => <button key={g.id} onClick={() => useSample(g)}><img loading="lazy" decoding="async" src={`${BASE}gallery/s/${g.id}.webp`} alt={g.t} /></button>)}</div>
           </>)}
         </>)}
         {pic && (
           <div className="ai-out">
-            <div className="ai-img"><img src={pic.src} alt="AI 실사 사진" /><span className="ai">{pic.engine === 'gallery' ? '예시 사진' : pic.engine === 'sketch' ? '그림판으로 고친 사진' : `AI 예시 사진 · ${ENGINE_NAME[pic.engine] || 'AI'}`}</span></div>
+            <div className="ai-img"><img loading="lazy" decoding="async" src={pic.src} alt="AI 실사 사진" /><span className="ai">{pic.engine === 'gallery' ? '예시 사진' : pic.engine === 'sketch' ? '그림판으로 고친 사진' : `AI 예시 사진 · ${ENGINE_NAME[pic.engine] || 'AI'}`}</span></div>
             <div className="btns" style={{ marginTop: 12 }}>
               <button className="btn line" onClick={() => setSketch(true)}><Icon n="pen" size="sm" />그림판으로 고치기</button>
               <button className="btn line" onClick={() => { setPic(null); }}><Icon n="refresh" size="sm" />다시 만들기</button>

@@ -64,7 +64,7 @@ export default function OrderPaper({ order, compact = false, zoom = false, sumLa
         <b>{order.finalPrice != null ? won(order.finalPrice) : range(order.est?.lo, order.est?.hi)}</b>
       </div>
       {order.shotChecks?.length > 0 && <div className="pp-log"><b>다시 확인할 것</b>{order.shotChecks.map((c, i) => <div key={i}><span>{c}</span></div>)}</div>}
-      {full && order.shots?.length > 0 && <div className="pp-shots">{order.shots.map((s, i) => <button key={i} type="button" onClick={async (e) => { e.stopPropagation(); const b = await (await fetch(s)).blob(); window.open(URL.createObjectURL(b), '_blank'); }}><img src={s} alt={`받은 캡처 ${i + 1}`} /></button>)}</div>}
+      {full && order.shots?.length > 0 && <div className="pp-shots">{order.shots.map((s, i) => <button key={i} type="button" onClick={async (e) => { e.stopPropagation(); const b = await (await fetch(s)).blob(); window.open(URL.createObjectURL(b), '_blank'); }}><img loading="lazy" decoding="async" src={s} alt={`받은 캡처 ${i + 1}`} /></button>)}</div>}
       {log.length > 0 && (
         <div className="pp-log">
           <b>변경 기록</b>

@@ -117,7 +117,7 @@ function useMakers(st) {
 function WorkTile({ w }) {
   return (
     <div className="mi" role="button" tabIndex={0} onClick={() => nav(`/store/${w.store.id}`)}>
-      <div className="im"><img src={w.src} alt={w.t} loading="lazy" /><span className="own">{w.sample ? '예시 사진' : '가게 작품'}</span></div>
+      <div className="im"><img decoding="async" src={w.src} alt={w.t} loading="lazy" /><span className="own">{w.sample ? '예시 사진' : '가게 작품'}</span></div>
       <div className="t">{w.t}</div>
       <button className="mk" onClick={(e) => { e.stopPropagation(); nav(`/store/${w.store.id}`); }}>{w.store.name} ›</button>
     </div>
@@ -333,7 +333,7 @@ function ShopFeed() {
         <Portal>
           <Sheet open onClose={() => { setPick(false); setInfo(null); }} title={info.g.s ? <button type="button" className="kmdrop" onClick={() => openStore(info.g.s.id)}><span>{info.g.name}</span><Icon n="down" size="sm" /></button> : info.g.name}
             footer={info.g.s ? <button className="btn pri block" onClick={() => setPick(true)}>주문하기</button> : null}>
-            {info.thumb && <img className="fsheet-photo" src={info.url || info.thumb} alt="" />}
+            {info.thumb && <img loading="lazy" decoding="async" className="fsheet-photo" src={info.url || info.thumb} alt="" />}
             {priceOf(info.g.s) && <div className="sg-pr fsheet-pr">{priceOf(info.g.s)}</div>}
             <div className="fsheet-meta">{[info.g.gu, info.g.d < 999 ? fmtKm(info.g.d) : null, `사진 ${info.g.photos.length}장`].filter(Boolean).join(' · ')}</div>
             {feedTags(info.g.s).length > 0 && <div className="fsheet-tags">{feedTags(info.g.s).map((t) => <span key={t} className="tag">{t}</span>)}</div>}
@@ -394,7 +394,7 @@ function InstaFeed() {
         return (
           <article key={id} className="ig-post">
             <div className="ig-head">
-              <button className="ig-av" onClick={() => g.s && nav(`/store/${g.s.id}`)} aria-label={`${g.name} 가게 보기`}><img src={g.photos[0].thumb} alt="" loading="lazy" /></button>
+              <button className="ig-av" onClick={() => g.s && nav(`/store/${g.s.id}`)} aria-label={`${g.name} 가게 보기`}><img decoding="async" src={g.photos[0].thumb} alt="" loading="lazy" /></button>
               <div className="ig-who" role="button" tabIndex={0} onClick={() => g.s && nav(`/store/${g.s.id}`)}>
                 <b>{g.name}</b>
                 <small>{[g.gu, g.d < 999 ? fmtKm(g.d) : null].filter(Boolean).join(' · ') || '수원'}</small>
@@ -433,12 +433,12 @@ function OrderChoice({ store, photo, onGo, onClose }) {
   const est = useMemo(() => estimate(store, baseOrderOf(store)), [store]);
   const base = baseOrderOf(store);
   return (
-    <div className="ordsheet-wrap" role="dialog" aria-label="주문 방법 고르기">
+    <div className="ordsheet-wrap" role="dialog" aria-modal="true" aria-label="주문 방법 고르기">
       <div className="ordsheet-bg" onClick={onClose} />
       <div className="ordsheet">
         <div className="ordsheet-grab" />
         <div className="ordsheet-head">
-          <div className="ordsheet-th">{photo ? <img src={photo.thumb || photo.url} alt="" /> : null}</div>
+          <div className="ordsheet-th">{photo ? <img loading="lazy" decoding="async" src={photo.thumb || photo.url} alt="" /> : null}</div>
           <div className="grow" style={{ minWidth: 0 }}>
             <small>{store.name}</small>
             <b>예상 견적 약 {est.lo === est.hi ? range(est.lo) : range(est.lo, est.hi)}</b>
@@ -474,10 +474,10 @@ function ShopPhotoViewer({ group, index, onClose }) {
   const go = (path) => { navAfterSheet(path, {}); close(); }; // 창을 닫는 '뒤로가기'가 끝난 뒤 이동
   return (
     <Portal>
-      <div className="spv" role="dialog" aria-label={`${group.name} 사진`}>
+      <div className="spv" role="dialog" aria-modal="true" aria-label={`${group.name} 사진`}>
         <div className="spv-top"><button onClick={close} aria-label="닫기"><Icon n="close" /></button><b className="grow">{gname}</b><span>{i + 1} / {len}</span></div>
         <div className="spv-img" onPointerDown={(e) => { x0.v = e.clientX; }} onPointerUp={(e) => { if (x0.v == null) return; const dx = e.clientX - x0.v; x0.v = null; if (dx < -40 && i < len - 1) setI(i + 1); if (dx > 40 && i > 0) setI(i - 1); }}>
-          <img src={p.url} alt={photoName(p)} draggable={false} />
+          <img loading="lazy" decoding="async" src={p.url} alt={photoName(p)} draggable={false} />
           {i > 0 && <button className="nav l" onClick={() => setI(i - 1)} aria-label="이전 사진">‹</button>}
           {i < len - 1 && <button className="nav r" onClick={() => setI(i + 1)} aria-label="다음 사진">›</button>}
         </div>
@@ -504,7 +504,7 @@ function MyPics({ onNew }) {
     {pics.length + jobs.length === 0 ? <Empty icon="image">아직 만든 사진이 없어요.<br />지도의 ‘AI로 케이크 가게 찾기’에서 사진을 넣거나<br />위 버튼으로 만들어 보세요.</Empty> : (
       <div className="masonry">
         {jobs.map((j) => <div key={j.id} className="mi"><div className="im mwait"><div className="loader" /><span>만드는 중<br />{j.queue != null ? `앞에 ${j.queue}명 · 약 ${Math.max(1, Math.round((j.wait || 60) / 60))}분` : '줄 서는 중'}</span></div><div className="t">AI 실사 사진</div></div>)}
-        {pics.map((p) => <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => nav(`/c/cake/${p.id}`)}><div className="im"><img src={p.src} alt="" /><span className="ai">{p.edited ? '그림판' : 'AI'}</span></div><div className="t">{p.edited ? '그림판으로 고친 사진' : 'AI 실사 사진'}</div><div className="s">{ago(new Date(p.at).toISOString())}</div></div>)}
+        {pics.map((p) => <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => nav(`/c/cake/${p.id}`)}><div className="im"><img loading="lazy" decoding="async" src={p.src} alt="" /><span className="ai">{p.edited ? '그림판' : 'AI'}</span></div><div className="t">{p.edited ? '그림판으로 고친 사진' : 'AI 실사 사진'}</div><div className="s">{ago(new Date(p.at).toISOString())}</div></div>)}
       </div>
     )}
   </>);
@@ -557,7 +557,7 @@ function SavedPhotos() {
           {photos.map((p, i) => (
             <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => setView({ items: photos, i })}>
               <div className="im">
-                <img src={p.thumb} alt={p.shopName} loading="lazy" />
+                <img decoding="async" src={p.thumb} alt={p.shopName} loading="lazy" />
                 <button className="heart on" onClick={(e) => { e.stopPropagation(); toggleLike(p.id); }} aria-label="저장 빼기"><Icon n="heart" /></button>
               </div>
               {p.store ? <button className="mk" onClick={(e) => { e.stopPropagation(); nav(`/store/${p.store.id}`); }}>{p.shopName} ›</button> : <div className="t">{p.shopName}</div>}
@@ -602,7 +602,7 @@ export function CakeDetail({ params }) {
     <div className="screen cdet">
       <div className="scroll">
         <div className="cimg" style={it ? { aspectRatio: `${it.w} / ${it.h}`, background: it.c } : undefined}>
-          <img src={src} alt={it ? it.t : '내가 만든 사진'} />
+          <img loading="lazy" decoding="async" src={src} alt={it ? it.t : '내가 만든 사진'} />
           <span className="ai">{label}</span>
           <div className="floatbar">
             <button onClick={() => back(mine ? '/c/orders?made=1' : '/c/saved')} aria-label="뒤로"><Icon n="back" /></button>

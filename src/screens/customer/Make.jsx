@@ -25,7 +25,7 @@ function CatImg({ c }) {
   const [bad, setBad] = useState(false);
   const src = cardImg(c);
   if (!src || bad) return <CakeView o={{ shape: 'round', design: c.design || 'simple', cream: 'white', text: c.name }} />;
-  return <img src={src} alt="" loading="lazy" onError={() => setBad(true)} />;
+  return <img decoding="async" src={src} alt="" loading="lazy" onError={() => setBad(true)} />;
 }
 
 // ① 카테고리 10개
@@ -90,7 +90,7 @@ export function MakeForm({ params }) {
         {cat.photo !== 'none' && (<>
           <div className="mk-lbl">참고 이미지{cat.photo === 'opt' && <span> (선택)</span>}</div>
           {img ? (
-            <div className="mk-up has"><img src={img} alt="" /><div className="mk-upbtns"><PhotoPick onPick={onPick} className="btn xs line">바꾸기</PhotoPick><button className="btn xs line" onClick={() => setImg(null)}>빼기</button></div></div>
+            <div className="mk-up has"><img loading="lazy" decoding="async" src={img} alt="" /><div className="mk-upbtns"><PhotoPick onPick={onPick} className="btn xs line">바꾸기</PhotoPick><button className="btn xs line" onClick={() => setImg(null)}>빼기</button></div></div>
           ) : (
             <PhotoPick onPick={onPick} className="mk-up"><span className="ic"><Icon n="upload" /></span><b>탭하여 사진 올리기</b><small>{cat.photo === 'need' ? '사진을 올려 주세요' : '없으면 비워 둬도 돼요'}</small></PhotoPick>
           )}
@@ -186,7 +186,7 @@ export function MakeResult() {
       <Header title="생성 완료" onBack={() => nav(`/c/make/${d.cat}`, { replace: true })} />
       <div className="scroll pad" style={{ paddingBottom: 150 }}>
         <h2 className="mk-title center" style={{ marginTop: 4 }}>나만의 케이크를 완성했어요.</h2>
-        <div className="mk-result"><img src={d.src} alt="만든 케이크" /><span className="ai">AI 예시</span>{d.edited && <span className="ed">그림판으로 꾸밈</span>}</div>
+        <div className="mk-result"><img loading="lazy" decoding="async" src={d.src} alt="만든 케이크" /><span className="ai">AI 예시</span>{d.edited && <span className="ed">그림판으로 꾸밈</span>}</div>
         <div className="mk-sum">
           <div><span>종류</span><b>{cat?.name || '케이크'}</b></div>
           {d.opts && <div><span>케이크</span><b>{optName(SHAPES, d.opts.shape)} · {sizeOf(d.opts.size).name} · {creamOf(d.opts.cream).name} 크림</b></div>}
@@ -232,7 +232,7 @@ export function MakeShops() {
       <Header title="이 케이크를 만들 수 있는 가게" fallback="/c/make/result" />
       <div className="scroll pad" style={{ paddingTop: 8, paddingBottom: 30 }}>
         <div className="mk-shophead">
-          <img src={d.src} alt="" />
+          <img loading="lazy" decoding="async" src={d.src} alt="" />
           <div className="grow"><b>{cat?.name || '케이크'} 케이크와 비슷한 가게</b><small>{st.loc.label} 기준 · 가까운 순 · 가게를 눌러 주문하면 이 이미지가 주문서에 들어가요</small></div>
         </div>
         <div className="mk-sec"><b>1km 이내</b><span>{near.length}곳</span></div>

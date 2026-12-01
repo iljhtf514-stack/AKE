@@ -18,7 +18,7 @@ export default function SrcBadge({ order, label = true }) {
   const id = viaOf(order);
   const v = VIA[id] || VIA.etc;
   const inner = (<>
-    <i>{v.icon ? <Icon n={v.icon} size="sm" /> : <img src="./brand/candle.webp" alt="" />}</i>
+    <i>{v.icon ? <Icon n={v.icon} size="sm" /> : <img loading="lazy" decoding="async" src="./brand/candle.webp" alt="" />}</i>
     {label && <span>{v.name}{order?.byCard ? ' 카드' : ''}</span>}
   </>);
   if (order?.viaLink) return <a className={`viab ${id}`} href={order.viaLink} target="_blank" rel="noreferrer" onClick={(e) => e.stopPropagation()} title={`${v.name} 대화 열기`}>{inner}<Icon n="ext" size="sm" /></a>;

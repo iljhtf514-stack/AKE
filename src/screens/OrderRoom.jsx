@@ -43,7 +43,7 @@ function StepDetail({ order, i, onClose }) {
     <div className="card pad stepdetail fadeup">
       <div className="row"><b className="grow">{i + 1}단계 · {STEPS[i]}</b><button className="btn xs ghost" onClick={onClose}>닫기</button></div>
       {i === 0 && <div style={{ marginTop: 10 }}><OrderPaper order={order} compact /></div>}
-      {proofImgs.length > 0 && <div className="row" style={{ marginTop: 10, gap: 6 }}>{proofImgs.map((src, k) => <img key={k} src={src} alt="시안" style={{ width: 84, height: 84, borderRadius: 12, objectFit: 'cover' }} />)}</div>}
+      {proofImgs.length > 0 && <div className="row" style={{ marginTop: 10, gap: 6 }}>{proofImgs.map((src, k) => <img loading="lazy" decoding="async" key={k} src={src} alt="시안" style={{ width: 84, height: 84, borderRadius: 12, objectFit: 'cover' }} />)}</div>}
       {evs.length ? (
         <div className="stepevs">{evs.map((e) => <div key={e.id} className="sev"><span>{evText(e, order).split('\n')[0]}</span><small>{new Date(e.at).toLocaleString('ko-KR', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' })}</small></div>)}</div>
       ) : <div className="small muted" style={{ marginTop: 8 }}>{i === 2 && order.finalPrice != null ? `확정 금액 ${won(order.finalPrice)} · ${order.paid ? '입금 완료' : '입금 전'}` : '아직 이 단계 기록이 없어요.'}</div>}
@@ -73,7 +73,7 @@ function Summary({ order, role, open, setOpen, stepSel, onStep }) {
       {open && (
         <div className="rs-body fadeup">
           {ref && <div style={{ marginBottom: 8 }}><Seg value={tab} onChange={setTab} items={[['pv', '앱 시안'], ['ref', role === 'o' ? '손님 참고 사진' : '내 참고 사진']]} /></div>}
-          <div style={{ height: 190, borderRadius: 14, overflow: 'hidden', background: 'var(--p50)' }}>{tab === 'ref' && ref ? <img src={ref} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : <CakeView o={orderView(order)} fancy />}</div>
+          <div style={{ height: 190, borderRadius: 14, overflow: 'hidden', background: 'var(--p50)' }}>{tab === 'ref' && ref ? <img loading="lazy" decoding="async" src={ref} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} /> : <CakeView o={orderView(order)} fancy />}</div>
           <div style={{ marginTop: 10 }}>
             {role === 'o' && <div className="kv"><span>주문자</span><b>{maskName(order.customer?.name)} · {maskPhone(order.customer?.phone)}</b></div>}
             {role === 'c' && <div className="kv"><span>가게</span><b>{order.storeName}</b></div>}
@@ -110,8 +110,8 @@ function Thread({ order, role }) {
         return (
           <div key={ev.id} className={`bub ${mine ? 'me' : ''} ${ev.t !== 'msg' ? 'act' : ''}`}>
             {!mine && <small className="who">{ev.by === 'o' ? `${order.storeName} 사장님` : maskName(order.customer?.name) + '님'}</small>}
-            {ev.t === 'proof' && <div className="proofimg">{img ? <img src={img} alt="시안" /> : ev.img ? <div className="imgwait">사진 받는 중…</div> : <CakeView o={orderView(order)} fancy />}<span className="tag dark">제작 전 시안</span></div>}
-            {ev.t === 'msg' && ev.img && (img ? <img className="chatimg" src={img} alt="" /> : <div className="imgwait">사진 받는 중…</div>)}
+            {ev.t === 'proof' && <div className="proofimg">{img ? <img loading="lazy" decoding="async" src={img} alt="시안" /> : ev.img ? <div className="imgwait">사진 받는 중…</div> : <CakeView o={orderView(order)} fancy />}<span className="tag dark">제작 전 시안</span></div>}
+            {ev.t === 'msg' && ev.img && (img ? <img loading="lazy" decoding="async" className="chatimg" src={img} alt="" /> : <div className="imgwait">사진 받는 중…</div>)}
             {text && <div className="tx">{text}</div>}
             <small className="tm">{ago(ev.at)}</small>
           </div>
@@ -475,7 +475,7 @@ function OwnerChangeSheet({ open, onClose, order, shop, price0 }) {
 function PaperZoom({ order, onClose }) {
   const [z, setZ] = useState(1.2);
   return (
-    <div className="pzoom fadeup" role="dialog" aria-label="주문서 크게 보기">
+    <div className="pzoom fadeup" role="dialog" aria-modal="true" aria-label="주문서 크게 보기">
       <div className="pzbar">
         <b className="grow">주문서 크게 보기</b>
         <button onClick={() => setZ(Math.max(1, +(z - 0.15).toFixed(2)))} aria-label="작게">가−</button>

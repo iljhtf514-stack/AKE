@@ -24,7 +24,7 @@ const lookOf = (s) => s.hero || s.portfolio?.[0]?.design || storeLook(s);
 export function StoreThumb({ s }) {
   // 가게 대표 사진(팀이 모은 사진 1번) → 구글 사진 → 사장님 작품 → 없으면 가게 스타일 그림
   const photo = mainPhoto(s)?.thumb || s.g?.photos?.[0]?.src || s.portfolio?.find((p) => p.src)?.src;
-  if (photo) return <img src={photo} alt="" referrerPolicy="no-referrer" />;
+  if (photo) return <img loading="lazy" decoding="async" src={photo} alt="" referrerPolicy="no-referrer" />;
   return <CakeView o={lookOf(s)} />;
 }
 // 구글·카카오 장소 정보가 바뀌면 다시 그리기
@@ -318,7 +318,7 @@ export default function CustomerHome() {
               {bySearch && <span className="x" role="button" aria-label="검색 지우기" onClick={(e) => { e.stopPropagation(); clearFind(); toast('검색을 지웠어요'); }}><Icon n="close" size="sm" /></span>}
               {!bySearch && <span className="cam2" role="button" aria-label="사진으로 찾기" onClick={(e) => { e.stopPropagation(); setFindOpen('photo'); }}><Icon n="camera" /></span>}
               <span className={`aibtn ${byAI ? 'on' : ''}`} data-coach="find" role="button" aria-label="AI로 케이크 가게 찾기" onClick={(e) => { e.stopPropagation(); openFind(); }}>
-                {byAI && find.photo?.thumb ? <img src={find.photo.thumb} alt="" /> : <Icon n="sparkle" size="sm" />}{byAI ? `AI 조건 ${nFind || 1}` : 'AI 찾기'}
+                {byAI && find.photo?.thumb ? <img loading="lazy" decoding="async" src={find.photo.thumb} alt="" /> : <Icon n="sparkle" size="sm" />}{byAI ? `AI 조건 ${nFind || 1}` : 'AI 찾기'}
                 {byAI && <i role="button" aria-label="조건 지우기" onClick={(e) => { e.stopPropagation(); clearFind(); toast('찾기 조건을 지웠어요'); }}><Icon n="close" size="sm" /></i>}
               </span>
             </div>
@@ -510,7 +510,7 @@ function SearchView({ stores, onClose, openPhoto }) {
     applyText(qq);
   };
   return (
-    <div className="srch" role="dialog" aria-label="검색">
+    <div className="srch" role="dialog" aria-modal="true" aria-label="검색">
       <div className="sbar">
         <button className="ib" onClick={close} aria-label="닫기"><Icon n="back" /></button>
         <div className="qbox grow">
@@ -643,7 +643,7 @@ export function FindSheet({ open, onClose, stores, focus }) {
       <div className="lbl" style={{ marginTop: 22 }} ref={photoRef}>사진으로 찾기</div>
       {busy === 'photo' ? <Loading text={st.settings.claudeKey ? 'AI가 사진을 보고 있어요…' : '사진의 색과 스타일을 보는 중…'} /> : ph ? (
         <div className="photo-q">
-          <img src={ph.thumb} alt="" />
+          <img loading="lazy" decoding="async" src={ph.thumb} alt="" />
           <div className="grow">
             <div className="b small">{ph.ai ? 'AI가 사진을 분석했어요' : '사진을 분석했어요'}</div>
             <div className="row" style={{ marginTop: 4, gap: 4 }}>{(ph.palette || []).slice(0, 4).map((p, i) => <i key={i} title={p.name} style={{ width: 18, height: 18, borderRadius: 6, background: p.hex, border: '1px solid #0001' }} />)}<span className="xs muted">{optName(DESIGNS, ph.design)}</span></div>

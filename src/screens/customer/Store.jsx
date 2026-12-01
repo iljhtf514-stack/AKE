@@ -128,7 +128,7 @@ export default function StoreDetail({ params, path }) {
           <div className="gal big">
             {gallery.map((g, i) => (
               <button key={g.id} className="gi" onClick={() => setGalIdx(i)}>
-                <div className="im">{g.src ? <img src={g.thumb || g.src} alt={g.caption} loading="lazy" /> : <CakeView o={g.design} />}</div>
+                <div className="im">{g.src ? <img decoding="async" src={g.thumb || g.src} alt={g.caption} loading="lazy" /> : <CakeView o={g.design} />}</div>
                 <div className="gt"><b>{g.caption}</b><small>{manwon(g.price)}~</small></div>
               </button>
             ))}
@@ -143,7 +143,7 @@ export default function StoreDetail({ params, path }) {
           {gallery.some((g) => g.shopPhoto) && <div className="xs muted" style={{ marginTop: 8 }}>사진은 카카오맵 · 블로그에 올라온 이 가게 케이크예요. 사진을 누르면 출처를 볼 수 있어요.</div>}
           {place.length > 0 && (<>
             <div className="sec-t"><h3>가게 모습</h3><span className="more">{place.length}장</span></div>
-            <div className="placepics">{place.map((p) => <a key={p.n} href={p.src} target="_blank" rel="noreferrer"><img src={p.thumb} alt={p.k} loading="lazy" /><span>{p.k} · {p.credit}</span></a>)}</div>
+            <div className="placepics">{place.map((p) => <a key={p.n} href={p.src} target="_blank" rel="noreferrer"><img decoding="async" src={p.thumb} alt={p.k} loading="lazy" /><span>{p.k} · {p.credit}</span></a>)}</div>
           </>)}
           {s.k && <KakaoCard s={s} />}
           {s.g?.hours && <details className="small" style={{ marginTop: 10 }}><summary className="muted" style={{ cursor: 'pointer' }}>구글에 등록된 영업시간 보기</summary>{s.g.hours.map((h) => <div key={h} className="xs muted">{h}</div>)}</details>}
@@ -216,7 +216,7 @@ export default function StoreDetail({ params, path }) {
           <div style={{ height: 16 }} />
         </div>
       </div>
-      {ai && <div className="aibar"><img src={ai.src} alt="" /><span className="grow"><b>만든 케이크로 주문해요</b><small>주문서 쓰기를 누르면 이 이미지가 주문서에 들어가요</small></span></div>}
+      {ai && <div className="aibar"><img loading="lazy" decoding="async" src={ai.src} alt="" /><span className="grow"><b>만든 케이크로 주문해요</b><small>주문서 쓰기를 누르면 이 이미지가 주문서에 들어가요</small></span></div>}
       <div className="stickybar">
         <button className={`favbtn ${fav ? 'on' : ''}`} onClick={toggleFav} aria-label="찜"><Icon n="heart" />찜</button>
         <button className="btn line" style={{ flex: 1 }} onClick={() => nav(`/c/ai/${s.id}`)}>물어보기</button>
@@ -225,13 +225,13 @@ export default function StoreDetail({ params, path }) {
       <LocShareSheet open={shareOpen} onClose={() => setShareOpen(false)} store={s} />
       {gPhoto && (
         <div className="backdrop" style={{ display: 'grid', placeItems: 'center', padding: 16 }} onClick={() => setGPhoto(null)}>
-          <div style={{ width: '100%' }}><img src={gPhoto.src} alt="" referrerPolicy="no-referrer" style={{ width: '100%', borderRadius: 16, maxHeight: '70vh', objectFit: 'contain' }} /><div className="xs center" style={{ color: '#fff', marginTop: 8 }}>사진: 구글 지도{gPhoto.by ? ` · ${gPhoto.by}` : ''}</div></div>
+          <div style={{ width: '100%' }}><img loading="lazy" decoding="async" src={gPhoto.src} alt="" referrerPolicy="no-referrer" style={{ width: '100%', borderRadius: 16, maxHeight: '70vh', objectFit: 'contain' }} /><div className="xs center" style={{ color: '#fff', marginTop: 8 }}>사진: 구글 지도{gPhoto.by ? ` · ${gPhoto.by}` : ''}</div></div>
         </div>
       )}
       {galIdx != null && (
         <div className="backdrop" style={{ display: 'grid', placeItems: 'center', padding: 20 }} onClick={() => setGalIdx(null)}>
           <div className="card" style={{ width: '100%', overflow: 'hidden' }} onClick={(e) => e.stopPropagation()}>
-            <div style={{ background: 'var(--cream)' }}>{gallery[galIdx].src ? <img src={gallery[galIdx].src} alt="" style={{ width: '100%' }} /> : <CakeView o={gallery[galIdx].design} fancy style={{ aspectRatio: '6/5' }} />}</div>
+            <div style={{ background: 'var(--cream)' }}>{gallery[galIdx].src ? <img loading="lazy" decoding="async" src={gallery[galIdx].src} alt="" style={{ width: '100%' }} /> : <CakeView o={gallery[galIdx].design} fancy style={{ aspectRatio: '6/5' }} />}</div>
             <div className="pad">
               <div className="b">{gallery[galIdx].caption}</div>
               {gallery[galIdx].shopPhoto && <a className="xs" style={{ color: 'var(--mute)' }} href={gallery[galIdx].link} target="_blank" rel="noreferrer">사진 출처: {gallery[galIdx].credit} ›</a>}
