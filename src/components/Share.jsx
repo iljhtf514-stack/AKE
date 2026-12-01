@@ -41,7 +41,7 @@ export function LocShareSheet({ open, onClose, store, center }) {
   return (
     <Sheet open={open} onClose={onClose} title="위치 공유">
       {store && (<>
-        <Row k="sloc" pink icon="pin" t={`${store.name} 위치 보내기`} s="주소와 카카오맵·구글 지도 링크" onClick={run('sloc', () => shareStoreLocation(store))} />
+        {Number.isFinite(store.lat) && Number.isFinite(store.lng) && <Row k="sloc" pink icon="pin" t={`${store.name} 위치 보내기`} s="주소와 카카오맵·구글 지도 링크" onClick={run('sloc', () => shareStoreLocation(store))} />}
         <Row k="spage" icon="link" t="가게 페이지 보내기" s="가격과 주문서를 바로 볼 수 있는 링크" onClick={run('spage', () => shareStorePage(store))} />
       </>)}
       <Row k="me" icon="gps" t="내 위치 보내기" s="지금 있는 곳을 지도 링크로 보내요" onClick={run('me', async () => { const p = await myLocation(); const label = (await reverseLabel(p.lat, p.lng)) || '내 위치'; await sharePoint(`내 위치 (${label})`, p.lat, p.lng); })} />
