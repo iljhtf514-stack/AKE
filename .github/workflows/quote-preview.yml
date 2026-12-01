@@ -1,0 +1,66 @@
+# feature/quote 전용. main 배포 워크플로를 바꾸지 않는다.
+# main 과 같은 방식으로 main 을 빌드한 뒤, 그 결과 아래에 quote-preview/ 만 얹어서
+# 기존 사이트(https://iljhtf514-stack.github.io/AKE/)는 그대로 두고 견적 화면만 덧붙인다.
+name: 견적 미리보기
+
+on:
+  push:
+    branches: [feature/quote]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages-quote-preview
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: main 소스
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          path: main-src
+      - name: feature/quote 소스
+        uses: actions/checkout@v4
+        with:
+          ref: feature/quote
+          path: quote-src
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            main-src/package-lock.json
+            quote-src/package-lock.json
+      - name: main 사이트 빌드
+        working-directory: main-src
+        run: npm ci && npm run build
+      - name: 견적 미리보기 빌드
+        working-directory: quote-src
+        run: npm ci && npx vite build --base /AKE/quote-preview/
+      - name: main 결과 위에 quote-preview 만 얹기
+        run: |
+          mkdir -p site/quote-preview
+          cp -a main-src/dist/. site/
+          cp -a quote-src/dist/. site/quote-preview/
+          test -f site/index.html
+          test -f site/quote-preview/index.html
+          grep -q '/AKE/quote-preview/assets/' site/quote-preview/index.html
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
