@@ -1617,7 +1617,7 @@ textarea.mk-inp { min-height: 96px; resize: none; }
 .splash .sp-loading { position: absolute; left: 0; right: 0; bottom: calc(34px + var(--sb)); z-index: 2; display: flex; justify-content: center; gap: 1px; font-family: Gaegu, sans-serif; font-weight: 700; font-size: 22px; color: #5a4c44; pointer-events: none; }
 .splash .sp-loading span { display: inline-block; min-width: 0.3em; text-shadow: 0 0 6px rgba(246, 239, 226, 0.95), 0 0 2px rgba(246, 239, 226, 0.95); }
 
-/* ── 11/26: 지도 아래 목록 — 정렬 창 · 목록/사진 보기 · 사진 3칸 ── */
+/* ── 지도 아래 목록 — 정렬 창 · 목록/사진 보기 · 검색 결과 사진 2칸(인스타 검색형) ── */
 .bsheet .bh { gap: 8px; }
 .sortbtn { flex: none; display: inline-flex; align-items: center; gap: 3px; padding: 6px 2px; font-size: 14px; font-weight: 600; color: #6F6560; }
 .sortbtn svg { width: 16px; height: 16px; }
@@ -1628,22 +1628,23 @@ textarea.mk-inp { min-height: 96px; resize: none; }
 .legendrow .cmpbtn { margin-left: auto; padding: 4px 11px; border-radius: 9px; background: #F5F2EE; font-size: 12px; font-weight: 700; color: #2B2321; }
 .legendrow .cmpbtn.on { background: #2B2321; color: #fff; }
 .osm-line { display: block; padding: 0 20px 4px; font-size: 10.5px; color: var(--faint); text-decoration: none; }
-.sgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; padding: 8px 0 4px; }
+/* 검색 결과 사진만. 관심 탭(피드·내 근처 .masonry)과 목록(.scard)은 건드리지 않는다. */
+.sgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 6px; padding: 6px 0 4px; }
 .gcard { display: block; min-width: 0; padding: 0; text-align: left; background: none; border: 0; }
-.gcard .gth { position: relative; aspect-ratio: 1; border-radius: 16px; overflow: hidden; background: #F6F1EB; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
+.gcard .gth { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: #F6F1EB; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
 .gcard .gth > img, .gcard .gth > svg, .gcard .gth > div:first-child { width: 100%; height: 100%; object-fit: cover; display: block; }
-.gcard .stamp { position: absolute; left: 6px; top: 6px; width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #C83A4C; border: 2px solid #C83A4C; box-shadow: inset 0 0 0 1.5px #fff, inset 0 0 0 3px #C83A4C; transform: rotate(-14deg); }
-.gcard .stamp svg { width: 12px; height: 12px; }
-.gcard .gfav { position: absolute; right: 6px; top: 6px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.94); color: #B5ABA5; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
-.gcard .gfav svg { width: 17px; height: 17px; }
+.gcard .stamp { position: absolute; left: 8px; top: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #C83A4C; border: 2px solid #C83A4C; box-shadow: inset 0 0 0 1.5px #fff, inset 0 0 0 3px #C83A4C; transform: rotate(-14deg); }
+.gcard .stamp svg { width: 13px; height: 13px; }
+.gcard .gfav { position: absolute; right: 8px; top: 8px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.94); color: #B5ABA5; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
+.gcard .gfav svg { width: 18px; height: 18px; }
 .gcard .gfav.on { color: #E5404F; }
 .gcard .gfav.pick.on { background: var(--rose); color: #fff; }
-.gcard .gtag { position: absolute; left: 6px; bottom: 6px; max-width: calc(100% - 12px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 3px 7px; border-radius: 8px; background: #FCECEE; color: #B03444; font-size: 11.5px; font-weight: 800; }
+.gcard .gtag { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: #FCECEE; color: #B03444; font-size: 12.5px; font-weight: 800; }
 .gcard .gtag.mute { background: rgba(255, 255, 255, 0.94); color: #6F6560; }
-.gcard .gnm { margin-top: 8px; font-size: 15px; font-weight: 800; letter-spacing: -0.03em; color: #2B2321; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gcard .gpr { margin-top: 2px; font-size: 14.5px; font-weight: 800; letter-spacing: -0.02em; color: #2B2321; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gcard .gpr small { font-size: 12px; font-weight: 600; color: #A0958F; }
-.gcard .gmeta { margin-top: 2px; font-size: 12.5px; font-weight: 600; color: #8A7F7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcard .gnm { margin-top: 8px; font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: #2B2321; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcard .gpr { margin-top: 2px; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: #2B2321; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcard .gpr small { font-size: 12.5px; font-weight: 600; color: #A0958F; }
+.gcard .gmeta { margin-top: 2px; font-size: 13px; font-weight: 600; color: #8A7F7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gcard.sel .gth { box-shadow: 0 0 0 2.5px var(--rose); }
 .sortlist { display: flex; flex-direction: column; }
 .sortlist button { display: flex; align-items: center; gap: 10px; padding: 14px 2px; border-bottom: 1px solid #F0EBE6; text-align: left; }
