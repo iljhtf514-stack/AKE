@@ -1633,10 +1633,12 @@ textarea.mk-inp { min-height: 96px; resize: none; }
 .legendrow .cmpbtn.on { background: #2B2321; color: #fff; }
 .osm-line { display: block; padding: 0 20px 4px; font-size: 10.5px; color: var(--faint); text-decoration: none; }
 /* 검색 결과 사진만. 관심 탭(피드·내 근처 .masonry)과 목록(.scard)은 건드리지 않는다. */
-.sgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px 6px; padding: 6px 0 4px; }
-.gcard { display: block; min-width: 0; padding: 0; text-align: left; background: none; border: 0; }
-.gcard .gth { position: relative; aspect-ratio: 1; border-radius: 14px; overflow: hidden; background: #F6F1EB; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
-.gcard .gth > img, .gcard .gth > svg, .gcard .gth > div:first-child { width: 100%; height: 100%; object-fit: cover; display: block; }
+.sgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 6px 0 4px; align-items: start; }
+.gcard { display: flex; flex-direction: column; width: 100%; min-width: 0; min-height: 0; padding: 0; text-align: left; background: none; border: 0; }
+.gcard .gth { position: relative; width: 100%; aspect-ratio: 1 / 1; flex: none; border-radius: 14px; overflow: hidden; background: #F6F1EB; box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.05); }
+.gcard .gth > img, .gcard .gth > svg, .gcard .gth > .cakev { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.gcard .gth .cakev svg { width: 100%; height: 100%; object-fit: cover; display: block; }
+.gcard .gcap { flex: none; height: 68px; overflow: hidden; }
 .gcard .stamp { position: absolute; left: 8px; top: 8px; width: 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; background: #fff; color: #C83A4C; border: 2px solid #C83A4C; box-shadow: inset 0 0 0 1.5px #fff, inset 0 0 0 3px #C83A4C; transform: rotate(-14deg); }
 .gcard .stamp svg { width: 13px; height: 13px; }
 .gcard .gfav { position: absolute; right: 8px; top: 8px; width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.94); color: #B5ABA5; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08); }
@@ -1645,10 +1647,10 @@ textarea.mk-inp { min-height: 96px; resize: none; }
 .gcard .gfav.pick.on { background: var(--rose); color: #fff; }
 .gcard .gtag { position: absolute; left: 8px; bottom: 8px; max-width: calc(100% - 16px); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; padding: 4px 8px; border-radius: 8px; background: #FCECEE; color: #B03444; font-size: 12.5px; font-weight: 800; }
 .gcard .gtag.mute { background: rgba(255, 255, 255, 0.94); color: #6F6560; }
-.gcard .gnm { margin-top: 8px; font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: #2B2321; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.gcard .gpr { margin-top: 2px; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: #2B2321; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcard .gnm { margin: 6px 0 0; height: 22px; line-height: 22px; font-size: 16px; font-weight: 800; letter-spacing: -0.03em; color: #2B2321; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcard .gpr { margin: 0; height: 20px; line-height: 20px; font-size: 15px; font-weight: 800; letter-spacing: -0.02em; color: #2B2321; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gcard .gpr small { font-size: 12.5px; font-weight: 600; color: #A0958F; }
-.gcard .gmeta { margin-top: 2px; font-size: 13px; font-weight: 600; color: #8A7F7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.gcard .gmeta { margin: 0; height: 20px; line-height: 20px; font-size: 13px; font-weight: 600; color: #8A7F7A; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gcard.sel .gth { box-shadow: 0 0 0 2.5px var(--rose); }
 .sortlist { display: flex; flex-direction: column; }
 .sortlist button { display: flex; align-items: center; gap: 10px; padding: 14px 2px; border-bottom: 1px solid #F0EBE6; text-align: left; }
