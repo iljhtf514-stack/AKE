@@ -16,13 +16,13 @@ page.on('dialog', (d) => d.accept());
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 let n = 0;
 const snap = async (name) => { n++; await page.screenshot({ path: `${OUT}/${String(n).padStart(2, '0')}-${name}.png` }); console.log('shot', n, name); };
-async function click(text, { exact = false, last = false } = {}) {
+async function click(text, { exact = false, last = false, opt = false } = {}) {
   const ok = await page.evaluate((text, exact, last) => {
     let els = [...document.querySelectorAll('button, a, [role=button], label')].filter((e) => { const t = e.innerText.replace(/\s+/g, ' ').trim(); return exact ? t === text : t.includes(text); }).filter((e) => e.offsetParent !== null);
     const el = last ? els[els.length - 1] : els[0];
     if (!el) return false; el.scrollIntoView({ block: 'center' }); el.click(); return true;
   }, text, exact, last);
-  if (!ok) errors.push('click not found: ' + text);
+  if (!ok && !opt) errors.push('click not found: ' + text);
   await sleep(450);
   return ok;
 }
@@ -46,34 +46,32 @@ await click('조건으로 찾기'); await sleep(1800); await snap('find-results'
 // 위치 공유 창
 await page.evaluate(() => document.querySelectorAll('.mfab')[1]?.click()); await sleep(600); await snap('share-sheet');
 await page.evaluate(() => document.querySelector('.backdrop')?.click()); await sleep(500);
-// 사진으로 찾기 (예시 사진)
-await page.evaluate(() => document.querySelector('.findbar .fc')?.click()); await sleep(700);
-await click('초기화'); await click('하트 빈티지'); await sleep(1500); await snap('find-photo');
-await click('보기'); await sleep(1800); await snap('find-photo-results');
-// 관심: 케이크 둘러보기 → 하트 → 자세히 → 이 케이크 만드는 가게 찾기
-await hash('#/c/saved'); await sleep(1500); await snap('interest');
+// 사진으로 찾기 시트 (지도 검색창의 카메라 버튼) → 초기화 → 결과 보기
+await click('AI 찾기', { opt: true }); await sleep(900); await snap('find-photo');
+await click('초기화', { opt: true }); await click('보기', { last: true, opt: true }); await sleep(1500); await snap('find-photo-results');
+// 저장 · 피드 · 케이크 사진 상세 → 이 케이크 만드는 가게 찾기
+await hash('#/c/saved'); await sleep(1200); await snap('interest');
+await hash('#/c/feed'); await sleep(1500); await snap('feed');
 await page.evaluate(() => document.querySelector('.mi .heart')?.click()); await sleep(400);
-await setVal('.feedtop input', '곰돌이'); await sleep(600); await snap('interest-search');
-await setVal('.feedtop input', ''); await sleep(300);
-await page.evaluate(() => document.querySelector('.mi')?.click()); await sleep(1400); await snap('cake-detail');
+await hash('#/c/browse'); await sleep(1200); await snap('browse');
+await hash('#/c/cake/en-mint-hbd'); await sleep(1400); await snap('cake-detail');
 await click('이 케이크 만드는 가게 찾기'); await sleep(2000); await snap('cake-find-stores');
-await page.evaluate(() => { location.hash = '#/c/saved?tab=store'; }); await sleep(900); await snap('interest-stores');
+await hash('#/c/saved?tab=photo'); await sleep(900); await snap('interest-photos');
 // 가게 상세 → 주문서 (가격 공개 가게: 홀리데이케이크)
 await hash('#/store/holiday-cake'); await sleep(1500); await snap('store');
-await page.evaluate(() => document.querySelector('.scroll').scrollTo(0, 900)); await sleep(400); await snap('store-2');
-await click('주문서 쓰기'); await sleep(1200);
-await setVal('.ai-box textarea', "다음주 토요일 오후 3시 1호 핑크 하트, 문구는 '생일 축하해 지민아' 체리 올리고 초도 넣어주세요");
-await click('채우기', { exact: true }); await sleep(900); await snap('order-filled');
-await click('시안 3가지'); await sleep(800); await snap('variants');
-await page.evaluate(() => document.querySelector('.backdrop')?.click()); await sleep(500);
-await click('문구 확인하고 주문 요청'); await sleep(800);
-await page.evaluate(() => document.querySelector('.sheet .sh-b').scrollTo(0, 99999));
-await page.evaluate(() => document.querySelectorAll('.sheet input[type=checkbox]').forEach((c) => { if (!c.checked) c.click(); }));
-await setVal('.sheet input.inp', '정테스트', 0); await setVal('.sheet input.inp', '010-1234-5678', 1); await sleep(300); await snap('confirm');
+await page.evaluate(() => document.querySelector('.scroll')?.scrollTo(0, 900)); await sleep(400); await snap('store-2');
+await click('주문서 쓰기'); await sleep(1200); await snap('order-step1');
+await page.evaluate(() => document.querySelector('button.dcard')?.click()); await sleep(400);
+await click('이 디자인으로 계속', { opt: true }); await sleep(900); await snap('order-step2');
+await setVal('input.inp[placeholder^="예) 다희야"]', '생일 축하해 지민아'); await sleep(300);
+await page.evaluate(() => { document.querySelector('.dchip:not([disabled])')?.click(); }); await sleep(500);
+await page.evaluate(() => { const g = [...document.querySelectorAll('.g4')].pop(); g?.querySelector('.opt2:not([disabled])')?.click(); }); await sleep(400);
+await setVal('input.inp[placeholder="이름"]', '정테스트'); await setVal('input.inp[placeholder^="010"]', '010-1234-5678'); await sleep(300);
+await page.evaluate(() => document.querySelectorAll('label.check input[type=checkbox]').forEach((c) => { if (!c.checked && /안내사항/.test(c.closest('label').innerText)) c.click(); })); await sleep(300); await snap('order-filled');
 await click('주문서 완성하기'); await sleep(1300); await snap('done-external');
 // 체험: 이 가게 사장님 화면
 await click('사장님 화면에서 받아 보기'); await sleep(1300); await snap('owner-room-new');
-await click('승인', { last: true }); await sleep(700); await snap('owner-room-confirmed');
+await click('주문 받기'); await sleep(700); await snap('owner-room-confirmed');
 await click('앱 시안으로 확인받기'); await sleep(700);
 await setVal('.composer input.inp', '혹시 초는 몇 개 넣어 드릴까요?'); await page.evaluate(() => document.querySelector('.cbtn.send')?.click()); await sleep(600); await snap('owner-room-proof');
 // 손님으로 돌아가 대화방 확인
@@ -97,7 +95,7 @@ await hash('#/o/sales'); await sleep(900); await snap('sales-month');
 await page.evaluate(() => { const b = [...document.querySelectorAll('.bars .bar')].filter((x) => !x.classList.contains('zero'))[2]; b?.click(); }); await sleep(400); await snap('sales-bar-selected');
 await click('이번 주', { exact: true }); await sleep(400); await snap('sales-week');
 await click('월별 장부', { exact: true }); await sleep(500); await snap('book');
-await page.evaluate(() => document.querySelector('.scroll').scrollTo(0, 620)); await sleep(300); await snap('book-table');
+await page.evaluate(() => document.querySelector('.scroll')?.scrollTo(0, 620)); await sleep(300); await snap('book-table');
 await click('근무기록', { exact: true }); await sleep(500);
 await click('근무 기록 추가'); await sleep(500); await snap('work-add'); await click('저장', { exact: true }); await sleep(500);
 await click('직원·시급'); await sleep(400); await setVal('.sheet input.inp', '김알바', 1); await click('추가', { exact: true }); await sleep(300); await snap('work-staff');
