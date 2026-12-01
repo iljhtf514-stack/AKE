@@ -333,7 +333,7 @@ function ShopFeed() {
         <Portal>
           <Sheet open onClose={() => { setPick(false); setInfo(null); }} title={info.g.s ? <button type="button" className="kmdrop" onClick={() => openStore(info.g.s.id)}><span>{info.g.name}</span><Icon n="down" size="sm" /></button> : info.g.name}
             footer={info.g.s ? <button className="btn pri block" onClick={() => setPick(true)}>주문하기</button> : null}>
-            {info.thumb && <img className="fsheet-photo" src={info.thumb} alt="" />}
+            {info.thumb && <img className="fsheet-photo" src={info.url || info.thumb} alt="" />}
             {priceOf(info.g.s) && <div className="sg-pr fsheet-pr">{priceOf(info.g.s)}</div>}
             <div className="fsheet-meta">{[info.g.gu, info.g.d < 999 ? fmtKm(info.g.d) : null, `사진 ${info.g.photos.length}장`].filter(Boolean).join(' · ')}</div>
             {feedTags(info.g.s).length > 0 && <div className="fsheet-tags">{feedTags(info.g.s).map((t) => <span key={t} className="tag">{t}</span>)}</div>}
