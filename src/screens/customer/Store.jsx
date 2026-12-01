@@ -53,6 +53,7 @@ export default function StoreDetail({ params, path }) {
   const [gPhoto, setGPhoto] = useState(null);
   const [shareOpen, setShareOpen] = useState(false);
   const [pi, setPi] = useState(0);
+  const [solid, setSolid] = useState(false); // 사진 영역을 지나면 위쪽 버튼 띠를 흰 바탕으로
   // 구글 키가 있으면 실제 사진·별점을 받아 오고, 입점 가게면 최신 가격표를 받아 온다
   useEffect(() => { if (s && st.settings.googleKey) enrich(st.settings.googleKey, s); if (s?.remote) refreshPartner(s.id); }, [params.id, st.settings.googleKey]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!s) return <div className="screen"><Header title="가게" fallback="/c" /><Empty icon="search">가게 정보를 찾을 수 없어요.</Empty></div>;
@@ -81,14 +82,15 @@ export default function StoreDetail({ params, path }) {
   return (
     <div className="screen storepage">
       {/* 내려도 위에 계속 보이는 뒤로가기 · 공유 · 찜 */}
-      <div className="hb fixed">
+      <div className={`hb fixed${solid ? ' solid' : ''}`}>
         <button onClick={() => back('/c')} aria-label="뒤로"><Icon n="back" /></button>
+        <span className="hbt">{s.name}</span>
         <div className="row">
           <button onClick={() => setShareOpen(true)} aria-label="공유"><Icon n="share" /></button>
           <button className={fav ? 'on' : ''} onClick={toggleFav} aria-label="찜"><Icon n="heart" fill={fav} /></button>
         </div>
       </div>
-      <div className="scroll">
+      <div className="scroll" onScroll={(e) => setSolid(e.currentTarget.scrollTop > 240)}>
         <div className="hero" style={realPhotos.length ? undefined : { background: 'var(--yel)' }}>
           {slides.length ? (<>
             <div className="photos" onScroll={(e) => setPi(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
@@ -209,7 +211,7 @@ export default function StoreDetail({ params, path }) {
 
           {s.src?.length > 0 && (
             <div className="xs muted" style={{ marginTop: 20, lineHeight: 1.6 }}>
-              {kindLabel(s)} · 정보 출처 ({SEED_UPDATED} 조사): {s.src.map((u, i) => /^https?:/.test(u) ? <a key={i} href={u} target="_blank" rel="noreferrer" style={{ marginRight: 6 }}>[{i + 1}]</a> : <span key={i}>{u} </span>)}
+              {kindLabel(s)} · 정보 출처 ({SEED_UPDATED} 조사): {s.src.map((u, i) => /^https?:/.test(u) ? <a key={i} href={u} target="_blank" rel="noreferrer" className="tapl" style={{ marginRight: 2 }}>[{i + 1}]</a> : <span key={i}>{u} </span>)}
               <br />정보가 바뀌었을 수 있어요. 사장님이라면 사장님 모드에서 “우리 가게 찾기”로 직접 고칠 수 있어요.
             </div>
           )}

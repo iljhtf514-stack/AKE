@@ -83,7 +83,7 @@ export function RoleSelect() {
         </button>
       </div>
       <div className="foot">나중에 마이에서 언제든 바꿀 수 있어요</div>
-      <div className="xs muted center" style={{ marginTop: 6 }}><a href="#/privacy" style={{ color: 'inherit' }}>개인정보처리방침</a> · <a href="#/terms" style={{ color: 'inherit' }}>이용약관</a></div>
+      <div className="xs muted center" style={{ marginTop: 6 }}><a href="#/privacy" className="tapl" style={{ color: 'inherit' }}>개인정보처리방침</a> · <a href="#/terms" className="tapl" style={{ color: 'inherit' }}>이용약관</a></div>
     </div>
   );
 }
