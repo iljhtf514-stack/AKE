@@ -2038,8 +2038,10 @@ a.viab > svg { width: 10px; height: 10px; margin-left: 1px; }
 .ordbar .btn.pri.grow { padding: 0 14px; line-height: 1.25; min-width: 0; white-space: normal; text-align: center; word-break: keep-all; }
 .ordbar { gap: 10px; }
 /* R2: 작은 터치 영역 확대(보이는 크기는 거의 그대로) */
-.tapl { display: inline-block; min-height: 32px; line-height: 32px; padding: 0 6px; margin: -8px 0; }
-.mi .mk { height: 32px; line-height: 32px; margin: 0 2px; }
+.tapl { display: inline-block; min-width: 32px; text-align: center; min-height: 32px; line-height: 32px; padding: 0 6px; margin: -8px 0; }
+.mi .mk { height: 32px; min-width: 32px; line-height: 32px; margin: 0 2px; }
+.pcal-btn { min-height: 32px; }
+.ig-who { min-height: 32px; justify-content: center; }
 .sec-t .more, button.more { min-height: 32px; padding: 6px 4px; display: inline-flex; align-items: center; }
 .legendrow .cmpbtn { min-height: 32px; padding: 0 12px; }
 .ig-src { min-height: 32px; line-height: 28px; padding: 4px 14px 0; }

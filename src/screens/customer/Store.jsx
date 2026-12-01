@@ -94,7 +94,7 @@ export default function StoreDetail({ params, path }) {
         <div className="hero" style={realPhotos.length ? undefined : { background: 'var(--yel)' }}>
           {slides.length ? (<>
             <div className="photos" onScroll={(e) => setPi(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}>
-              {slides.map((p, i) => (p.src ? <img key={i} src={p.src} alt="" referrerPolicy="no-referrer" onClick={() => p.g && setGPhoto(p)} />
+              {slides.map((p, i) => (p.src ? <img key={i} src={p.src} alt="" {...(i > 0 ? { loading: 'lazy', decoding: 'async' } : {})} referrerPolicy="no-referrer" onClick={() => p.g && setGPhoto(p)} />
                 : <div key={i} className="slide"><div className="cake"><CakeView o={p.design} bg={false} fancy /></div></div>))}
             </div>
             {slides.length > 1 && <span className="cnt">{Math.min(pi, slides.length - 1) + 1} / {slides.length}</span>}
