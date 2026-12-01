@@ -74,7 +74,7 @@ export function StoreCard({ r, sel, onClick, fav, onFav, picked, className = '' 
 // 입점 가게 도장 (케이크 모양)
 const STAMP = <span className="stamp" title="iAKE 입점 · 앱 주문"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h16M5.5 20v-6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6M5.5 15.6c1.4.9 2.8.9 4.2 0s2.8-.9 4.2 0 2.8.9 4.1 0M12 12V8.6" /><path d="M12 3.6c1 1.1 1 2.2 0 2.8-1-.6-1-1.7 0-2.8z" fill="currentColor" /></svg></span>;
 
-// 사진으로 보기(2칸): 정사각 사진 + 높이가 고정된 글 세 줄 (이름 / 가격 / 거리·키워드)
+// 사진으로 보기(3칸): [사진 · 찜 · 태그] 이름 / 1호 가격 / 거리 · 키워드
 export function StoreTile({ r, sel, onClick, fav, onFav, picked }) {
   const { s, d } = r;
   const hp = headlinePrice(s);
@@ -89,11 +89,9 @@ export function StoreTile({ r, sel, onClick, fav, onFav, picked }) {
           : onFav && <span className={`gfav ${fav ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); onFav(); }} role="button" aria-label="찜"><Icon n="heart" fill={fav} /></span>}
         {tag && <span className={`gtag ${tag[1]}`}>{tag[0]}</span>}
       </div>
-      <div className="gcap">
-        <div className="gnm">{s.name}</div>
-        <div className="gpr">{hp ? range(hp.lo, hp.hi, true) : <small>가격 정보 없음</small>}</div>
-        <div className="gmeta">{[d != null ? fmtKm(d) : null, keywordsOf(s, 1)[0]].filter(Boolean).join(' · ') || ' '}</div>
-      </div>
+      <div className="gnm">{s.name}</div>
+      <div className="gpr">{hp ? range(hp.lo, hp.hi, true) : <small>가격 정보 없음</small>}</div>
+      <div className="gmeta">{[d != null ? fmtKm(d) : null, keywordsOf(s, 1)[0]].filter(Boolean).join(' · ')}</div>
     </button>
   );
 }
@@ -154,7 +152,7 @@ export default function CustomerHome() {
   const [filter, setFilter] = useState('all');
   const [sort, setSort] = useState('rec');
   const [sortOpen, setSortOpen] = useState(false);
-  const view = st.homeView || 'grid'; // 'grid'(사진 2칸) | 'list'
+  const view = st.homeView || 'grid'; // 'grid'(사진 3칸) | 'list'
   const [snap, setSnap] = useState('half');
   const [drag, setDrag] = useState(null);
   const [locOpen, setLocOpen] = useState(false);
@@ -204,16 +202,6 @@ export default function CustomerHome() {
   const find = st.find;
   const reviews = useMemo(() => { const m = {}; for (const o of st.orders) if (o.review) m[o.storeId] = (m[o.storeId] || 0) + 1; return m; }, [st.orders]);
   const ranked = useMemo(() => rankStores(stores, { loc: st.loc, radius: st.radius, find, filter, sort, reviews }), [stores.length, st.loc, st.radius, find, filter, sort, st.partners, st.shop, pv, reviews]); // eslint-disable-line react-hooks/exhaustive-deps
-  // 사진 그리드만 거리순이 아니라 검색(또는 결과 구성)마다 한 번 섞는다. 하트·리렌더로는 순서가 안 바뀐다.
-  const gridKey = `${find?.text || ''}|${find?.at || 0}|${filter}|${ranked.map((r) => r.s.id).sort().join(',')}`;
-  const gridRows = useMemo(() => {
-    const a = ranked.slice();
-    for (let i = a.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      const t = a[i]; a[i] = a[j]; a[j] = t;
-    }
-    return a;
-  }, [gridKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const pins = useMemo(() => ranked.map((r) => ({
     s: r.s, name: r.s.name.length > 10 ? r.s.name.slice(0, 9) + '…' : r.s.name, price: pinPrice(r.s), match: find && findCount(find) && r.match != null ? r.match : null,
     img: mainPhoto(r.s)?.thumb || r.s.g?.photos?.[0]?.src || r.s.portfolio?.find((p) => p.src)?.src || null, color: creamOf(lookOf(r.s).cream).hex,
@@ -230,9 +218,7 @@ export default function CustomerHome() {
   // 목록을 크게 올려도 위 검색창·필터 줄을 가리지 않게 (11/29 준희 요청): 시트 위쪽이 검색 영역 아래에서 멈춘다
   const topH = (wrap.current?.querySelector('.mtop')?.offsetHeight || 118) + 4;
   const maxH = Math.max(200, H - 60 - topH);
-  // 사진 2칸은 칸이 더 커서, 반만 연 시트에서도 이름·가격·거리가 보이게 조금만 높인다. 목록 모드는 그대로.
-  const snapRatio = view === 'grid' && snap === 'half' ? 0.52 : SNAP[snap];
-  const height = Math.min(maxH, drag?.h ?? Math.round(avail * snapRatio));
+  const height = Math.min(maxH, drag?.h ?? Math.round(avail * SNAP[snap]));
   const startDrag = (e) => { e.currentTarget.setPointerCapture?.(e.pointerId); setDrag({ y: e.clientY, h0: height, h: height }); };
   const moveDrag = (e) => { if (drag) setDrag({ ...drag, h: Math.max(74, Math.min(maxH, drag.h0 - (e.clientY - drag.y))) }); };
   const endDrag = () => {
@@ -361,11 +347,9 @@ export default function CustomerHome() {
             <div className="grab" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={endDrag}><i /></div>
             <div className="bh" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag}>
               <h3>{nFind || find?.text ? '찾은 가게' : '이 근처 커스텀 케이크'} <b>{nFind ? exactN : ranked.length}</b></h3>
-              {view === 'grid' ? <span className="sortbtn" aria-label="랜덤 순서">랜덤</span> : (
               <button className="sortbtn" onPointerDown={(e) => e.stopPropagation()} onClick={() => setSortOpen(true)} aria-label="정렬 바꾸기">
                 {SORTS.find((x) => x[0] === sort)?.[1]}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round"><path d="M8 4v16M4.5 7.5 8 4l3.5 3.5M16 20V4M12.5 16.5 16 20l3.5-3.5" /></svg>
               </button>
-              )}
               <div className="vtog" onPointerDown={(e) => e.stopPropagation()}>
                 <button className={view === 'list' ? 'on' : ''} onClick={() => setState({ homeView: 'list' })} aria-label="목록으로 보기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round"><path d="M5 6.5h14M5 12h14M5 17.5h14" /></svg></button>
                 <button className={view === 'grid' ? 'on' : ''} onClick={() => setState({ homeView: 'grid' })} aria-label="사진으로 보기"><svg viewBox="0 0 24 24" fill="currentColor">{[5, 12, 19].flatMap((y) => [5, 12, 19].map((x) => <circle key={`${x}-${y}`} cx={x} cy={y} r="2.3" />))}</svg></button>
@@ -381,9 +365,16 @@ export default function CustomerHome() {
                 <div className="empty">이 조건에 맞는 가게가 없어요.<br />조건을 줄이거나 범위를 넓혀 보세요.
                   <div className="row" style={{ marginTop: 12, justifyContent: 'center' }}>{(nFind > 0 || find?.text) && <button className="btn sec sm" onClick={clearFind}>조건 지우기</button>}<button className="btn line sm" onClick={() => setLocOpen(true)}>범위 넓히기</button></div></div>
               )}
-              {view === 'grid' ? (
-                gridRows.length > 0 && <div className="sgrid">{gridRows.map((r) => <StoreTile key={r.s.id} r={r} sel={sel === r.s.id} fav={st.favs.includes(r.s.id)} onFav={() => toggleFav(r.s.id)} picked={cmpMode ? cmp.includes(r.s.id) : undefined} onClick={() => tap(r)} />)}</div>
-              ) : ranked.map((r) => (<div key={r.s.id}>
+              {view === 'grid' ? (() => {
+                // 사진 3칸: 조건에 딱 맞는 가게 / 조금 다른 가게를 나눠서
+                const cut = firstPartial ? ranked.indexOf(firstPartial) : ranked.length;
+                const tile = (r) => <StoreTile key={r.s.id} r={r} sel={sel === r.s.id} fav={st.favs.includes(r.s.id)} onFav={() => toggleFav(r.s.id)} picked={cmpMode ? cmp.includes(r.s.id) : undefined} onClick={() => tap(r)} />;
+                return (<>
+                  {cut > 0 && <div className="sgrid">{ranked.slice(0, cut).map(tile)}</div>}
+                  {firstPartial && <div className="sec-t" style={{ margin: '16px 0 4px' }}><h3 style={{ fontSize: 15 }}>{exactN ? '조건과 조금 다른 가게' : '딱 맞는 곳은 없어요 · 비슷한 가게'}</h3><span className="more">{ranked.length - exactN}곳</span></div>}
+                  {firstPartial && <div className="sgrid">{ranked.slice(cut).map(tile)}</div>}
+                </>);
+              })() : ranked.map((r) => (<div key={r.s.id}>
                 {r === firstPartial && <div className="sec-t" style={{ margin: '16px 0 4px' }}><h3 style={{ fontSize: 15 }}>{exactN ? '조건과 조금 다른 가게' : '딱 맞는 곳은 없어요 · 비슷한 가게'}</h3><span className="more">{ranked.length - exactN}곳</span></div>}
                 {card(r, { picked: cmpMode ? cmp.includes(r.s.id) : undefined })}
               </div>))}
