@@ -90,7 +90,7 @@ const useLike = () => {
 function Tile({ it, liked, onLike, sc, maker }) {
   return (
     <div className="mi" role="button" tabIndex={0} onClick={() => nav(`/c/cake/${it.id}`)}>
-      <div className="im" style={{ aspectRatio: `${it.w} / ${it.h}`, background: it.c || 'var(--cream2)' }}>
+      <div className="im" style={{ background: it.c || 'var(--cream2)' }}>
         <img src={imgS(it.id)} alt={it.t} loading="lazy" decoding="async" />
         <span className="ai">예시</span>
         {sc != null && <span className="sc">{sc}%</span>}
@@ -117,7 +117,7 @@ function useMakers(st) {
 function WorkTile({ w }) {
   return (
     <div className="mi" role="button" tabIndex={0} onClick={() => nav(`/store/${w.store.id}`)}>
-      <div className="im" style={{ aspectRatio: w.h || '1' }}><img src={w.src} alt={w.t} loading="lazy" /><span className="own">{w.sample ? '예시 사진' : '가게 작품'}</span></div>
+      <div className="im"><img src={w.src} alt={w.t} loading="lazy" /><span className="own">{w.sample ? '예시 사진' : '가게 작품'}</span></div>
       <div className="t">{w.t}</div>
       <button className="mk" onClick={(e) => { e.stopPropagation(); nav(`/store/${w.store.id}`); }}>{w.store.name} ›</button>
     </div>
@@ -223,7 +223,7 @@ function CakeFeed({ cat0 = 'all' }) {
         <div className="masonry">
           {list.slice(0, n).map((p, i) => (
             <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => setView({ items: list, i })}>
-              <div className="im" style={{ aspectRatio: `${p.w} / ${p.h}` }}>
+              <div className="im">
                 <img src={p.thumb} alt={p.shopName} loading="lazy" decoding="async" />
                 <button className={`heart ${likes.includes(p.id) ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleLike(p.id); }} aria-label="관심"><Icon n="heart" /></button>
               </div>
@@ -276,7 +276,7 @@ function ShopFeed() {
           <div className="masonry">
             {g.photos.map((p, i) => (
               <div key={p.n} className="mi" role="button" tabIndex={0} onClick={() => setView({ g, i })}>
-                <div className="im" style={{ aspectRatio: `${p.w} / ${p.h}` }}><img src={p.thumb} alt={`${g.name} ${photoName(p)}`} loading="lazy" decoding="async" />{p.main && <span className="own">대표</span>}</div>
+                <div className="im"><img src={p.thumb} alt={`${g.name} ${photoName(p)}`} loading="lazy" decoding="async" />{p.main && <span className="own">대표</span>}</div>
               </div>
             ))}
           </div>
@@ -494,7 +494,7 @@ function SavedPhotos() {
         <div className="masonry">
           {photos.map((p, i) => (
             <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => setView({ items: photos, i })}>
-              <div className="im" style={{ aspectRatio: `${p.w} / ${p.h}` }}>
+              <div className="im">
                 <img src={p.thumb} alt={p.shopName} loading="lazy" />
                 <button className="heart on" onClick={(e) => { e.stopPropagation(); toggleLike(p.id); }} aria-label="저장 빼기"><Icon n="heart" /></button>
               </div>
