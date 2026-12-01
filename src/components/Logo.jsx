@@ -16,7 +16,12 @@ export function Candle({ h = 40, style, className = '' }) {
 // 동그란 크림색 바탕 위의 초 (프로필·설치 안내 등)
 // 탭 화면 머리의 초. 하단 바에 홈이 없어도 지도로 돌아간다.
 export function HomeButton() {
-  return <button className="ib" onClick={() => nav('/c')} aria-label="지도 홈"><Candle h={22} /></button>;
+  return (
+    <button className="homebtn" onClick={() => nav('/c')} aria-label="지도 홈">
+      <span className="disc"><Candle h={32} /></span>
+      홈
+    </button>
+  );
 }
 export function LogoBadge({ size = 34 }) {
   return (

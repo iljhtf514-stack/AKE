@@ -88,6 +88,10 @@ a { color: inherit; }
 .apphdr h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -0.6px; flex: 1; min-width: 0; }
 .apphdr .ib { position: relative; width: 42px; height: 42px; display: grid; place-items: center; border-radius: 12px; color: var(--ink); flex: none; }
 .apphdr .ib:active { background: var(--bg2); }
+.apphdr .homebtn { flex: none; display: inline-flex; align-items: center; gap: 5px; height: 44px; min-width: 44px; margin: 0 8px 0 -8px; padding: 0 12px 0 4px; border-radius: 22px; background: var(--rose); color: #fff; font-size: 14px; font-weight: 800; letter-spacing: -0.04em; line-height: 1; box-shadow: 0 1px 4px rgba(176, 52, 68, 0.35); }
+.apphdr .homebtn:active { transform: scale(0.97); }
+.apphdr .homebtn .disc { width: 36px; height: 36px; border-radius: 50%; background: #fff; display: grid; place-items: center; box-shadow: inset 0 0 0 1px rgba(176, 52, 68, 0.18); }
+.apphdr .homebtn .disc img { height: 32px; width: auto; display: block; }
 /* 밑줄 탭 */
 .utabs { flex: none; display: flex; border-bottom: 1px solid var(--line); background: #fff; position: relative; z-index: 4; }
 .utabs button { flex: 1; height: 46px; font-size: 15px; font-weight: 500; color: var(--mute); position: relative; }
