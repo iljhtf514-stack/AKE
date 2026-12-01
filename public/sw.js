@@ -1,8 +1,8 @@
-// 에이크 서비스워커: 새 버전은 인터넷에서 먼저 받고(자동 업데이트), 인터넷이 없으면 저장본으로 열기
-const CACHE = 'aike-v4';
+// 에이크 서비스워커: 새 배포는 바로 적용(skipWaiting). index.html 은 HTTP 캐시(Pages max-age=600)를 쓰지 않는다.
+const CACHE = 'aike-v5';
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE && k !== 'ake-share').map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('notificationclick', (e) => {
   e.notification.close();
@@ -45,8 +45,9 @@ self.addEventListener('fetch', (e) => {
     }));
     return;
   }
+  // 문서·sw.js·manifest: 브라우저 HTTP 캐시를 건너뛴다. 해시된 /assets/ 만 저장본을 먼저 쓴다.
   e.respondWith(
-    fetch(req)
+    fetch(req, { cache: 'no-store' })
       .then((res) => { if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(req, copy)); } return res; })
       .catch(() => caches.match(req).then((r) => r || caches.match('./') || caches.match('./index.html'))),
   );

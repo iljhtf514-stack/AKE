@@ -4,7 +4,16 @@ import './styles.css';
 
 createRoot(document.getElementById('root')).render(<App />);
 
-// 홈 화면에 설치한 앱처럼 동작 (오프라인 대비 · 새 버전 자동 반영)
+// 홈 화면에 설치한 앱처럼 동작. 이미 워커가 있으면 새 배포가 켜지는 즉시 한 번 새로고침한다.
 if ('serviceWorker' in navigator && location.protocol === 'https:') {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  window.addEventListener('load', () => {
+    const had = !!navigator.serviceWorker.controller;
+    let reloaded = false;
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!had || reloaded) return;
+      reloaded = true;
+      location.reload();
+    });
+    navigator.serviceWorker.register('./sw.js').then((reg) => reg.update()).catch(() => {});
+  });
 }
