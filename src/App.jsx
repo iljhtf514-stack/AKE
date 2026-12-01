@@ -5,7 +5,7 @@ import { startLive } from './lib/live.js';
 import { startReminders } from './lib/reminders.js';
 import { resumeAIJobs } from './lib/imagegen.js';
 import { Toasts, QR, Loading, toast } from './components/ui.jsx';
-import { Logo } from './components/Logo.jsx';
+import { Logo, Candle } from './components/Logo.jsx';
 import Icon from './components/Icon.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import InstallBanner from './components/InstallBanner.jsx';
@@ -96,7 +96,16 @@ function Router() {
       );
     }
   }
-  return null;
+  return (
+    <div className="screen" style={{ alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center', gap: 12 }}>
+      <Candle h={56} />
+      <h2 style={{ margin: 0, fontSize: 20 }}>찾는 화면이 없어요</h2>
+      <p className="small muted" style={{ margin: 0 }}>주소가 바뀌었거나 잘못 입력됐을 수 있어요. 처음 화면으로 돌아가 주세요.</p>
+      <div className="btns" style={{ width: '100%', maxWidth: 320 }}>
+        <button className="btn pri" onClick={() => nav('/role', { replace: true })}>처음으로</button>
+      </div>
+    </div>
+  );
 }
 
 function DemoSteps() {
@@ -154,7 +163,7 @@ export default function App() {
         </div>
         <ul>
           <li><span className="dot">1</span><span><b>지도에서 바로 찾기</b> — 가게 이름·동네·“영통 4만원대 캐릭터”처럼 말로 검색해요</span></li>
-          <li><span className="dot">2</span><span><b>피드</b> — 가까운 가게 사진을 보고, 한 장씩·둘러보기로 더 봐요. 초 로고를 누르면 지도로 돌아가요</span></li>
+          <li><span className="dot">2</span><span><b>피드</b> — 가까운 가게 사진을 보고, 한 장씩·둘러보기로 더 봐요. 왼쪽 위 빨간 원(지도 홈 버튼)을 누르면 지도로 돌아가요</span></li>
           <li><span className="dot">3</span><span><b>가격·시안 먼저</b> — 고를 때마다 예상 가격과 시안이 바로 보여요</span></li>
           <li><span className="dot">4</span><span><b>실시간 주문·대화</b> — 주문이 사장님 폰에 바로 도착하고, 대화방에서 시안을 확인해요</span></li>
         </ul>
