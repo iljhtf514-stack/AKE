@@ -15,7 +15,7 @@ import Sketch from '../../components/Sketch.jsx';
 import { removePic, saveEdited } from '../../lib/imagegen.js';
 import { useApp, setState } from '../../lib/state.js';
 import { nav, back, queryOf, navAfterSheet } from '../../lib/router.js';
-import { getStores, rankStores, distKm, fmtKm } from '../../lib/stores.js';
+import { getStores, rankStores, distKm, fmtKm, headlinePrice } from '../../lib/stores.js';
 import { SHOP_PHOTO_GROUPS, photoName } from '../../lib/shopPhotos.js';
 import CAKE_CATS from '../../data/cakeCats.json';
 import { MAKE_CATS } from '../../data/makeCats.js';
@@ -270,7 +270,7 @@ function ShopFeed() {
       {groups.slice(0, n).map((g) => (
         <div key={g.no} className="shopgrp">
           <div className="sg-h">
-            <div className="grow" style={{ minWidth: 0 }}><b>{g.name}</b><small>{[g.gu, g.d < 999 ? fmtKm(g.d) : null, `사진 ${g.photos.length}장`].filter(Boolean).join(' · ')}</small></div>
+            <div className="grow" style={{ minWidth: 0 }}><b>{g.name}</b>{(() => { const hp = g.s ? headlinePrice(g.s) : null; return hp ? <span className="sg-pr">{range(hp.lo, hp.hi, true)}</span> : null; })()}<small>{[g.gu, g.d < 999 ? fmtKm(g.d) : null, `사진 ${g.photos.length}장`].filter(Boolean).join(' · ')}</small></div>
             {g.s && <button className="btn xs line" onClick={() => nav(`/store/${g.s.id}`)}>가게 보기 ›</button>}
           </div>
           <div className="masonry">
