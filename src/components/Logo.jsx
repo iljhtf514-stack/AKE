@@ -1,4 +1,5 @@
 // 에이크(AKE) 로고: 팀이 만든 로고 그림(초 + AKE)을 그대로 쓴다. public/brand 에 있음 (tools/make-icons.mjs 로 만듦)
+import { nav } from '../lib/router.js';
 const BASE = import.meta.env.BASE_URL;
 export const LOGO_SRC = `${BASE}brand/logo.webp`;
 export const CANDLE_SRC = `${BASE}brand/candle.webp`;
@@ -13,6 +14,10 @@ export function Candle({ h = 40, style, className = '' }) {
   return <img className={className} src={CANDLE_SRC} alt="" style={{ height: h, width: 'auto', ...style }} draggable={false} />;
 }
 // 동그란 크림색 바탕 위의 초 (프로필·설치 안내 등)
+// 탭 화면 머리의 초. 하단 바에 홈이 없어도 지도로 돌아간다.
+export function HomeButton() {
+  return <button className="ib" onClick={() => nav('/c')} aria-label="지도 홈"><Candle h={22} /></button>;
+}
 export function LogoBadge({ size = 34 }) {
   return (
     <span className="logo-badge" style={{ width: size, height: size, borderRadius: size * 0.3 }}>

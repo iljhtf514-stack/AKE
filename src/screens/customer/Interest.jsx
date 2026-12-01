@@ -1,13 +1,13 @@
-// 저장 · 내 주변 (예전 관심 탭을 하단 바로 나눔)
-//  내 주변(/c/near) = 예전 내 근처 2칸 메이슨리. 헤더의 [피드]가 인스타식 한 장 피드(/c/feed).
-//  피드의 [둘러보기]가 카테고리 사진 그리드(/c/browse). 별도 릴 화면은 없다.
+// 하단 탭 피드(/c/feed) = 가까운 가게 카드(이름·가격·거리·사진 수·가게 보기·정사각 사진).
+//  한 장씩 보는 예전 인스타 피드는 /c/posts, 카테고리 둘러보기는 /c/browse.
 //  저장(/c/saved) = 하트한 가게(favs)와 하트한 사진(likes).
-//  예전 주소: ?tab=near|shop → 내 주변, ?tab=feed → 피드, ?tab=cake|?q=|?cat= → 둘러보기, ?cat=mine → 마이 케이크 › 만든 사진.
+//  예전 주소: /c/near · ?tab=near|shop → 피드, ?tab=feed → 한 장씩, ?tab=cake|?q=|?cat= → 둘러보기, ?cat=mine → 마이 케이크 › 만든 사진.
 //  사진 크게 보기의 [주문] → 예상 견적 + 레터링 주문(문구만 바꿈) / 커스텀 주문(다 바꿈)
 // 사진은 공개 AI 모델(FLUX.1 schnell)로 만든 '예시 사진'이다 — 실제 가게 작품이 아니라서 화면에 항상 표시한다.
 // 입점 가게 사장님이 올린 작품 사진은 '가게 작품'으로 함께 보여 준다.
 import { useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
+import { HomeButton } from '../../components/Logo.jsx';
 import { CustomerTabBar } from '../../components/TabBar.jsx';
 import { Empty, toast, PhotoPick, Header, Loading, Portal, useBackClose } from '../../components/ui.jsx';
 import AIStudio from '../../components/AIStudio.jsx';
@@ -132,6 +132,7 @@ function Screen({ title, tab, backTo, extra, children }) {
   return (
     <div className="screen fade">
       <div className="apphdr">
+        <HomeButton />
         {backTo && <button className="ib" onClick={() => nav(backTo, { replace: true })} aria-label="뒤로"><Icon n="back" /></button>}
         <h1>{title}</h1>
         {extra}
@@ -141,18 +142,22 @@ function Screen({ title, tab, backTo, extra, children }) {
     </div>
   );
 }
-// 내 주변: 가까운 가게 사진 2칸. 예전 관심 › 내 근처.
+// 예전 /c/near 는 피드 탭으로.
 export function Nearby() {
+  return <Replace to="/c/feed" />;
+}
+// 피드 탭: 가까운 가게 카드와 정사각 사진.
+export function FeedPage() {
   return (
-    <Screen title="내 주변" tab="/c/near" extra={<button className="btn xs line" style={{ marginRight: 10 }} onClick={() => nav('/c/feed')}>피드</button>}>
+    <Screen title="피드" tab="/c/feed" extra={<button className="btn xs line" style={{ marginRight: 10 }} onClick={() => nav('/c/posts')}>한 장씩</button>}>
       <ShopFeed />
     </Screen>
   );
 }
-// 관심 피드: 인스타그램처럼 한 장씩. 내 주변 헤더에서 연다.
-export function FeedPage() {
+// 예전 인스타 피드(한 장씩). 피드 헤더에서 연다.
+export function PostsPage() {
   return (
-    <Screen title="피드" tab="/c/near" backTo="/c/near" extra={<button className="btn xs line" style={{ marginRight: 10 }} onClick={() => nav('/c/browse')}>둘러보기</button>}>
+    <Screen title="한 장씩" tab="/c/feed" backTo="/c/feed" extra={<button className="btn xs line" style={{ marginRight: 10 }} onClick={() => nav('/c/browse')}>둘러보기</button>}>
       <InstaFeed />
     </Screen>
   );
@@ -161,7 +166,7 @@ export function FeedPage() {
 export function BrowsePage({ path = '' }) {
   const cat0 = queryOf(path).get('cat') || 'all';
   return (
-    <Screen title="둘러보기" tab="/c/near" backTo="/c/feed">
+    <Screen title="둘러보기" tab="/c/feed" backTo="/c/posts">
       <CakeFeed cat0={cat0 === 'mine' || cat0 === 'liked' ? 'all' : cat0} />
     </Screen>
   );
@@ -186,8 +191,8 @@ export function Interest({ path }) {
   const t = qq.get('tab') || '';
   const cat = qq.get('cat') || '';
   const q = qq.get('q') || '';
-  if (t === 'near' || t === 'shop') return <Replace to="/c/near" />;
-  if (t === 'feed') return <Replace to="/c/feed" />;
+  if (t === 'near' || t === 'shop') return <Replace to="/c/feed" />;
+  if (t === 'feed') return <Replace to="/c/posts" />;
   if (cat === 'mine') return <Replace to="/c/orders?made=1" />;
   if (t === 'cake' || q || (cat && cat !== 'liked')) return <BrowsePage path={path} />;
   return <SavedPage path={path} />;
@@ -489,7 +494,7 @@ function SavedPhotos() {
   const gallery = items.filter((x) => !x.shopName);
   return (
     <div className="scroll with-tab" style={{ paddingTop: 8 }}>
-      {items.length === 0 && <Empty icon="heart">저장한 사진이 없어요.<br />피드나 둘러보기에서 하트를 눌러 보세요.<div style={{ marginTop: 14 }}><button className="btn sec sm" onClick={() => nav('/c/feed')}>피드 보기</button></div></Empty>}
+      {items.length === 0 && <Empty icon="heart">저장한 사진이 없어요.<br />피드나 둘러보기에서 하트를 눌러 보세요.<div style={{ marginTop: 14 }}><button className="btn sec sm" onClick={() => nav('/c/posts')}>한 장씩 보기</button></div></Empty>}
       {photos.length > 0 && (
         <div className="masonry">
           {photos.map((p, i) => (
