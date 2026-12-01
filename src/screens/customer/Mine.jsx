@@ -5,7 +5,8 @@ import { CakeView, Header, Empty, StatusTag, toast } from '../../components/ui.j
 import { NotiSettings } from '../../components/Noti.jsx';
 import { LogoBadge } from '../../components/Logo.jsx';
 import { useApp, setState } from '../../lib/state.js';
-import { nav } from '../../lib/router.js';
+import { nav, queryOf } from '../../lib/router.js';
+import { MadeCakes } from './Interest.jsx';
 import { getStores, mapLinks, shopToStore } from '../../lib/stores.js';
 import { kakaoKeyOf } from '../../lib/kakao.js';
 import OrderThumb from '../../components/OrderThumb.jsx';
@@ -105,9 +106,9 @@ export function OrderDone({ params }) {
   );
 }
 
-export function MyOrders() {
+export function MyOrders({ path = '' }) {
   const st = useApp();
-  const [tab, setTab] = useState('now');
+  const [tab, setTab] = useState(() => (queryOf(path).get('made') === '1' ? 'made' : 'now'));
   const stores = getStores(st);
   const mine = st.orders.filter((o) => o.mine).sort((a, b) => (b.ev?.[b.ev.length - 1]?.at || b.createdAt).localeCompare(a.ev?.[a.ev.length - 1]?.at || a.createdAt));
   const list = mine.filter((o) => (tab === 'now' ? [...ACTIVE, 'external'].includes(o.status) : !ACTIVE.includes(o.status) && o.status !== 'external'));
@@ -115,9 +116,9 @@ export function MyOrders() {
   const asks = tab === 'now' ? (st.asks || []).filter((a) => a.mine).sort((a, b) => (b.at || '').localeCompare(a.at || '')) : [];
   return (
     <div className="screen fade">
-      <div className="apphdr"><h1>주문·대화</h1></div>
-      <div className="utabs"><button className={tab === 'now' ? 'on' : ''} onClick={() => setTab('now')}>진행 중</button><button className={tab === 'past' ? 'on' : ''} onClick={() => setTab('past')}>지난 주문</button></div>
-      <div className="scroll pad with-tab gingham">
+      <div className="apphdr"><h1>마이 케이크</h1></div>
+      <div className="utabs"><button className={tab === 'now' ? 'on' : ''} onClick={() => setTab('now')}>진행 중</button><button className={tab === 'past' ? 'on' : ''} onClick={() => setTab('past')}>지난 주문</button><button className={tab === 'made' ? 'on' : ''} onClick={() => setTab('made')}>만든 사진</button></div>
+      {tab === 'made' ? <div className="scroll with-tab"><MadeCakes /></div> : <div className="scroll pad with-tab gingham">
         {asks.map((a) => {
           const un = askUnread(a, 'c'), last = askLast(a);
           return (
@@ -149,7 +150,7 @@ export function MyOrders() {
             </div>
           );
         })}
-      </div>
+      </div>}
       <CustomerTabBar current="/c/orders" />
     </div>
   );
@@ -160,16 +161,16 @@ export function My() {
   const mine = st.orders.filter((o) => o.mine);
   return (
     <div className="screen fade">
-      <div className="apphdr"><h1>마이</h1></div>
+      <div className="apphdr"><h1>내 계정</h1></div>
       <div className="scroll pad with-tab" style={{ paddingTop: 4 }}>
         <div className="myprof">
           <span className="av"><img src={`${import.meta.env.BASE_URL}brand/candle.webp`} alt="" /></span>
           <div className="grow"><b>{st.me?.name ? 'OOO님' : '에이크 고객님'}</b><small>{st.me?.phone ? maskPhone(st.me.phone) : '주문하면 이름이 저장돼요'}</small></div>
         </div>
         <div className="kpis light" style={{ marginTop: 10 }}>
-          <button onClick={() => nav('/c/orders', { replace: true })}><small>주문</small><b>{mine.length}</b></button>
-          <button onClick={() => nav('/c/saved', { replace: true })}><small>관심 케이크</small><b>{(st.likes || []).length}</b></button>
-          <button onClick={() => nav('/c/saved?tab=store', { replace: true })}><small>찜한 가게</small><b>{st.favs.length}</b></button>
+          <button onClick={() => nav('/c/orders', { replace: true })}><small>마이 케이크</small><b>{mine.length}</b></button>
+          <button onClick={() => nav('/c/saved?tab=photo', { replace: true })}><small>저장한 사진</small><b>{(st.likes || []).length}</b></button>
+          <button onClick={() => nav('/c/saved', { replace: true })}><small>저장한 가게</small><b>{st.favs.length}</b></button>
         </div>
         <div className="sec-t"><h3>알림 설정</h3></div>
         <div className="my-noti"><NotiSettings role="c" /></div>

@@ -1,5 +1,8 @@
-// 관심 (11/29 준희 개편): 내 근처(가게별 사진, 가까운 순) · 피드(인스타그램처럼 한 장씩) · 찜(찜한 가게)
-//  예전 '케이크 둘러보기'는 ?tab=cake · ?q= · ?cat= 로 들어오면 그대로 보여 준다.
+// 저장 · 내 주변 (예전 관심 탭을 하단 바로 나눔)
+//  내 주변(/c/near) = 예전 내 근처 2칸 메이슨리. 헤더의 [피드]가 인스타식 한 장 피드(/c/feed).
+//  피드의 [둘러보기]가 카테고리 사진 그리드(/c/browse). 별도 릴 화면은 없다.
+//  저장(/c/saved) = 하트한 가게(favs)와 하트한 사진(likes).
+//  예전 주소: ?tab=near|shop → 내 주변, ?tab=feed → 피드, ?tab=cake|?q=|?cat= → 둘러보기, ?cat=mine → 마이 케이크 › 만든 사진.
 //  사진 크게 보기의 [주문] → 예상 견적 + 레터링 주문(문구만 바꿈) / 커스텀 주문(다 바꿈)
 // 사진은 공개 AI 모델(FLUX.1 schnell)로 만든 '예시 사진'이다 — 실제 가게 작품이 아니라서 화면에 항상 표시한다.
 // 입점 가게 사장님이 올린 작품 사진은 '가게 작품'으로 함께 보여 준다.
@@ -79,7 +82,7 @@ const useLike = () => {
   const toggle = (id) => {
     const on = likes.includes(id);
     setState((s) => ({ ...s, likes: on ? (s.likes || []).filter((x) => x !== id) : [id, ...(s.likes || [])] }));
-    if (!on) toast('관심 케이크에 담았어요');
+    if (!on) toast('저장한 사진에 담았어요');
   };
   return [likes, toggle];
 };
@@ -121,24 +124,73 @@ function WorkTile({ w }) {
   );
 }
 
-export function Interest({ path }) {
-  const st = useApp();
-  const q0 = queryOf(path).get('q') || '';
-  const cat0 = queryOf(path).get('cat') || 'all';
-  const [tab, setTab] = useState(() => { const qq = queryOf(path); const t = qq.get('tab'); return t === 'store' ? 'store' : t === 'near' || t === 'shop' ? 'near' : qq.get('q') || qq.get('cat') || t === 'cake' ? 'cake' : 'feed'; });
-  const n = st.favs.length;
+function Replace({ to }) {
+  useEffect(() => { nav(to, { replace: true }); }, [to]);
+  return null;
+}
+function Screen({ title, tab, backTo, extra, children }) {
   return (
     <div className="screen fade">
-      <div className="apphdr"><h1>관심</h1></div>
-      <div className="utabs">
-        <button className={tab === 'near' ? 'on' : ''} onClick={() => setTab('near')}>내 근처</button>
-        <button className={tab === 'feed' ? 'on' : ''} onClick={() => setTab('feed')}>피드</button>
-        <button className={tab === 'store' ? 'on' : ''} onClick={() => setTab('store')}>찜{n > 0 && <small>{n}</small>}</button>
+      <div className="apphdr">
+        {backTo && <button className="ib" onClick={() => nav(backTo, { replace: true })} aria-label="뒤로"><Icon n="back" /></button>}
+        <h1>{title}</h1>
+        {extra}
       </div>
-      {tab === 'near' ? <ShopFeed /> : tab === 'feed' ? <InstaFeed /> : tab === 'cake' ? <CakeFeed cat0={cat0} /> : <SavedStores />}
-      <CustomerTabBar current="/c/saved" />
+      {children}
+      <CustomerTabBar current={tab} />
     </div>
   );
+}
+// 내 주변: 가까운 가게 사진 2칸. 예전 관심 › 내 근처.
+export function Nearby() {
+  return (
+    <Screen title="내 주변" tab="/c/near" extra={<button className="btn xs line" style={{ marginRight: 10 }} onClick={() => nav('/c/feed')}>피드</button>}>
+      <ShopFeed />
+    </Screen>
+  );
+}
+// 관심 피드: 인스타그램처럼 한 장씩. 내 주변 헤더에서 연다.
+export function FeedPage() {
+  return (
+    <Screen title="피드" tab="/c/near" backTo="/c/near" extra={<button className="btn xs line" style={{ marginRight: 10 }} onClick={() => nav('/c/browse')}>둘러보기</button>}>
+      <InstaFeed />
+    </Screen>
+  );
+}
+// 카테고리로 보는 가게 사진. 예전 ?tab=cake.
+export function BrowsePage({ path = '' }) {
+  const cat0 = queryOf(path).get('cat') || 'all';
+  return (
+    <Screen title="둘러보기" tab="/c/near" backTo="/c/feed">
+      <CakeFeed cat0={cat0 === 'mine' || cat0 === 'liked' ? 'all' : cat0} />
+    </Screen>
+  );
+}
+// 저장: 하트한 가게 · 하트한 사진. /c/saved 와 예전 ?tab=store 가 여기로 온다.
+export function SavedPage({ path = '' }) {
+  const qq = queryOf(path);
+  const photo = qq.get('tab') === 'photo' || qq.get('cat') === 'liked';
+  const st = useApp();
+  return (
+    <Screen title="저장" tab="/c/saved">
+      <div className="utabs">
+        <button className={photo ? '' : 'on'} onClick={() => photo && nav('/c/saved', { replace: true })}>가게{st.favs.length > 0 && <small>{st.favs.length}</small>}</button>
+        <button className={photo ? 'on' : ''} onClick={() => !photo && nav('/c/saved?tab=photo', { replace: true })}>사진{(st.likes || []).length > 0 && <small>{(st.likes || []).length}</small>}</button>
+      </div>
+      {photo ? <SavedPhotos /> : <SavedStores />}
+    </Screen>
+  );
+}
+export function Interest({ path }) {
+  const qq = queryOf(path);
+  const t = qq.get('tab') || '';
+  const cat = qq.get('cat') || '';
+  const q = qq.get('q') || '';
+  if (t === 'near' || t === 'shop') return <Replace to="/c/near" />;
+  if (t === 'feed') return <Replace to="/c/feed" />;
+  if (cat === 'mine') return <Replace to="/c/orders?made=1" />;
+  if (t === 'cake' || q || (cat && cat !== 'liked')) return <BrowsePage path={path} />;
+  return <SavedPage path={path} />;
 }
 
 // 케이크 둘러보기: 수원 가게들의 실제 케이크 사진을 AI 찾기와 같은 카테고리로 나눠서 (핀터레스트처럼)
@@ -260,7 +312,7 @@ function InstaFeed() {
     if (!s) { toast('이 가게는 지도에서 아직 찾지 못했어요'); return; }
     const on = st.favs.includes(s.id);
     setState((x) => ({ ...x, favs: on ? x.favs.filter((i) => i !== s.id) : [...x.favs, s.id] }));
-    toast(on ? '찜에서 뺐어요' : '찜한 가게에 담았어요');
+    toast(on ? '저장에서 뺐어요' : '저장한 가게에 담았어요');
   };
   const share = async (g) => {
     const url = g.s ? `${location.href.split('#')[0]}#/store/${g.s.id}` : location.href.split('#')[0];
@@ -378,6 +430,9 @@ function ShopPhotoViewer({ group, index, onClose }) {
 }
 
 // 내가 만든 사진 (AI 실사 · 그림판) — 만드는 중인 것도 함께
+export function MadeCakes() {
+  return <MyPics onNew={() => nav('/c/make')} />;
+}
 function MyPics({ onNew }) {
   const st = useApp();
   const pics = st.aiPics || [], jobs = st.aiJobs || [];
@@ -412,8 +467,44 @@ function SavedStores() {
   const rows = rankStores(stores.filter((s) => st.favs.includes(s.id)), { loc: st.loc, radius: 9999, sort: 'near' });
   return (
     <div className="scroll pad with-tab" style={{ paddingTop: 4 }}>
-      {rows.length === 0 && <Empty icon="heart">찜한 가게가 없어요.<br />가게 카드의 하트를 눌러 모아 보세요.<div style={{ marginTop: 14 }}><button className="btn sec sm" onClick={() => nav('/c', { replace: true })}>지도에서 가게 찾기</button></div></Empty>}
+      {rows.length === 0 && <Empty icon="heart">저장한 가게가 없어요.<br />가게 카드의 하트를 눌러 모아 보세요.<div style={{ marginTop: 14 }}><button className="btn sec sm" onClick={() => nav('/c', { replace: true })}>지도에서 가게 찾기</button></div></Empty>}
       {rows.map((r) => <StoreCard key={r.s.id} r={r} fav onFav={() => setState((x) => ({ ...x, favs: x.favs.filter((i) => i !== r.s.id) }))} onClick={() => nav(`/store/${r.s.id}`)} />)}
+    </div>
+  );
+}
+// 하트한 사진: 가게 사진(번호-장)과 예시 케이크(gallery id)를 저장한 순서대로
+function SavedPhotos() {
+  const st = useApp();
+  const [likes, toggleLike] = useLike();
+  const [view, setView] = useState(null);
+  const stores = getStores(st);
+  const shopById = useMemo(() => {
+    const byNo = new Map(stores.filter((s) => s.no != null && !s.hidden).map((s) => [s.no, s]));
+    const map = new Map();
+    for (const g of SHOP_PHOTO_GROUPS) for (const p of g.photos) map.set(`${g.no}-${p.n}`, { ...p, id: `${g.no}-${p.n}`, shopName: g.name, store: byNo.get(g.no) || null });
+    return map;
+  }, [stores.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const items = likes.map((id) => shopById.get(id) || GALLERY.find((x) => x.id === id)).filter(Boolean);
+  const photos = items.filter((x) => x.shopName);
+  const gallery = items.filter((x) => !x.shopName);
+  return (
+    <div className="scroll with-tab" style={{ paddingTop: 8 }}>
+      {items.length === 0 && <Empty icon="heart">저장한 사진이 없어요.<br />피드나 둘러보기에서 하트를 눌러 보세요.<div style={{ marginTop: 14 }}><button className="btn sec sm" onClick={() => nav('/c/feed')}>피드 보기</button></div></Empty>}
+      {photos.length > 0 && (
+        <div className="masonry">
+          {photos.map((p, i) => (
+            <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => setView({ items: photos, i })}>
+              <div className="im" style={{ aspectRatio: `${p.w} / ${p.h}` }}>
+                <img src={p.thumb} alt={p.shopName} loading="lazy" />
+                <button className="heart on" onClick={(e) => { e.stopPropagation(); toggleLike(p.id); }} aria-label="저장 빼기"><Icon n="heart" /></button>
+              </div>
+              {p.store ? <button className="mk" onClick={(e) => { e.stopPropagation(); nav(`/store/${p.store.id}`); }}>{p.shopName} ›</button> : <div className="t">{p.shopName}</div>}
+            </div>
+          ))}
+        </div>
+      )}
+      {gallery.length > 0 && <div className="masonry">{gallery.map((it) => <Tile key={it.id} it={it} liked onLike={() => toggleLike(it.id)} />)}</div>}
+      {view && <ShopPhotoViewer group={{ name: '', s: null, photos: view.items }} index={view.i} onClose={() => setView(null)} />}
     </div>
   );
 }
@@ -429,7 +520,7 @@ export function CakeDetail({ params }) {
   const mine = params.id.startsWith('my-') ? (st.aiPics || []).find((p) => p.id === params.id) : null;
   const it = mine ? null : GALLERY.find((x) => x.id === params.id);
   useEffect(() => { document.querySelector('.cdet .scroll')?.scrollTo(0, 0); }, [params.id]);
-  if (!it && !mine) return <div className="screen"><Header title="케이크" fallback="/c/saved" /><Empty icon="image">사진을 찾을 수 없어요.<br />내가 만든 사진은 최근 8장만 이 기기에 남아요.</Empty></div>;
+  if (!it && !mine) return <div className="screen"><Header title="케이크" fallback="/c/saved" /><Empty icon="image">사진을 찾을 수 없어요.<br />내가 만든 사진은 마이 케이크에 최근 8장만 남아요.</Empty></div>;
   // 내가 만든 사진은 옵션(모양·색·디자인)으로 예시 사진 정보처럼 맞춘다
   const o = mine ? { d: mine.opts?.design || 'simple', sh: mine.opts?.shape || 'round', cr: mine.opts?.cream || 'white', st: mine.opts?.styles || [], tags: [], sz: mine.opts?.size || 'h1' } : it;
   const src = mine ? mine.src : imgL(it.id);
@@ -443,7 +534,7 @@ export function CakeDetail({ params }) {
   // 이 사진을 '사진으로 찾기' 조건으로 넣는다 → 가게를 고르면 주문서에 모양·색·장식이 미리 채워짐
   const findStores = async () => { setGoing(true); await findWithPhoto(mine ? mine.src : imgS(it.id), optsFor); setGoing(false); };
   const share = async () => { if (mine) { toast('내가 만든 사진은 이 기기에만 있어요'); return; } const r = await shareText({ title: it.t, text: `${it.t} — 에이크 관심 케이크`, url: `${location.href.split('#')[0]}#/c/cake/${it.id}` }); if (r === 'copied') toast('링크를 복사했어요'); };
-  const del = () => { if (confirm('이 사진을 지울까요?')) { removePic(mine.id); back('/c/saved?cat=mine'); toast('사진을 지웠어요'); } };
+  const del = () => { if (confirm('이 사진을 지울까요?')) { removePic(mine.id); back('/c/orders?made=1'); toast('사진을 지웠어요'); } };
   const label = mine ? (mine.edited ? '그림판으로 고친 사진' : `AI 실사 사진 · ${{ gemini: '구글 제미나이', flux: '무료 AI (FLUX)', horde: '무료 대기열 AI' }[mine.engine] || 'AI'}`) : 'AI 예시 사진 · 실제 가게 작품이 아니에요';
   return (
     <div className="screen cdet">
@@ -452,7 +543,7 @@ export function CakeDetail({ params }) {
           <img src={src} alt={it ? it.t : '내가 만든 사진'} />
           <span className="ai">{label}</span>
           <div className="floatbar">
-            <button onClick={() => back(mine ? '/c/saved?cat=mine' : '/c/saved')} aria-label="뒤로"><Icon n="back" /></button>
+            <button onClick={() => back(mine ? '/c/orders?made=1' : '/c/saved')} aria-label="뒤로"><Icon n="back" /></button>
             <div className="row">
               {mine ? <button onClick={del} aria-label="지우기"><Icon n="trash" /></button> : <button onClick={share} aria-label="공유"><Icon n="share" /></button>}
               {it && <button className={liked ? 'on' : ''} onClick={() => toggleLike(it.id)} aria-label="관심"><Icon n="heart" fill={liked} /></button>}

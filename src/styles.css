@@ -1054,6 +1054,10 @@ textarea.inp { resize: none; min-height: 76px; line-height: 1.45; }
 .tabbar { border-top-color: #F0EBE6; }
 .tabbar button { color: #B5ABA5; font-size: 11.5px; font-weight: 700; gap: 4px; }
 .tabbar button.on { color: #2B2321; }
+/* 고객 탭 5개(홈·저장·내 주변·마이 케이크·내 계정). 사장님 4개는 그대로. */
+.tabbar.five button { font-size: 10px; letter-spacing: -0.06em; gap: 2px; white-space: nowrap; padding: 0 1px; line-height: 1.15; }
+.tabbar.five button .ico { width: 22px; height: 22px; }
+.tabbar.five .badge { top: 3px; left: calc(50% + 2px); }
 .th-o .tabbar button.on { color: #4E6A2E; }
 .tabbar .badge { background: #E5404F; min-width: 16px; height: 16px; font-size: 10px; font-weight: 800; top: 5px; }
 .th-o .tabbar .badge { background: #6E9A4C; }

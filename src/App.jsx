@@ -15,7 +15,7 @@ import CustomerHome from './screens/customer/Home.jsx';
 import StoreDetail from './screens/customer/Store.jsx';
 import OrderForm from './screens/customer/Order.jsx';
 import { OrderDone, MyOrders, My } from './screens/customer/Mine.jsx';
-import { Interest, CakeDetail } from './screens/customer/Interest.jsx';
+import { Interest, CakeDetail, Nearby, FeedPage, BrowsePage } from './screens/customer/Interest.jsx';
 import { MakeHome, MakeForm, MakeResult, MakeShops } from './screens/customer/Make.jsx';
 import { CustomerOrder, PayScreen } from './screens/OrderRoom.jsx';
 import { AskAI, AskRoomC, AskRoomO } from './screens/Ask.jsx';
@@ -41,7 +41,7 @@ const Insight = lazy(() => import('./screens/Insight.jsx'));
 
 const ROUTES = [
   ['/role', RoleSelect], ['/guide', Guide],
-  ['/c', CustomerHome], ['/c/saved', Interest], ['/c/cake/:id', CakeDetail], ['/c/orders', MyOrders], ['/c/order/:id', CustomerOrder], ['/c/pay/:id', PayScreen],['/c/my', My],
+  ['/c', CustomerHome], ['/c/near', Nearby], ['/c/feed', FeedPage], ['/c/browse', BrowsePage], ['/c/saved', Interest], ['/c/cake/:id', CakeDetail], ['/c/orders', MyOrders], ['/c/order/:id', CustomerOrder], ['/c/pay/:id', PayScreen],['/c/my', My],
   ['/c/make', MakeHome], ['/c/make/result', MakeResult], ['/c/make/shops', MakeShops], ['/c/make/:cat', MakeForm],
   ['/c/ai/:id', AskAI], ['/c/ask/:id', AskRoomC], ['/o/ask/:id', AskRoomO],
   ['/store/:id', StoreDetail], ['/order/:id', OrderForm], ['/done/:id', OrderDone],
@@ -51,7 +51,7 @@ const ROUTES = [
 
 // 앱을 열 때마다 '사장님용 / 고객용' 고르기부터 보여 준다.
 // 가게 주문 링크·QR(#/j), 주문서·선물 링크, 알림으로 여는 주문 화면처럼 특정 화면으로 바로 가는 주소는 그대로 연다.
-const START_PAGES = ['/', '', '/c', '/o', '/role', '/guide', '/c/saved', '/c/orders', '/c/my', '/o/orders', '/o/sales', '/o/shop'];
+const START_PAGES = ['/', '', '/c', '/o', '/role', '/guide', '/c/saved', '/c/near', '/c/feed', '/c/browse', '/c/orders', '/c/my', '/o/orders', '/o/sales', '/o/shop'];
 const BOOT_PATH = (location.hash.replace(/^#/, '') || '/').split('?')[0];
 let booted = false;
 
@@ -82,14 +82,14 @@ function DemoSteps() {
       <summary style={{ cursor: 'pointer', fontWeight: 700 }}>발표 시연 순서 (클릭)</summary>
       <ol style={{ margin: '10px 0 8px', paddingLeft: 18, lineHeight: 1.7, color: 'var(--ink2)' }}>
         <li>고객 → 지도 → <b>검색</b>(가게 이름·말·사진)으로 가게 고르기</li>
-        <li><b>관심</b>에서 케이크 사진 둘러보기 → 비슷한 케이크 · 만드는 가게</li>
+        <li><b>내 주변</b>에서 가까운 가게 사진 · <b>피드</b> 둘러보기 → 비슷한 케이크 · 만드는 가게</li>
         <li>가게 → 주문서 → <b>한 줄로 채우기</b> → 시안 → <b>사장님께 보내기</b></li>
         <li><b>(체험) 사장님 화면에서 받아 보기</b> → 승인·대화·시안 → 매출·장부</li>
         <li>시장 데이터로 근거 보여 주기</li>
       </ol>
       <div className="row wrap">
         <button className="btn xs sec" onClick={go(() => { setState({ role: 'customer', seenGuide: true }); nav('/c'); })}>고객 지도</button>
-        <button className="btn xs sec" onClick={go(() => { setState({ role: 'customer', seenGuide: true }); nav('/c/saved'); })}>관심 케이크</button>
+        <button className="btn xs sec" onClick={go(() => { setState({ role: 'customer', seenGuide: true }); nav('/c/near'); })}>내 주변</button>
         <button className="btn xs sec" onClick={go(() => { setState({ role: 'customer', seenGuide: true }); nav('/order/holiday-cake'); })}>주문서 예시</button>
         <button className="btn xs sec" onClick={go(() => { setState({ role: 'owner' }); nav(getState().shop ? '/o' : '/o/setup'); })}>사장님 화면</button>
         <button className="btn xs ghost" onClick={go(() => { resetAll(); nav('/role', { replace: true }); toast('처음 상태로 돌렸어요'); })}>처음부터</button>
@@ -130,7 +130,7 @@ export default function App() {
         </div>
         <ul>
           <li><span className="dot">1</span><span><b>지도에서 바로 찾기</b> — 가게 이름·동네·“영통 4만원대 캐릭터”처럼 말로 검색해요</span></li>
-          <li><span className="dot">2</span><span><b>관심</b> — 케이크 사진을 둘러보고 비슷한 케이크와 만드는 가게를 찾아요</span></li>
+          <li><span className="dot">2</span><span><b>내 주변</b> — 가까운 가게 사진을 보고, 피드에서 케이크를 골라요</span></li>
           <li><span className="dot">3</span><span><b>가격·시안 먼저</b> — 고를 때마다 예상 가격과 시안이 바로 보여요</span></li>
           <li><span className="dot">4</span><span><b>실시간 주문·대화</b> — 주문이 사장님 폰에 바로 도착하고, 대화방에서 시안을 확인해요</span></li>
         </ul>

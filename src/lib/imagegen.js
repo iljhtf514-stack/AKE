@@ -1,7 +1,7 @@
 // AI 실사 사진 만들기 — 넣은 사진(또는 고른 옵션)을 실사 케이크 사진으로
 // 순서: ① 구글 제미나이(설정에 키가 있으면) → ② 허깅페이스 FLUX(무료 · 토큰이 있으면 하루 사용량이 늘어요)
 //       → ③ AI Horde 무료 대기열(느림, 10~20분 · 앱을 닫았다 열어도 이어서 기다림)
-// 만든 사진은 '예시 사진'이고 관심 › 내가 만든 사진에 모인다(이 기기 안에만 저장).
+// 만든 사진은 '예시 사진'이고 마이 케이크 › 만든 사진에 모인다(이 기기 안에만 저장).
 import { getState, setState } from './state.js';
 import { notify } from './notify.js';
 import { uid } from './util.js';
@@ -188,9 +188,9 @@ export async function resumeAIJobs() {
     while ((getState().aiJobs || []).length) {
       for (const job of getState().aiJobs || []) {
         try {
-          if (Date.now() - job.at > 70 * 60e3) { dropJob(job.id); notify('c', 'status', 'AI 사진을 만들지 못했어요', '무료 대기열이 너무 길었어요. 다시 해 주세요', '/c/saved?cat=mine'); continue; }
+          if (Date.now() - job.at > 70 * 60e3) { dropJob(job.id); notify('c', 'status', 'AI 사진을 만들지 못했어요', '무료 대기열이 너무 길었어요. 다시 해 주세요', '/c/orders?made=1'); continue; }
           const c = await (await fetch(`${HORDE}/generate/check/${job.hid}`, { headers: HH })).json();
-          if (c.faulted || c.is_possible === false) { dropJob(job.id); notify('c', 'status', 'AI 사진을 만들지 못했어요', '무료 대기열에서 실패했어요. 다시 해 주세요', '/c/saved?cat=mine'); continue; }
+          if (c.faulted || c.is_possible === false) { dropJob(job.id); notify('c', 'status', 'AI 사진을 만들지 못했어요', '무료 대기열에서 실패했어요. 다시 해 주세요', '/c/orders?made=1'); continue; }
           if (!c.done) { setState((s) => ({ ...s, aiJobs: (s.aiJobs || []).map((j) => (j.id === job.id ? { ...j, queue: c.queue_position, wait: c.wait_time } : j)) })); continue; }
           const st = await (await fetch(`${HORDE}/generate/status/${job.hid}`, { headers: HH })).json();
           const g = st.generations?.[0];
@@ -198,7 +198,7 @@ export async function resumeAIJobs() {
           const src = await fitImage(/^https?:/.test(g.img) ? g.img : `data:image/webp;base64,${g.img}`, { max: 720 });
           const pic = savePic({ id: 'my-' + uid(), src, at: Date.now(), mode: job.mode, opts: job.opts, engine: 'horde', job: job.id });
           dropJob(job.id);
-          notify('c', 'status', 'AI 실사 사진이 완성됐어요', '관심 › 내가 만든 사진에서 볼 수 있어요', `/c/cake/${pic.id}`);
+          notify('c', 'status', 'AI 실사 사진이 완성됐어요', '마이 케이크 › 만든 사진에서 볼 수 있어요', `/c/cake/${pic.id}`);
         } catch (e) { console.warn('ai job', e); }
       }
       await sleep(9000);
