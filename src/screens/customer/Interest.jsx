@@ -265,8 +265,9 @@ function ShopFeed() {
   usePlaces();
   const [q, setQ] = useState('');
   const [gu, setGu] = useState('전체');
-  const [n, setN] = useState(8);
+  const [n, setN] = useState(24);
   const [info, setInfo] = useState(null); // 사진 탭 → 가게 정보 시트
+  const [pick, setPick] = useState(false);
   const orderRef = useRef(undefined); // undefined = 아직, null = 새로 섞기, array = 복원
   if (orderRef.current === undefined) {
     let saved = null;
@@ -284,30 +285,24 @@ function ShopFeed() {
       return { ...g, s, gu: s?.gu || PICKS.find((p) => p.no === g.no)?.gu || '', d: s?.lat != null ? distKm(st.loc, s) : 999 };
     });
   }, [stores.length, st.loc.lat, st.loc.lng]); // eslint-disable-line react-hooks/exhaustive-deps
-  const ordered = useMemo(() => {
-    if (!base.length) return [];
+  const photos = useMemo(() => {
+    const flat = base.flatMap((g) => g.photos.map((p) => ({ ...p, g, id: `${g.no}-${p.n}` })));
+    if (!flat.length) return [];
+    const byId = new Map(flat.map((p) => [p.id, p]));
+    if (Array.isArray(orderRef.current) && typeof orderRef.current[0] !== 'string') orderRef.current = null;
     if (!orderRef.current) {
-      const next = fisherYates(base).map((g) => ({ ...g, photos: fisherYates(g.photos) }));
-      orderRef.current = next.map((g) => ({ no: g.no, photos: g.photos.map((p) => p.n) }));
-      try { sessionStorage.setItem(FEED_ORDER, JSON.stringify(orderRef.current)); } catch { /* 저장 실패는 이번 화면만 유지 */ }
+      const next = fisherYates(flat);
+      orderRef.current = next.map((p) => p.id);
+      try { sessionStorage.setItem(FEED_ORDER, JSON.stringify(orderRef.current)); } catch { /* 이번 화면만 유지 */ }
       return next;
     }
-    const byNo = new Map(base.map((g) => [g.no, g]));
-    const out = [];
-    for (const item of orderRef.current) {
-      const g = byNo.get(item.no);
-      if (!g) continue;
-      const byN = new Map(g.photos.map((p) => [p.n, p]));
-      const photos = item.photos.map((pn) => byN.get(pn)).filter(Boolean);
-      for (const p of g.photos) if (!photos.includes(p)) photos.push(p);
-      out.push({ ...g, photos });
-      byNo.delete(item.no);
-    }
-    for (const g of byNo.values()) out.push({ ...g, photos: fisherYates(g.photos) });
+    const out = orderRef.current.map((id) => byId.get(id)).filter(Boolean);
+    const seen = new Set(out.map((p) => p.id));
+    for (const p of flat) if (!seen.has(p.id)) out.push(p);
     return out;
   }, [base]);
   const qq = norm(q);
-  const groups = ordered.filter((g) => (gu === '전체' || g.gu === gu) && (!qq || norm(g.name).includes(qq)));
+  const shown = photos.filter((p) => (gu === '전체' || p.g.gu === gu) && (!qq || norm(p.g.name).includes(qq)));
   const openStore = (id) => {
     try { sessionStorage.setItem(FEED_KEEP, '1'); } catch { /* 순서 유지 실패해도 이동 */ }
     setInfo(null);
@@ -319,37 +314,40 @@ function ShopFeed() {
       <div className="feedtop">
         <div className="qbox">
           <Icon n="search" size="sm" />
-          <input value={q} onChange={(e) => { setQ(e.target.value); setN(8); }} placeholder="가게 이름으로 찾기" aria-label="가게 이름으로 찾기" />
+          <input value={q} onChange={(e) => { setQ(e.target.value); setN(24); }} placeholder="가게 이름으로 찾기" aria-label="가게 이름으로 찾기" />
           {q && <button className="x" onClick={() => setQ('')} aria-label="지우기"><Icon n="close" size="sm" /></button>}
         </div>
-        <div className="chips">{GU4.map((gname) => <button key={gname} className={`chip sm ${gu === gname ? 'on' : ''}`} onClick={() => { setGu(gname); setN(8); }}>{gname}</button>)}</div>
+        <div className="chips">{GU4.map((gname) => <button key={gname} className={`chip sm ${gu === gname ? 'on' : ''}`} onClick={() => { setGu(gname); setN(24); }}>{gname}</button>)}</div>
       </div>
-      {groups.length === 0 && <Empty icon="search">찾는 가게 사진이 없어요.</Empty>}
-      {groups.slice(0, n).map((g) => (
-        <div key={g.no} className="shopgrp">
-          <div className="sg-h">
-            <div className="grow" style={{ minWidth: 0 }}><b>{g.name}</b>{priceOf(g.s) && <span className="sg-pr">{priceOf(g.s)}</span>}<small>{[g.gu, g.d < 999 ? fmtKm(g.d) : null, `사진 ${g.photos.length}장`].filter(Boolean).join(' · ')}</small></div>
-            {g.s && <button className="btn xs line" onClick={() => openStore(g.s.id)}>가게 보기 ›</button>}
+      {shown.length === 0 && <Empty icon="search">찾는 가게 사진이 없어요.</Empty>}
+      <div className="masonry">
+        {shown.slice(0, n).map((p) => (
+          <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => { setPick(false); setInfo(p); }}>
+            <div className="im"><img src={p.thumb} alt={`${p.g.name} ${photoName(p)}`} loading="lazy" decoding="async" />{p.main && <span className="own">대표</span>}</div>
           </div>
-          <div className="masonry">
-            {g.photos.map((p) => (
-              <div key={p.n} className="mi" role="button" tabIndex={0} onClick={() => setInfo({ g, p })}>
-                <div className="im"><img src={p.thumb} alt={`${g.name} ${photoName(p)}`} loading="lazy" decoding="async" />{p.main && <span className="own">대표</span>}</div>
-              </div>
-            ))}
-          </div>
-        </div>
-      ))}
-      {groups.length > n && <div style={{ padding: '4px 16px 20px' }}><button className="btn line block" onClick={() => setN(n + 8)}>가게 더 보기 · {groups.length - n}곳 남음</button></div>}
+        ))}
+      </div>
+      {shown.length > n && <div style={{ padding: '4px 16px 20px' }}><button className="btn line block" onClick={() => setN(n + 24)}>사진 더 보기 · {shown.length - n}장 남음</button></div>}
       <div className="xs muted" style={{ padding: '0 16px 16px' }}>사진은 카카오맵 · 네이버 블로그에 올라온 사진이에요.</div>
       {info && (
         <Portal>
-          <Sheet open onClose={() => setInfo(null)} title={info.g.s ? <button type="button" className="kmlink" onClick={() => openStore(info.g.s.id)}>{info.g.name}</button> : info.g.name}>
-            {info.p?.thumb && <img className="fsheet-photo" src={info.p.thumb} alt="" />}
+          <Sheet open onClose={() => { setPick(false); setInfo(null); }} title={info.g.s ? <button type="button" className="kmlink" onClick={() => openStore(info.g.s.id)}>{info.g.name}</button> : info.g.name}
+            footer={info.g.s ? <button className="btn pri block" onClick={() => setPick(true)}>주문하기</button> : null}>
+            {info.thumb && <img className="fsheet-photo" src={info.thumb} alt="" />}
             {priceOf(info.g.s) && <div className="sg-pr fsheet-pr">{priceOf(info.g.s)}</div>}
             <div className="fsheet-meta">{[info.g.gu, info.g.d < 999 ? fmtKm(info.g.d) : null, `사진 ${info.g.photos.length}장`].filter(Boolean).join(' · ')}</div>
             {feedTags(info.g.s).length > 0 && <div className="fsheet-tags">{feedTags(info.g.s).map((t) => <span key={t} className="tag">{t}</span>)}</div>}
+            {!info.g.s && <div className="xs muted" style={{ marginTop: 10 }}>이 가게는 지도에서 아직 찾지 못했어요.</div>}
           </Sheet>
+          {pick && info.g.s && (
+            <OrderChoice store={info.g.s} photo={info} onClose={() => setPick(false)} onGo={(mode) => {
+              const path = `/order/${info.g.s.id}?pick=sp${info.n}&mode=${mode}`;
+              try { sessionStorage.setItem(FEED_KEEP, '1'); } catch { /* 순서만 놓칠 수 있음 */ }
+              setPick(false);
+              setInfo(null);
+              navAfterSheet(path, {});
+            }} />
+          )}
         </Portal>
       )}
     </div>

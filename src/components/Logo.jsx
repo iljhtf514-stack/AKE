@@ -14,14 +14,9 @@ export function Candle({ h = 40, style, className = '' }) {
   return <img className={className} src={CANDLE_SRC} alt="" style={{ height: h, width: 'auto', ...style }} draggable={false} />;
 }
 // 동그란 크림색 바탕 위의 초 (프로필·설치 안내 등)
-// 탭 화면 머리의 초. 하단 바에 홈이 없어도 지도로 돌아간다.
+// 탭 화면 머리의 빨간 원. 아이콘 없이 지도 홈(/c)으로 돌아간다.
 export function HomeButton() {
-  return (
-    <button className="homebtn" onClick={() => nav('/c')} aria-label="지도 홈">
-      <span className="disc"><Candle h={32} /></span>
-      홈
-    </button>
-  );
+  return <button className="homebtn" onClick={() => nav('/c')} aria-label="지도 홈" />;
 }
 export function LogoBadge({ size = 34 }) {
   return (
