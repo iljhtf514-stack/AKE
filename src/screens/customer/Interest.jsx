@@ -331,7 +331,7 @@ function ShopFeed() {
       <div className="xs muted" style={{ padding: '0 16px 16px' }}>사진은 카카오맵 · 네이버 블로그에 올라온 사진이에요.</div>
       {info && (
         <Portal>
-          <Sheet open onClose={() => { setPick(false); setInfo(null); }} title={info.g.s ? <button type="button" className="kmlink" onClick={() => openStore(info.g.s.id)}>{info.g.name}</button> : info.g.name}
+          <Sheet open onClose={() => { setPick(false); setInfo(null); }} title={info.g.s ? <button type="button" className="kmdrop" onClick={() => openStore(info.g.s.id)}><span>{info.g.name}</span><Icon n="down" size="sm" /></button> : info.g.name}
             footer={info.g.s ? <button className="btn pri block" onClick={() => setPick(true)}>주문하기</button> : null}>
             {info.thumb && <img className="fsheet-photo" src={info.thumb} alt="" />}
             {priceOf(info.g.s) && <div className="sg-pr fsheet-pr">{priceOf(info.g.s)}</div>}
@@ -481,12 +481,9 @@ function ShopPhotoViewer({ group, index, onClose }) {
           {i > 0 && <button className="nav l" onClick={() => setI(i - 1)} aria-label="이전 사진">‹</button>}
           {i < len - 1 && <button className="nav r" onClick={() => setI(i + 1)} aria-label="다음 사진">›</button>}
         </div>
-        <div className="spv-info"><b>{photoName(p)}</b><a href={p.src} target="_blank" rel="noreferrer">사진 출처: {p.credit} ›</a></div>
+        <div className="spv-info">{gs ? <button type="button" className="kmdrop" onClick={() => go(`/store/${gs.id}`)}><span>{gname}</span><Icon n="down" size="sm" /></button> : <b>{gname}</b>}<a href={p.src} target="_blank" rel="noreferrer">사진 출처: {p.credit} ›</a></div>
         <div className="spv-btns">
-          {gs ? (<>
-            <button className="btn line" onClick={() => go(`/store/${gs.id}`)}>가게 보기</button>
-            <button className="btn pri" style={{ flex: 2 }} onClick={() => setPick(true)}>주문</button>
-          </>) : <div className="xs muted center" style={{ width: '100%' }}>이 가게는 지도에서 아직 찾지 못했어요.</div>}
+          {gs ? <button className="btn pri block" onClick={() => setPick(true)}>주문하기</button> : <div className="xs muted center" style={{ width: '100%' }}>이 가게는 지도에서 아직 찾지 못했어요.</div>}
         </div>
         {pick && gs && <OrderChoice store={gs} photo={p} onClose={() => setPick(false)} onGo={(mode) => { setPick(false); go(`/order/${gs.id}?pick=sp${p.n}&mode=${mode}`); }} />}
       </div>
