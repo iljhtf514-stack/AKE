@@ -1,0 +1,219 @@
+/* ═════ Material 3 Expressive (Google) 느낌 ═════ styles.css 다음에 읽는다. 기능과 데이터는 그대로.
+   참고: m3.material.io. 버튼 56, 알약 표시가 있는 탭바, 이어진 버튼 묶음, 나뉜 목록, 크게 다른 모서리 */
+.phone.th-c { --pri: #A4374B; --pri2: #8C2B3E; --on-pri: #fff; --tonal: #FFD9DE; --on-tonal: #72243A; --rose: #A4374B; --rose2: #8C2B3E; --acc-ink: #8C2B3E; --accent: #BA1A3C;
+  --page: #FFF8F8; --surf: #FCEAEC; --surf-hi: #F9E4E7; --fill: #F6DFE2; --band: #FBEEEF; --bar: #FFF8F8; --sheet: #FFF0F2; --ink: #22191B; --ink2: #524345; --mute: #75646A; --line: #EBD8DA; --line2: #D7C1C4; --dis-bg: #EBDDDF; --dis-ink: #85767A; --bg2: #FCEAEC; }
+.phone.th-o { --pri: #4A672D; --pri2: #3B5521; --on-pri: #fff; --tonal: #CCEDA6; --on-tonal: #334E17; --accent: #4A672D;
+  --page: #F9FAEF; --surf: #EDEFE0; --surf-hi: #E8EADB; --fill: #E2E5D4; --band: #F0F2E4; --bar: #F9FAEF; --sheet: #F3F5E8; --ink: #1A1C16; --ink2: #44483D; --mute: #656A5C; --line: #DADCCC; --line2: #C5C8B9; --dis-bg: #E0E2D4; --dis-ink: #777C6D; --bg2: #EDEFE0; }
+.phone { --font: 'Google Sans', Roboto, 'Pretendard Variable', Pretendard, 'Noto Sans KR', sans-serif; --g: 16px; --ls: 0; --ls-h: -0.015em; --ease: cubic-bezier(0.38, 1.21, 0.22, 1);
+  --rc: 28px; --rc-sm: 20px; --rb: 28px; --rb-sm: 20px; --ri: 16px; --rq: 28px; --rim: 20px; --rs: 28px; --rch: 8px; --rtag: 8px; --rbell: 18px; --rfab: 16px; --rtoast: 8px; --rseg: 24px; --ropt: 16px; --rbub: 24px; --rrole: 48px 28px 48px 28px; --rday: 50%;
+  --cbd: 0 solid transparent; --csh: none; --ibd: 1px solid var(--line2); --ibg: transparent; --focus: var(--pri); --btn-h: 56px; --btn-w: 600; --hdr: 64px; --apphdr: 76px; --fs-large: 32px; --fs-bar: 22px; --fs-sec: 22px; --chip-h: 34px; --chip-bg: transparent; --on-bg: var(--tonal); --on-ink: var(--on-tonal); --mchip-bg: var(--surf-hi); --ms-h: 56px; --fab: 56px; --qh: 56px; --qbg: var(--surf-hi);
+  --float: 0 1px 2px rgba(0, 0, 0, 0.18), 0 2px 6px 1px rgba(0, 0, 0, 0.1); --sheetsh: 0 -1px 4px rgba(0, 0, 0, 0.1); --otop: var(--page); --line-bg: transparent; --line-ink: var(--pri); --opt-bg: transparent; }
+/* ── 공통 뼈대: 위에서 정한 값(변수)을 모든 부품에 똑같이 입힌다 ── */
+.phone { font-family: var(--font); background: var(--page); color: var(--ink); }
+body { line-height: 1.45; }
+.phone { font-size: var(--fs-body, 16px); letter-spacing: var(--ls, -0.01em); }
+.screen, .role { background: var(--page); }
+.gingham, .th-c .room, .th-o .room { background-color: var(--page2, var(--page)); background-image: var(--pattern, none); background-size: var(--pattern-size, 48px 48px); }
+.hdr, .apphdr, .utabs { background: var(--bar, var(--page)); }
+.hdr { height: calc(var(--hdr, 56px) + var(--st)); border-bottom-color: var(--hair, transparent); padding-right: 8px; }
+.hdr h1 { font-size: var(--fs-bar, 18px); font-weight: var(--w-b, 700); letter-spacing: var(--ls-h, -0.02em); }
+.hdr .ib, .apphdr .ib { width: 44px; height: 44px; border-radius: 50%; }
+.apphdr { height: calc(var(--apphdr, 64px) + var(--st)); padding: var(--st) 12px 0 var(--g); }
+.apphdr h1, .hdr.big h1 { font-size: var(--fs-large, 28px); line-height: 1.25; font-weight: var(--w-b, 700); letter-spacing: var(--ls-h, -0.02em); }
+.scroll.pad { padding-left: var(--g); padding-right: var(--g); }
+.feedtop { padding-left: var(--g); padding-right: var(--g); }
+.masonry { padding-left: var(--g); padding-right: var(--g); gap: 16px 8px; }
+
+/* 버튼 */
+.btn { min-height: var(--btn-h, 52px); border-radius: var(--rb); font-size: var(--btn-fs, 16px); font-weight: var(--btn-w, 700); letter-spacing: var(--ls, -0.01em); transition: transform 0.18s var(--ease), background-color 0.18s var(--ease), border-radius 0.25s var(--ease); }
+.btn.sm { min-height: var(--btn-sm-h, 40px); padding: 0 16px; font-size: 14px; border-radius: var(--rb-sm, var(--rb)); }
+.btn.xs, .bh .btn.xs, .pickrow .btn.xs { min-height: 32px; padding: 0 12px; font-size: 13px; border-radius: var(--rb-xs, var(--rb-sm, var(--rb))); }
+.btn.pri, .gingham .btn.pri, .btn.solid, .btn.go { background: var(--pri); color: var(--on-pri); border: 0; }
+.btn.pri:active { background: var(--pri2); }
+.btn.pri:disabled, .gingham .btn.pri:disabled { background: var(--dis-bg); color: var(--dis-ink); }
+.btn.sec, .th-o .btn.sec, .gingham .btn.sec { background: var(--tonal); color: var(--on-tonal); border: 0; }
+.btn.ghost, .gingham .btn.ghost, .acts3 .btn.ghost, .th-o .todo .btn.ghost { background: var(--fill); color: var(--ink); border: 0; }
+.btn.line { background: var(--line-bg, #fff); color: var(--line-ink, var(--ink)); border: 1px solid var(--line-bd, var(--line2)); }
+.th-o .btn.ok, .th-o .todo .btn.ok { background: var(--pri); color: var(--on-pri); border-radius: var(--rb); }
+.th-o .btn.ok2 { background: var(--tonal); color: var(--on-tonal); }
+.stickybar { padding: 12px var(--g) calc(12px + var(--sb)); background: var(--bar, var(--page)); border-top-color: var(--hair, transparent); }
+.stickybar .btn, .stickybar .btn.pri, .ordbar .btn, .donebtns .btn, .paybar .btn, .mk-bar .btn, .mk-actions .btn:not(.line) { height: var(--btn-h, 52px); min-height: 0; border-radius: var(--rb); font-size: var(--btn-fs, 16px); }
+.acts2 .btn, .acts3 .btn, .oc3 .acts2 .btn, .shopcard .btn, .fill2 .btn { border-radius: var(--rb-sm, var(--rb)); padding: 0 8px; font-size: 14px; min-height: var(--btn-sm-h, 42px); }
+.askgo { border-radius: var(--rb); }
+.spellok, .chgcard .cc-more, .paylink, .mtalk, .letnote button { border-radius: var(--rb-sm, var(--rb)); }
+
+/* 칩과 태그 */
+.chips { gap: 8px; }
+.chip, .mchip, .related button, .hashes button, .mk-chips button, .rq, .pcal-btn, .ig-go, .legendrow .cmpbtn { min-height: var(--chip-h, 36px); border-radius: var(--rch); font-size: 14px; font-weight: 500; background: var(--chip-bg, #fff); color: var(--chip-ink, var(--ink)); border: 1px solid var(--chip-bd, var(--line2)); box-shadow: none; padding-left: 14px; padding-right: 14px; letter-spacing: var(--ls, 0); }
+.chip.sm, .related button, .hashes button, .pcal-btn, .ig-go, .legendrow .cmpbtn, .dcard .dtools .chip { min-height: 32px; font-size: 13px; padding-left: 12px; padding-right: 12px; }
+.mchip { box-shadow: var(--float); border-color: transparent; background: var(--mchip-bg, #fff); }
+.chip.on, .chip.soft.on, .th-c .feedtop .chip.on, .feedtop .chip.on, .mchip.on, .th-c .mchip.on, .mk-chips button.on, .pcal-btn.on, .legendrow .cmpbtn.on { background: var(--on-bg); color: var(--on-ink); border: 1px solid var(--on-bg); font-weight: 600; box-shadow: none; }
+.tag, .th-o .hdr .tag, .steptag, .match, .gcard .gtag, .mi .ai, .mi .own, .mi .sc, .tpos { border-radius: var(--rtag); font-weight: 600; }
+
+/* 카드와 목록 */
+.card, .ticket, .acc, .paysum, .paybox, .shopcard, .sumcard, .donebody .sumcard, .mk-opts, .mk-sum, .mk-shophead, .pcal, .shotsum, .phelp, .kcard, .kreview, .kstat, .stepdetail, .th-o .todo, .picked, .th-c .picked, .th-o .picked, .ocard, .ocard.oc2, .ocard.oc3, .th-c .ocard.cord, .talkgo, .kpastebtn, .room-sum, .paynote, .myprof, .mk-up, .setrow, .mk-card { border-radius: var(--rc); border: var(--cbd); box-shadow: var(--csh); }
+.card, .shopcard, .paybox, .sumcard, .mk-opts, .mk-sum, .mk-shophead, .mk-card, .pcal, .ocard, .ocard.oc2, .ocard.oc3, .th-c .ocard.cord, .talkgo, .kpastebtn, .setrow, .picked, .th-c .picked, .th-o .picked, .acc, .th-o .todo, .stepdetail, .storepage .kcard, .kreview { background-color: var(--surf); }
+.card.cream, .storepage .card.cream, .note:not(.warn):not(.ok), .storepage .shead .note:not(.warn), .mk-engine, .feedinfo.note2, .morebtn, .shotnote, .cc-note, .cc-full, .peaknote, .fixnote, .letnote { background: var(--fill); color: var(--ink2); border-radius: var(--rc-sm, var(--rc)); border: 0; box-shadow: none; }
+.card.pad, .ocard, .ocard.oc2, .ocard.oc3 { padding: 16px; }
+.sec-t { margin: 32px 0 12px; }
+.sec-t h3, .srch h5, .mk-sec b, .flbl { font-size: var(--fs-sec, 18px); font-weight: var(--w-b, 700); letter-spacing: var(--ls-h, -0.02em); }
+.flbl { font-size: 16px; }
+.field > label { font-size: 14px; }
+.list-row .t, .setrow .t, .srow .t { font-size: 16px; line-height: 1.4; font-weight: var(--w-row, 500); }
+.list-row .s, .setrow .s, .srow .s { font-size: 13px; color: var(--mute); }
+.kpis.light > *, .owner-top .kpis > * { border-radius: var(--rc-sm, var(--rc)); border: var(--cbd); box-shadow: var(--csh); background: var(--surf); }
+.kpis.light b, .owner-top .kpis b, .bignum { font-weight: var(--w-b, 700); letter-spacing: var(--ls-h); }
+.empty .big { background: var(--fill); width: 80px; height: 80px; border-radius: var(--rhero, 50%); }
+.band { background: var(--band, var(--fill)); }
+.srch, .srch .sbar, .ig-feed, .ig-post, .mk-bar { background: var(--page); }
+
+/* 입력칸 */
+.inp, .ordf .inp, .ordf textarea.inp, .mk-inp, .th-o .composer .inp { border-radius: var(--ri); border: var(--ibd); background: var(--ibg); padding: 14px 16px; font-size: 16px; line-height: 22px; }
+.inp:focus, .ordf .inp:focus { border-color: var(--focus); box-shadow: inset 0 0 0 1px var(--focus); }
+.qbox, .feedtop .qbox { border-radius: var(--rq, var(--ri)); background: var(--qbg, var(--fill)); height: var(--qh, 48px); border: var(--qbd, 0); box-shadow: var(--qsh, none); }
+.composer, .th-o .composer { background: var(--bar, var(--page)); }
+.composer .inp, .sendrow .inp, .th-o .composer .inp { border-radius: var(--rcomp, 999px); padding: 10px 16px; height: 44px; }
+.cbtn.send, .th-c .cbtn.send, .th-o .cbtn.send { background: var(--pri); color: var(--on-pri); border-radius: var(--rcomp, 50%); }
+.cbtn.send:disabled, .th-c .cbtn.send:disabled, .th-o .cbtn.send:disabled { background: var(--dis-bg); color: var(--dis-ink); }
+.toggle.on, .th-c .toggle.on, .th-c .tg.on { background: var(--sw, var(--pri)); }
+.check input { accent-color: var(--pri); }
+.seg, .vtog, .gingham .seg { background: var(--fill); border-radius: var(--rseg, var(--ri)); }
+.seg button, .vtog button { border-radius: calc(var(--rseg, var(--ri)) - 3px); font-weight: 500; }
+.seg button.on, .vtog button.on { background: #fff; color: var(--ink); font-weight: 600; }
+.opt, .opt2, .dchip, .payopt, .ordsheet-opt, .payopt.row { border-radius: var(--ropt, var(--ri)); border: 1px solid var(--opt-bd, var(--line2)); box-shadow: none; background: var(--opt-bg, #fff); }
+.opt2 { min-height: 52px; font-weight: 600; }
+.opt.on, .opt2.on, .dchip.on, .payopt.on, .th-o .opt2.on { background: var(--on-bg); color: var(--on-ink); border: 1px solid var(--on-bg); box-shadow: none; }
+.opt.on small, .opt2.on small, .dchip.on small, .dchip.on em, .payopt.on small, .payopt.on span, .opt.on .pr { color: inherit; opacity: 0.85; }
+.pcal-d { border-radius: var(--rday, var(--ri)); }
+.pcal-d.on { background: var(--pri); border-color: var(--pri); }
+
+/* 사진 */
+.mi .im, .gcard .gth, .scard .th, .dcard .im, .gal.big .gi .im, .placepics img, .minimap, .ocard.cord .th, .fsheet-photo, .srow .th, .picked .pth, .mk-card .im, .ordsheet-th, .mk-shophead img { border-radius: var(--rim); }
+.mi .t, .gcard .gnm, .dcard .dt b, .gal.big .gi .gt b { font-size: 14px; font-weight: 600; letter-spacing: var(--ls); color: var(--ink); }
+.gcard .gpr, .scard .pr { font-weight: var(--w-b, 700); letter-spacing: var(--ls); color: var(--ink); }
+.scard { background: transparent; border-bottom-color: var(--hair, var(--line)); }
+.scard.mcard { background: var(--surf); border-radius: var(--rc); box-shadow: var(--float); }
+.scard .nm { font-size: 17px; font-weight: var(--w-b, 700); letter-spacing: var(--ls-h); }
+.scard .meta, .gcard .gmeta { color: var(--mute); font-weight: 400; }
+.mk .scroll { background: var(--page); }
+
+/* 가게 화면 */
+.shead { border-radius: var(--rs) var(--rs) 0 0; padding: 24px var(--g); background: var(--page); margin-top: -28px; }
+.storepage .scroll > .pad { padding-left: var(--g); padding-right: var(--g); }
+.shead h2, .otitle, .mk-title, .role h2 { font-weight: var(--w-b, 700); letter-spacing: var(--ls-h); }
+.hero .cnt, .hero .hcap { bottom: 44px; }
+.shead .pricehead b { font-weight: var(--w-b, 700); letter-spacing: var(--ls-h); }
+.factchips > span, .storepage .factchips > span { background: var(--fill); border-radius: var(--rch); font-weight: 500; min-height: 32px; padding: 0 12px; }
+.linkrow a, .linkrow button, .kbtns a, .storepage .kcard .kbtns a { border-radius: var(--rc-sm, var(--rc)); background: var(--fill); border: 0; }
+
+/* 지도 */
+.maphome .mtop { padding-left: var(--g); padding-right: var(--g); }
+.mchips { padding-left: var(--g); padding-right: var(--g); margin: 0 calc(var(--g) * -1); gap: 8px; }
+.msearch { height: var(--ms-h, 52px); border-radius: var(--rq, var(--ri)); box-shadow: var(--float); background: var(--surf-hi, #fff); }
+.msearch .aibtn { background: var(--ai-bg, var(--tonal)); color: var(--ai-ink, var(--on-tonal)); border-radius: var(--rb-sm, var(--rb)); font-weight: 600; }
+.mbar .bell { width: var(--ms-h, 52px); height: var(--ms-h, 52px); border-radius: var(--rbell, var(--rq)); box-shadow: var(--float); background: var(--surf-hi, #fff); }
+.mfabs { right: var(--g); }
+.mfab { border-radius: var(--rfab, 50%); box-shadow: var(--float); width: var(--fab, 48px); height: var(--fab, 48px); background: var(--surf-hi, #fff); }
+.mre, .mlistbtn, .mapbtn { border-radius: var(--rch); box-shadow: var(--float); }
+.bsheet, .sheet, .ordsheet, .mk-actions { background: var(--sheet, #fff); }
+.bsheet, .sheet, .ordsheet { border-radius: var(--rs) var(--rs) 0 0; box-shadow: var(--sheetsh); }
+.sheet .sh-f { background: transparent; border-top-color: var(--hair, transparent); }
+.sheet .sh-h { padding: 10px 16px 14px var(--g); }
+.sheet .sh-h h2 { font-size: 22px; font-weight: var(--w-b, 700); letter-spacing: var(--ls-h); }
+.sheet .sh-b { padding-left: var(--g); padding-right: var(--g); }
+.bsheet .bh { padding: 4px var(--g) 0; }
+.bsheet .bh h3 { font-weight: var(--w-b, 700); letter-spacing: var(--ls-h); font-size: 18px; }
+.bsheet .bh h3 b { color: var(--accent); }
+.legendrow { padding-left: var(--g); padding-right: var(--g); }
+.osm-line { padding-left: var(--g); }
+.bsheet .bl { padding-left: var(--g); padding-right: var(--g); }
+
+/* 대화 */
+.bub, .am .bub { border-radius: var(--rbub, 18px); font-weight: 400; box-shadow: none; }
+.th-c .bub.me, .th-o .bub.me { background: var(--me-bg, var(--tonal)); color: var(--me-ink, var(--on-tonal)); border-color: transparent; }
+.bub.me .tm { color: inherit; opacity: 0.75; }
+.phone .thread .bub.chgcard, .phone .thread .bub.chgcard.me { background: var(--surf); color: var(--ink); border: 1px solid var(--line2); }
+.phone .thread .bub.chgcard .tm { color: var(--mute); opacity: 1; }
+.toast { border-radius: var(--rtoast, var(--ri)); }
+
+/* 아래 탭 */
+.tabbar { background: var(--bar, var(--page)); border-top-color: var(--hair, transparent); }
+.tabbar button { color: var(--tab-off, var(--mute)); font-size: 11px; font-weight: 500; }
+.tabbar button.on, .th-o .tabbar button.on { color: var(--tab-on, var(--ink)); font-weight: var(--w-tab, 700); }
+.tabbar .badge, .th-o .tabbar .badge { background: var(--accent); }
+
+/* 역할 고르기: AKE 체크무늬와 그림은 그대로 둔다 */
+.role { padding-left: var(--g); padding-right: var(--g); }
+.role .pick { border-radius: var(--rrole, var(--rc)); }
+.owner-top { padding-left: var(--g); padding-right: var(--g); background-color: var(--otop, var(--page)); background-image: none; }
+.coach .tip { border-radius: var(--rc); }
+.coach .tip .next, .coach .tip .back { border-radius: var(--rb-sm, var(--rb)); }
+@media (prefers-reduced-motion: reduce) { .btn, .btn:active { transition: none; transform: none; } }
+.hdr:has(.addord) h1, .apphdr:has(.addord) h1 { font-size: 22px; }
+.msearch .aibtn.on { background: var(--tonal); color: var(--on-tonal); }
+.kpis.light > div, .kpis.light > button { background: var(--surf); border: var(--cbd); }
+.hdr.big:has(.addord) h1 { font-size: 20px; }
+
+/* ── Material 3 Expressive 만의 모양 ── */
+.btn:not(:disabled):active { border-radius: 12px; transform: none; }
+/* 탭바: 고른 아이콘 뒤에 알약 */
+.tabbar { background: var(--surf); border-top: 0; }
+.tabbar button { gap: 1px; font-size: 12px; }
+.tabbar button .ico { box-sizing: content-box; padding: 4px 16px; border-radius: 16px; transition: background-color 0.25s var(--ease); }
+.tabbar button.on .ico { background: var(--tonal); color: var(--on-tonal); }
+/* 나뉜 목록: 위아래 끝만 크게 둥글게 */
+.card:has(> .list-row) { padding: 0 !important; background: transparent; display: flex; flex-direction: column; gap: 3px; }
+.card > .list-row { background: var(--surf); border: 0; border-radius: 6px; padding: 12px 16px; min-height: 68px; }
+.card > .list-row:first-child { border-radius: 22px 22px 6px 6px; }
+.card > .list-row:last-child { border-radius: 6px 6px 22px 22px; }
+.card > .list-row:only-child { border-radius: 22px; }
+/* 이어진 버튼 묶음 */
+.seg, .gingham .seg { background: transparent; padding: 0; gap: 3px; }
+.seg button { background: var(--fill); border-radius: 8px; min-height: 42px; color: var(--ink2); transition: border-radius 0.25s var(--ease), background-color 0.2s; }
+.seg button:first-child { border-radius: 21px 8px 8px 21px; }
+.seg button:last-child { border-radius: 8px 21px 21px 8px; }
+.seg button.on { background: var(--pri); color: var(--on-pri); border-radius: 21px; box-shadow: none; }
+.vtog { background: transparent; padding: 0; gap: 2px; }
+.vtog button { background: var(--fill); border-radius: 8px; }
+.vtog button.on { background: var(--pri); color: var(--on-pri); border-radius: 18px; box-shadow: none; }
+.chip.on, .opt2.on, .dchip.on, .th-o .opt2.on { border-radius: 18px; }
+.mchip { border: 0; min-height: 40px; }
+.toggle { width: 52px; height: 32px; background: var(--fill); box-shadow: inset 0 0 0 2px var(--mute); }
+.toggle::after { width: 16px; height: 16px; top: 8px; left: 8px; background: var(--mute); box-shadow: none; }
+.toggle.on { box-shadow: none; }
+.toggle.on::after { width: 24px; height: 24px; top: 4px; left: 24px; background: #fff; }
+.utabs { border-bottom: 1px solid var(--line); }
+.utabs button { font-weight: 500; }
+.utabs button.on { color: var(--pri); }
+.utabs button.on::after { left: 30%; right: 30%; height: 3px; border-radius: 3px 3px 0 0; background: var(--pri); bottom: 0; }
+/* 사진마다 다른 모서리 */
+.masonry { gap: 16px 12px; }
+.masonry .mi:nth-child(4n+1) .im { border-radius: 56px 20px 20px 20px; }
+.masonry .mi:nth-child(4n+2) .im { border-radius: 20px 56px 20px 20px; }
+.masonry .mi:nth-child(4n+3) .im { border-radius: 20px 20px 20px 56px; }
+.masonry .mi:nth-child(4n) .im { border-radius: 20px 20px 56px 20px; }
+.mi .own, .mi .ai { left: 18px; top: 18px; }
+.sgrid .gcard:nth-child(3n+1) .gth { border-radius: 36px 16px 16px 16px; }
+.sgrid .gcard:nth-child(3n) .gth { border-radius: 16px 36px 16px 16px; }
+.empty .big { border-radius: 36% 64% 38% 62% / 60% 38% 62% 40%; background: var(--tonal); color: var(--on-tonal); width: 96px; height: 96px; }
+.myprof { background: var(--tonal); padding: 20px; }
+.myprof .av { border-radius: 38% 62% 45% 55% / 58% 42% 58% 42%; width: 64px; height: 64px; }
+.kpis { gap: 4px; }
+.kpis.light > *:nth-child(1) { border-radius: 28px 10px 10px 28px; }
+.kpis.light > *:nth-child(2) { border-radius: 10px; }
+.kpis.light > *:nth-child(3) { border-radius: 10px 28px 28px 10px; }
+.kpis.light b, .owner-top .kpis b { font-size: 26px; }
+.scard:not(.mcard) { background: var(--surf); border: 0; border-radius: 24px; padding: 12px; margin-bottom: 6px; }
+.scard .fav { right: 4px; }
+.scard .th { width: 92px; height: 92px; }
+.scard .tag { background: var(--fill); }
+.mfab:last-child { background: var(--tonal); color: var(--on-tonal); }
+.shead h2 { font-size: 32px; line-height: 1.25; }
+.shead .pricehead b { font-size: 24px; color: var(--pri); }
+.stickybar { background: var(--surf); border-top: 0; }
+.mk-card { padding: 10px 10px 16px; }
+.sheet .grab i, .bsheet .grab i { width: 32px; background: var(--mute); }
+.sheet .sh-h h2 { font-size: 24px; }
+.otitle { font-size: 28px; line-height: 1.25; }
+.role h2 { font-size: 30px; }
+.mk-title { font-size: 30px; }
