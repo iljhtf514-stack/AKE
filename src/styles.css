@@ -240,9 +240,16 @@ textarea.inp { resize: none; min-height: 76px; line-height: 1.45; }
 .sheet .grab i { width: 36px; height: 4px; border-radius: 9px; background: #e3dad4; }
 .sheet .sh-h { flex: none; display: flex; align-items: center; gap: 8px; padding: 4px 16px 10px 20px; }
 .sheet .sh-h h2 { margin: 0; font-size: 18px; font-weight: 700; letter-spacing: -0.5px; flex: 1; min-width: 0; }
-.kmlink, .kmdrop { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: #1B64DA; font: inherit; font-weight: 800; text-align: left; text-decoration: underline; text-underline-offset: 3px; }
+.kmlink, .kmdrop { display: inline-flex; align-items: center; gap: 2px; max-width: 100%; min-width: 0; padding: 0; border: 0; background: none; color: var(--ink); font: inherit; font-weight: 800; text-align: left; text-decoration: none; }
 .kmdrop span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.kmdrop .ico { width: 16px; height: 16px; flex: none; color: #1B64DA; stroke-width: 2.4; }
+.kmdrop .ico { width: 16px; height: 16px; flex: none; color: #8A7F7A; stroke-width: 2.4; }
+.feedfind { display: flex; gap: 8px; align-items: stretch; }
+.feedfind .qbox { flex: 1; min-width: 0; }
+.feedgu { position: relative; flex: none; display: flex; align-items: center; border: 1px solid var(--line2); border-radius: 14px; background: #fff; color: var(--ink2); }
+.feedgu.on { background: var(--pink100); border-color: var(--pink); color: var(--ink); }
+.feedgu select { appearance: none; -webkit-appearance: none; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; height: 100%; min-height: 44px; padding: 0 32px 0 13px; border-radius: 14px; cursor: pointer; }
+.feedgu .ico { position: absolute; right: 10px; pointer-events: none; }
+.feedgu:focus-within { border-color: var(--ink); }
 .fsheet-photo { width: 100%; height: min(52vh, 440px); object-fit: contain; background: var(--bg2, #F4EFEC); border-radius: 14px; display: block; margin-bottom: 10px; }
 .fsheet-pr { font-size: 14px; }
 .fsheet-meta { margin-top: 4px; font-size: 14px; color: #6F6560; }
@@ -1884,6 +1891,7 @@ button:focus:not(:focus-visible), [role=button]:focus:not(:focus-visible) { outl
 .spv-img .nav.l { left: 10px; } .spv-img .nav.r { right: 10px; }
 .spv-info { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 16px 6px; }
 .spv-info b { font-size: 15px; }
+.spv-info .kmdrop, .spv-info .kmdrop .ico { color: #fff; }
 .spv-info a { font-size: 13px; color: rgba(255, 255, 255, 0.78); text-decoration: none; }
 .spv-btns { flex: none; display: flex; gap: 8px; padding: 8px 16px calc(14px + var(--sb)); }
 .spv-btns .btn.line { background: transparent; color: #fff; border-color: rgba(255, 255, 255, 0.4); }

@@ -255,16 +255,20 @@ function fisherYates(list) {
   }
   return a;
 }
+// 같은 뜻의 태그는 하나로 (태그 줄과 사진 시트가 같은 이름을 쓴다)
+const TAG_SAME = { '2단케이크': '2단', 미니케이크: '미니', 피규어: '입체', 그림: '캐릭터', '그림·캐릭터': '캐릭터' };
 function feedTags(s) {
   if (!s) return [];
-  const extra = String(s.tags || '').split(/[,，·]/).map((t) => t.trim()).filter(Boolean);
-  return [...new Set([...keywordsOf(s, 8), ...extra])].slice(0, 6);
+  const raw = s.tags || PICKS.find((p) => p.no === s.no)?.tags || '';
+  const extra = String(raw).replace(/\(.*?\)/g, '').split(/[,，·/]/).map((t) => t.trim()).filter(Boolean).map((t) => TAG_SAME[t] || t);
+  return [...new Set([...keywordsOf(s, 8).map((t) => TAG_SAME[t] || t), ...extra])].slice(0, 6);
 }
 function ShopFeed() {
   const st = useApp();
   usePlaces();
   const [q, setQ] = useState('');
   const [gu, setGu] = useState('전체');
+  const [tag, setTag] = useState('');
   const [n, setN] = useState(24);
   const [info, setInfo] = useState(null); // 사진 탭 → 가게 정보 시트
   const [pick, setPick] = useState(false);
@@ -301,8 +305,16 @@ function ShopFeed() {
     for (const p of flat) if (!seen.has(p.id)) out.push(p);
     return out;
   }, [base]);
+  // 사진 시트에 나오는 태그를 모아 들어올 때마다 섞어서 보여 준다
+  const tagsByNo = useMemo(() => new Map(base.map((g) => [g.no, feedTags(g.s)])), [base]);
+  const tagRank = useRef(new Map());
+  const tagRow = useMemo(() => {
+    const all = [...new Set([...tagsByNo.values()].flat())];
+    for (const t of all) if (!tagRank.current.has(t)) tagRank.current.set(t, Math.random());
+    return all.sort((a, b) => tagRank.current.get(a) - tagRank.current.get(b));
+  }, [tagsByNo]);
   const qq = norm(q);
-  const shown = photos.filter((p) => (gu === '전체' || p.g.gu === gu) && (!qq || norm(p.g.name).includes(qq)));
+  const shown = photos.filter((p) => (gu === '전체' || p.g.gu === gu) && (!tag || tagsByNo.get(p.g.no)?.includes(tag)) && (!qq || norm(p.g.name).includes(qq)));
   const openStore = (id) => {
     try { sessionStorage.setItem(FEED_KEEP, '1'); } catch { /* 순서 유지 실패해도 이동 */ }
     setInfo(null);
@@ -312,12 +324,20 @@ function ShopFeed() {
   return (
     <div className="scroll with-tab">
       <div className="feedtop">
-        <div className="qbox">
-          <Icon n="search" size="sm" />
-          <input value={q} onChange={(e) => { setQ(e.target.value); setN(24); }} placeholder="가게 이름으로 찾기" aria-label="가게 이름으로 찾기" />
-          {q && <button className="x" onClick={() => setQ('')} aria-label="지우기"><Icon n="close" size="sm" /></button>}
+        <div className="feedfind">
+          <div className="qbox">
+            <Icon n="search" size="sm" />
+            <input value={q} onChange={(e) => { setQ(e.target.value); setN(24); }} placeholder="가게 이름으로 찾기" aria-label="가게 이름으로 찾기" />
+            {q && <button className="x" onClick={() => setQ('')} aria-label="지우기"><Icon n="close" size="sm" /></button>}
+          </div>
+          <label className={`feedgu ${gu !== '전체' ? 'on' : ''}`}>
+            <select value={gu} onChange={(e) => { setGu(e.target.value); setN(24); }} aria-label="지역 고르기">
+              {GU4.map((gname) => <option key={gname} value={gname}>{gname === '전체' ? '전체 지역' : gname}</option>)}
+            </select>
+            <Icon n="down" size="sm" />
+          </label>
         </div>
-        <div className="chips">{GU4.map((gname) => <button key={gname} className={`chip sm ${gu === gname ? 'on' : ''}`} onClick={() => { setGu(gname); setN(24); }}>{gname}</button>)}</div>
+        <div className="chips" role="group" aria-label="태그로 보기">{tagRow.map((t) => <button key={t} aria-pressed={tag === t} className={`chip sm ${tag === t ? 'on' : ''}`} onClick={() => { setTag(tag === t ? '' : t); setN(24); }}>{t}</button>)}</div>
       </div>
       {shown.length === 0 && <Empty icon="search">찾는 가게 사진이 없어요.</Empty>}
       <div className="masonry">
