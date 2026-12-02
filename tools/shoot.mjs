@@ -1,10 +1,17 @@
 // 화면 확인용 스크린샷 도구 (설치된 Edge 브라우저를 그대로 사용)
 // 사용: node tools/shoot.mjs <url|file> <out.png> [width] [height] [waitMs]
 import puppeteer from 'puppeteer-core';
+import fs from 'node:fs';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe';
+const BROWSERS = [
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  'C:/Program Files/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+];
+const EDGE = BROWSERS.find((p) => fs.existsSync(p)) || BROWSERS[0];
 export async function launch() {
   return puppeteer.launch({ executablePath: EDGE, headless: true, args: ['--no-first-run', '--disable-gpu', '--lang=ko-KR'] });
 }

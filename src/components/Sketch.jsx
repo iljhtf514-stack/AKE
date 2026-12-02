@@ -179,7 +179,7 @@ export default function Sketch({ src, title = '그림판', texts: initTexts = []
   };
 
   return (
-    <div className="sk" role="dialog" aria-label="그림판">
+    <div className="sk" role="dialog" aria-modal="true" aria-label="그림판">
       <div className="sk-top">
         <button className="ib" onClick={close} aria-label="닫기"><Icon n="close" /></button>
         <b className="grow">{title}</b>

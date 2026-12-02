@@ -71,7 +71,7 @@ export function OrderDone({ params }) {
             : <>사장님이 확인하면 최종 금액을 알려드릴게요.</>}
         </p>
         {ext && card ? (
-          <div className="ordcard"><img src={card} alt="에이크 주문 카드" /><small>이 사진 한 장이 주문서예요. 사장님이 에이크에 올리면 주문서가 바로 만들어져요.</small></div>
+          <div className="ordcard"><img loading="lazy" decoding="async" src={card} alt="에이크 주문 카드" /><small>이 사진 한 장이 주문서예요. 사장님이 에이크에 올리면 주문서가 바로 만들어져요.</small></div>
         ) : (
         <div className="sumcard">
           <div className="kv"><span>가게</span><b>{order.storeName}</b></div>
@@ -165,7 +165,7 @@ export function My() {
       <div className="apphdr"><HomeButton /><h1>내 계정</h1></div>
       <div className="scroll pad with-tab" style={{ paddingTop: 4 }}>
         <div className="myprof">
-          <span className="av"><img src={`${import.meta.env.BASE_URL}brand/candle.webp`} alt="" /></span>
+          <span className="av"><img loading="lazy" decoding="async" src={`${import.meta.env.BASE_URL}brand/candle.webp`} alt="" /></span>
           <div className="grow"><b>{st.me?.name ? 'OOO님' : '에이크 고객님'}</b><small>{st.me?.phone ? maskPhone(st.me.phone) : '주문하면 이름이 저장돼요'}</small></div>
         </div>
         <div className="kpis light" style={{ marginTop: 10 }}>
@@ -183,6 +183,7 @@ export function My() {
           <button className="list-row" onClick={() => nav('/insight')}><Icon n="chart" /><div className="grow"><div className="t">시장 데이터 · 인사이트</div><div className="s">수원 가게 분석 · 가격 분포 · 시장 근거</div></div><Icon n="right" size="sm" /></button>
           <button className="list-row" onClick={() => nav('/about')}><Icon n="receipt" /><div className="grow"><div className="t">앱 정보 · 데이터 출처</div><div className="s">가게 정보와 가격 추정 방법</div></div><Icon n="right" size="sm" /></button>
         </div>
+        <div className="xs muted center" style={{ margin: '14px 0 6px' }}><a href="#/privacy" className="tapl" style={{ color: 'inherit' }}>개인정보처리방침</a> · <a href="#/terms" className="tapl" style={{ color: 'inherit' }}>이용약관</a></div>
       </div>
       <CustomerTabBar current="/c/my" />
     </div>

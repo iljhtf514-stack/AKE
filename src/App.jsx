@@ -5,29 +5,51 @@ import { startLive } from './lib/live.js';
 import { startReminders } from './lib/reminders.js';
 import { resumeAIJobs } from './lib/imagegen.js';
 import { Toasts, QR, Loading, toast } from './components/ui.jsx';
-import { Logo } from './components/Logo.jsx';
+import { Logo, Candle } from './components/Logo.jsx';
 import Icon from './components/Icon.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import InstallBanner from './components/InstallBanner.jsx';
 import Tour from './components/Tour.jsx';
 import { Splash, SPLASH_MS, RoleSelect, Guide } from './screens/Start.jsx';
-import CustomerHome from './screens/customer/Home.jsx';
-import StoreDetail from './screens/customer/Store.jsx';
-import OrderForm from './screens/customer/Order.jsx';
-import { OrderDone, MyOrders, My } from './screens/customer/Mine.jsx';
-import { Interest, CakeDetail, Nearby, FeedPage, PostsPage, BrowsePage } from './screens/customer/Interest.jsx';
-import { MakeHome, MakeForm, MakeResult, MakeShops } from './screens/customer/Make.jsx';
-import { CustomerOrder, PayScreen } from './screens/OrderRoom.jsx';
-import { AskAI, AskRoomC, AskRoomO } from './screens/Ask.jsx';
 
 // 사장님·설정·데이터 화면은 필요할 때 불러와서 첫 화면을 빠르게
 const owner = () => import('./screens/owner/Owner.jsx');
 const shop = () => import('./screens/owner/Shop.jsx');
 const settings = () => import('./screens/Settings.jsx');
 const pick = (load, name) => lazy(() => load().then((m) => ({ default: m[name] })));
+// 첫 화면(역할 선택)에 필요 없는 고객 화면도 불러오기를 미룬다
+const home = () => import('./screens/customer/Home.jsx');
+const storeScr = () => import('./screens/customer/Store.jsx');
+const order = () => import('./screens/customer/Order.jsx');
+const mine = () => import('./screens/customer/Mine.jsx');
+const interest = () => import('./screens/customer/Interest.jsx');
+const make = () => import('./screens/customer/Make.jsx');
+const orderRoom = () => import('./screens/OrderRoom.jsx');
+const ask = () => import('./screens/Ask.jsx');
+const CustomerHome = lazy(home);
+const StoreDetail = lazy(storeScr);
+const OrderForm = lazy(order);
+const OrderDone = pick(mine, 'OrderDone');
+const MyOrders = pick(mine, 'MyOrders');
+const My = pick(mine, 'My');
+const Interest = pick(interest, 'Interest');
+const CakeDetail = pick(interest, 'CakeDetail');
+const Nearby = pick(interest, 'Nearby');
+const FeedPage = pick(interest, 'FeedPage');
+const PostsPage = pick(interest, 'PostsPage');
+const BrowsePage = pick(interest, 'BrowsePage');
+const MakeHome = pick(make, 'MakeHome');
+const MakeForm = pick(make, 'MakeForm');
+const MakeResult = pick(make, 'MakeResult');
+const MakeShops = pick(make, 'MakeShops');
+const CustomerOrder = pick(orderRoom, 'CustomerOrder');
+const PayScreen = pick(orderRoom, 'PayScreen');
+const AskAI = pick(ask, 'AskAI');
+const AskRoomC = pick(ask, 'AskRoomC');
+const AskRoomO = pick(ask, 'AskRoomO');
 const OwnerHome = pick(owner, 'OwnerHome');
 const OwnerOrders = pick(owner, 'OwnerOrders');
-const OwnerOrderDetail = lazy(() => import('./screens/OrderRoom.jsx').then((m) => ({ default: m.OwnerOrderDetail })));
+const OwnerOrderDetail = pick(orderRoom, 'OwnerOrderDetail');
 const Sales = pick(owner, 'Sales');
 const OwnerShop = pick(shop, 'OwnerShop');
 const ShopEdit = pick(shop, 'ShopEdit');
@@ -37,6 +59,8 @@ const About = pick(settings, 'About');
 const SharedOrder = pick(settings, 'SharedOrder');
 const GiftView = pick(settings, 'GiftView');
 const JoinShop = pick(settings, 'JoinShop');
+const Privacy = pick(settings, 'Privacy');
+const Terms = pick(settings, 'Terms');
 const Insight = lazy(() => import('./screens/Insight.jsx'));
 
 const ROUTES = [
@@ -46,7 +70,7 @@ const ROUTES = [
   ['/c/ai/:id', AskAI], ['/c/ask/:id', AskRoomC], ['/o/ask/:id', AskRoomO],
   ['/store/:id', StoreDetail], ['/order/:id', OrderForm], ['/done/:id', OrderDone],
   ['/o', OwnerHome], ['/o/orders', OwnerOrders], ['/o/import', OwnerOrders], ['/o/order/:id', OwnerOrderDetail], ['/o/shop', OwnerShop], ['/o/shop/:sec', ShopEdit], ['/o/sales', Sales], ['/o/setup', Setup],
-  ['/settings', Settings], ['/about', About], ['/s/:code', SharedOrder], ['/g/:code', GiftView], ['/j/:code', JoinShop], ['/insight', Insight],
+  ['/settings', Settings], ['/about', About], ['/s/:code', SharedOrder], ['/g/:code', GiftView], ['/j/:code', JoinShop], ['/insight', Insight], ['/privacy', Privacy], ['/terms', Terms],
 ];
 
 // 앱을 열 때마다 '사장님용 / 고객용' 고르기부터 보여 준다.
@@ -72,7 +96,16 @@ function Router() {
       );
     }
   }
-  return null;
+  return (
+    <div className="screen" style={{ alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center', gap: 12 }}>
+      <Candle h={56} />
+      <h2 style={{ margin: 0, fontSize: 20 }}>찾는 화면이 없어요</h2>
+      <p className="small muted" style={{ margin: 0 }}>주소가 바뀌었거나 잘못 입력됐을 수 있어요. 처음 화면으로 돌아가 주세요.</p>
+      <div className="btns" style={{ width: '100%', maxWidth: 320 }}>
+        <button className="btn pri" onClick={() => nav('/role', { replace: true })}>처음으로</button>
+      </div>
+    </div>
+  );
 }
 
 function DemoSteps() {
@@ -130,14 +163,14 @@ export default function App() {
         </div>
         <ul>
           <li><span className="dot">1</span><span><b>지도에서 바로 찾기</b> — 가게 이름·동네·“영통 4만원대 캐릭터”처럼 말로 검색해요</span></li>
-          <li><span className="dot">2</span><span><b>피드</b> — 가까운 가게 사진을 보고, 한 장씩·둘러보기로 더 봐요. 초 로고를 누르면 지도로 돌아가요</span></li>
+          <li><span className="dot">2</span><span><b>피드</b> — 가까운 가게 사진을 보고, 한 장씩·둘러보기로 더 봐요. 왼쪽 위 빨간 원(지도 홈 버튼)을 누르면 지도로 돌아가요</span></li>
           <li><span className="dot">3</span><span><b>가격·시안 먼저</b> — 고를 때마다 예상 가격과 시안이 바로 보여요</span></li>
           <li><span className="dot">4</span><span><b>실시간 주문·대화</b> — 주문이 사장님 폰에 바로 도착하고, 대화방에서 시안을 확인해요</span></li>
         </ul>
         <DemoSteps />
         <div className="row">
           <button className="btn line sm" onClick={() => nav('/insight')}><Icon n="chart" size="sm" />시장 데이터 보기</button>
-          <a className="btn line sm" href="https://github.com/jshhh0130-stack/AKE" target="_blank" rel="noreferrer">GitHub</a>
+          <a className="btn line sm" href="https://github.com/iljhtf514-stack/AKE" target="_blank" rel="noreferrer">GitHub</a>
         </div>
       </aside>
       <div className={`phone ${themeOf(path)}`}>

@@ -5,6 +5,7 @@ import { useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { esc } from '../lib/util.js';
+import { toast } from './ui.jsx';
 import { loadGoogle } from '../lib/gplaces.js';
 import { loadKakao } from '../lib/kakao.js';
 
@@ -51,7 +52,10 @@ function LeafletMap({ center, zoom = 14, pins = [], selected, onSelect, me, meKi
     const m = L.map(el.current, { zoomControl: false, attributionControl: true, dragging: interactive, scrollWheelZoom: interactive, touchZoom: interactive, doubleClickZoom: interactive, boxZoom: false, keyboard: false })
       .setView([center.lat, center.lng], zoom);
     // 기본 지도(OpenStreetMap). 색은 CSS로 부드럽게 눌러서 핀이 잘 보이게 (styles.css .soft-tiles)
-    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap', className: 'soft-tiles' }).addTo(m);
+    const tiles = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap', className: 'soft-tiles' }).addTo(m);
+    // 인터넷이 끊기거나 지도 서버가 느리면 한 번만 알려 준다 (타일마다 알리지 않게 20초에 한 번)
+    let tileWarnAt = 0;
+    tiles.on('tileerror', () => { if (Date.now() - tileWarnAt > 20000) { tileWarnAt = Date.now(); toast('지도 이미지를 불러오지 못했어요. 인터넷 연결을 확인해 주세요', 3200); } });
     layer.current = L.layerGroup().addTo(m);
     meL.current = L.layerGroup().addTo(m);
     map.current = m;
@@ -80,7 +84,7 @@ function LeafletMap({ center, zoom = 14, pins = [], selected, onSelect, me, meKi
     const g = meL.current; if (!g || !me) return;
     g.clearLayers();
     if (radiusKm) L.circle([me.lat, me.lng], { radius: radiusKm * 1000, color: '#B8485A', weight: 1.2, opacity: 0.45, fillColor: '#F4A2A8', fillOpacity: 0.06, interactive: false }).addTo(g);
-    L.marker([me.lat, me.lng], { icon: L.divIcon({ className: '', html: meHTML(meKind), iconSize: [0, 0] }), interactive: false, zIndexOffset: -100 }).addTo(g);
+    L.marker([me.lat, me.lng], { icon: L.divIcon({ className: '', html: meHTML(meKind), iconSize: [0, 0] }), interactive: false, keyboard: false, zIndexOffset: -100 }).addTo(g);
   }, [me?.lat, me?.lng, radiusKm, meKind]); // eslint-disable-line react-hooks/exhaustive-deps
   useEffect(() => {
     const m = map.current; if (!m || !selected) return;

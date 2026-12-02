@@ -6,7 +6,7 @@ import { orderPhoto } from '../lib/designs.js';
 export default function OrderThumb({ order, fancy = false, badge = false }) {
   const src = orderPhoto(order);
   return (<>
-    {src ? <img src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <CakeView o={orderView(order)} fancy={fancy} />}
+    {src ? <img loading="lazy" decoding="async" src={src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover', display: 'block' }} /> : <CakeView o={orderView(order)} fancy={fancy} />}
     {badge && order.o?.pickName && <span className="pickbadge">고른 디자인</span>}
   </>);
 }

@@ -3,6 +3,7 @@ import * as sync from './sync.js';
 import { getState, setState, onState } from './state.js';
 import { setTransport, applyEvent, notiOf, evText, sideOf, ACTIVE } from './orders.js';
 import { notify } from './notify.js';
+import { toast } from '../components/ui.jsx';
 import { ruleCheck, estimate } from './price.js';
 import { shopToStore } from './stores.js';
 import { ymd, today, addDays, maskName } from './util.js';
@@ -25,10 +26,12 @@ function notifyFor(order, ev, role) {
 }
 
 // 보내기 (실패하면 보관했다가 다시 시도)
+let pushWarnAt = 0;
 async function push(topic, str) {
   try { await sync.send(topic, str); return true; } catch {
     setState((s) => ({ ...s, outbox: [...(s.outbox || []), { topic, str, at: Date.now() }].slice(-40) }));
     setStatus('retry');
+    if (Date.now() - pushWarnAt > 30000) { pushWarnAt = Date.now(); toast('연결이 불안정해요. 인터넷이 돌아오면 자동으로 다시 보낼게요', 3200); }
     return false;
   }
 }

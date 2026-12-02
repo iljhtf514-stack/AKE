@@ -1,7 +1,11 @@
+import { toast } from '../components/ui.jsx';
 // 위치: 현재 위치(GPS) · 주소 검색(OpenStreetMap) · 주변 케이크 가게 더 찾기(전국, 공개 지도 데이터)
 export function getGPS() {
   return new Promise((resolve, reject) => {
     if (!navigator.geolocation) return reject(new Error('이 기기는 위치 기능을 지원하지 않아요'));
+    try { // 권한을 묻기 직전, 처음 한 번만 용도 고지
+      if (!localStorage.getItem('ake-locnote')) { localStorage.setItem('ake-locnote', '1'); toast('위치는 주변 가게 찾기에만 쓰고 저장·전송하지 않아요', 3600); }
+    } catch { /* 무시 */ }
     navigator.geolocation.getCurrentPosition(
       (p) => resolve({ lat: p.coords.latitude, lng: p.coords.longitude, acc: p.coords.accuracy }),
       (e) => reject(new Error(e.code === 1 ? '위치 권한이 꺼져 있어요. 브라우저·앱 설정에서 위치를 허용해 주세요.' : '현재 위치를 찾지 못했어요. 잠시 뒤 다시 해 주세요.')),

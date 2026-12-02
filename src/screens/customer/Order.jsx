@@ -186,7 +186,7 @@ export default function OrderForm({ params, path }) {
             {/* 원하는 사진으로 */}
             <div className={`dcard ${sel === 'photo' ? 'on' : ''}`}>
               {o.refPhoto ? (
-                <button className="im" onClick={() => choosePhoto({})} aria-label="이 사진으로 주문"><img src={o.refPhoto} alt="" />{sel === 'photo' && <span className="ck"><Icon n="check" size="sm" /></span>}</button>
+                <button className="im" onClick={() => choosePhoto({})} aria-label="이 사진으로 주문"><img loading="lazy" decoding="async" src={o.refPhoto} alt="" />{sel === 'photo' && <span className="ck"><Icon n="check" size="sm" /></span>}</button>
               ) : (
                 <PhotoPick onPick={photoFill} className="im up"><span className="pl"><Icon n="plus" /></span><b>사진 올리기</b></PhotoPick>
               )}
@@ -202,7 +202,7 @@ export default function OrderForm({ params, path }) {
             {/* 가게 대표 디자인 */}
             {designs.map((d) => (
               <button key={d.id} className={`dcard ${sel === d.id ? 'on' : ''}`} onClick={() => setO((x) => applyPick(x, d))}>
-                <div className="im">{d.src ? <img src={d.thumb || d.src} alt="" loading="lazy" /> : <CakeView o={d.design} />}{sel === d.id && <span className="ck"><Icon n="check" size="sm" /></span>}</div>
+                <div className="im">{d.src ? <img decoding="async" src={d.thumb || d.src} alt="" loading="lazy" /> : <CakeView o={d.design} />}{sel === d.id && <span className="ck"><Icon n="check" size="sm" /></span>}</div>
                 <div className="dt"><b>{d.name}</b><small>{designLabel(d)}</small></div>
               </button>
             ))}
@@ -214,10 +214,10 @@ export default function OrderForm({ params, path }) {
       ) : (
         <div className="scroll pad" ref={scroller} style={{ paddingBottom: 110 }}>
           {o._ai ? (
-            <div className="aihero"><img src={o.refPhoto} alt="AI로 만든 케이크" /><small>AI로 만든 케이크 · 이 이미지가 사장님께 함께 가요</small></div>
+            <div className="aihero"><img loading="lazy" decoding="async" src={o.refPhoto} alt="AI로 만든 케이크" /><small>AI로 만든 케이크 · 이 이미지가 사장님께 함께 가요</small></div>
           ) : (
           <div className="picked">
-            <div className="pth">{pickSrc ? <img src={pickSrc} alt="" /> : <CakeView o={view} />}</div>
+            <div className="pth">{pickSrc ? <img loading="lazy" decoding="async" src={pickSrc} alt="" /> : <CakeView o={view} />}</div>
             <div className="grow" style={{ minWidth: 0 }}>
               <small>{o.pickId ? '고른 디자인' : o.pickName ? '다시 주문' : '내 사진으로'}</small>
               <b>{o.pickName && o.pickId ? o.pickName : o.pickName || '원하는 사진'}</b>
@@ -269,7 +269,7 @@ export default function OrderForm({ params, path }) {
           <textarea className="inp" maxLength={200} value={o.request} onChange={(e) => set({ request: e.target.value })} placeholder="예) 글씨는 조금 크게, 하트는 왼쪽 위에 작게" />
           {!o._ai && (form.refPhoto !== false || designOf(o.design).needPhoto) && (
             <div className="row" style={{ marginTop: 8 }}>
-              {o.refPhoto && <img src={o.refPhoto} alt="" style={{ width: 48, height: 48, borderRadius: 10, objectFit: 'cover' }} />}
+              {o.refPhoto && <img loading="lazy" decoding="async" src={o.refPhoto} alt="" style={{ width: 48, height: 48, borderRadius: 10, objectFit: 'cover' }} />}
               <PhotoPick onPick={async (f) => { try { const el = await loadImage(f); set({ refPhoto: toDataURL(el, 480, 0.82, true) }); } catch { toast('사진을 읽지 못했어요'); } }} className="btn line sm"><Icon n="image" size="sm" />{o.refPhoto ? '사진 바꾸기' : designOf(o.design).needPhoto ? '인쇄할 사진 첨부 (필수)' : '참고 사진 첨부'}</PhotoPick>
               {o.refPhoto && <button className="btn ghost sm" onClick={() => set({ refPhoto: null })}>빼기</button>}
             </div>
@@ -321,7 +321,7 @@ export default function OrderForm({ params, path }) {
         <div className="pp">예상가 · 최종 금액은 사장님이 정해요<b>약 {won(est.lo)}</b></div>
         {step === 1
           ? <button className="btn pri grow" disabled={!sel} onClick={() => setStep(2)}>{sel ? '이 디자인으로 계속' : '디자인을 골라 주세요'}</button>
-          : need.length ? <button className="btn pri grow" style={{ opacity: 0.85, fontSize: 14.5 }} onClick={goNeed}>{need[0][1]}{need.length > 1 ? ` 외 ${need.length - 1}개` : ''} 남았어요</button>
+          : need.length ? <button className="btn pri grow" style={{ opacity: 0.85, fontSize: 14.5 }} onClick={goNeed}>{need.length > 1 ? `${need.length}개 더 채워 주세요` : `${need[0][1]} 남았어요`}</button>
           : <button className="btn pri grow" onClick={send}>{inApp ? '요청서 보내기' : '주문서 완성하기'}</button>}
       </div>
 
