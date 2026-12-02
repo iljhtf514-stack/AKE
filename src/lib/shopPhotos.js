@@ -25,4 +25,4 @@ export const placePhotos = (s) => photosOf(s).filter((p) => !p.cake);
 export const mainPhoto = (s) => cakePhotos(s)[0] || photosOf(s)[0] || null;
 // 관심 탭: 가게별로 묶은 케이크 사진
 export const SHOP_PHOTO_GROUPS = Object.entries(DATA).map(([no, d]) => ({ no: +no, name: d.name, photos: d.photos.map((p) => shape(+no, p)).filter((p) => p.cake).sort(sortCake) })).filter((g) => g.photos.length);
-export const photoName = (p) => (p.main ? '대표 케이크' : p.k === '서브 케이크' ? '서브 케이크' : p.cake ? '케이크 사진' : p.k);
+export const photoName = (p) => (p.main ? '대표 사진' : p.k === '서브 케이크' ? '서브 케이크' : p.cake ? '케이크 사진' : p.k);

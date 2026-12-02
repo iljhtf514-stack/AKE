@@ -23,7 +23,7 @@ function Resize-To($img, [int]$max) {
   return $bmp
 }
 # 손님 얼굴이 그대로 나온 사진(사진 케이크·사진 토퍼)은 올리지 않는다 (가게번호-사진번호)
-$skip = @('9-9', '14-9', '49-8', '52-10')
+$skip = @('9-9', '49-8', '52-10')
 $data = [ordered]@{}
 $bad = @()
 $dirs = Get-ChildItem $Src -Directory | Sort-Object { [int]($_.Name -replace '_.*$', '') }

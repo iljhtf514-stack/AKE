@@ -5,6 +5,7 @@
 // 사진·후기는 카카오 공식 API에 없어서 가져오지 않는다(무단 수집 금지·작성자 저작권). 대신 카카오맵의 사진·후기 화면으로 바로 이어 준다.
 import { setKakaoOverlay, SEED_STORES, PICK_SEED, sameName } from './stores.js';
 import { PICKS, GU_CENTER } from '../data/picks.js';
+import PLACES_BUILTIN from '../data/pickPlaces.json';
 
 export const KAKAO_BUILTIN = import.meta.env.VITE_KAKAO_KEY || '';
 export const kakaoKeyOf = (settings) => settings?.kakaoKey || KAKAO_BUILTIN;
@@ -86,6 +87,8 @@ function readCache() {
   } catch { /* 무시 */ }
 }
 readCache();
+// 카카오 키가 없거나 막힌 주소에서도 100곳이 모두 나오게, 미리 넣어 둔 위치로 시작한다 (키가 있으면 찾은 결과로 바뀐다)
+if (!found.length) { found = PICKS.map((p) => PLACES_BUILTIN[p.no] || null); status = { ...status, n: found.filter(Boolean).length, missing: missingOf() }; emit(); }
 
 // 검색 결과 중 이 가게로 볼 곳 고르기: 수원시 · 이름이 같음 · 음식점 분류 · 같은 구 우선 · 조사한 위치와 가까운 곳 우선
 const roadKey = (a) => (String(a || '').match(/([가-힣0-9]+(?:로|길))\s*(\d+(?:-\d+)?)/) || []).slice(1, 3).join(' ');
