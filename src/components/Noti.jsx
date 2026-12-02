@@ -26,7 +26,7 @@ export function NotiBell({ role, dark = false }) {
         {list.map((x) => (
           <button key={x.id} className={`list-row notirow ${x.read ? '' : 'unread'}`} onClick={() => { setOpen(false); readAll(role); if (x.link) navAfterSheet(x.link, {}); }}>
             <span className="nic"><Icon n={KIND_ICON[x.kind] || 'bell'} />{!x.read && <i />}</span>
-            <div className="grow"><div className="t small" style={{ fontWeight: x.read ? 600 : 800 }}>{x.title}</div><div className="s">{x.body}</div></div>
+            <div className="grow"><div className="t small" style={{ fontWeight: x.read ? 500 : 700 }}>{x.title}</div><div className="s">{x.body}</div></div>
             <span className="xs muted">{ago(x.at)}</span>
           </button>
         ))}

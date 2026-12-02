@@ -111,7 +111,7 @@ function Router() {
 function DemoSteps() {
   const go = (fn) => () => { fn(); };
   return (
-    <details className="card pad" style={{ fontSize: 13.5 }}>
+    <details className="card pad" style={{ fontSize: 14 }}>
       <summary style={{ cursor: 'pointer', fontWeight: 700 }}>발표 시연 순서 (클릭)</summary>
       <ol style={{ margin: '10px 0 8px', paddingLeft: 18, lineHeight: 1.7, color: 'var(--ink2)' }}>
         <li>고객 → 지도 → <b>검색</b>(가게 이름·말·사진)으로 가게 고르기</li>

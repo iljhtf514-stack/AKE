@@ -321,7 +321,7 @@ export default function OrderForm({ params, path }) {
         <div className="pp">예상가 · 최종 금액은 사장님이 정해요<b>약 {won(est.lo)}</b></div>
         {step === 1
           ? <button className="btn pri grow" disabled={!sel} onClick={() => setStep(2)}>{sel ? '이 디자인으로 계속' : '디자인을 골라 주세요'}</button>
-          : need.length ? <button className="btn pri grow" style={{ opacity: 0.85, fontSize: 14.5 }} onClick={goNeed}>{need.length > 1 ? `${need.length}개 더 채워 주세요` : `${need[0][1]} 남았어요`}</button>
+          : need.length ? <button className="btn pri grow" style={{ opacity: 0.85, fontSize: 14 }} onClick={goNeed}>{need.length > 1 ? `${need.length}개 더 채워 주세요` : `${need[0][1]} 남았어요`}</button>
           : <button className="btn pri grow" onClick={send}>{inApp ? '요청서 보내기' : '주문서 완성하기'}</button>}
       </div>
 

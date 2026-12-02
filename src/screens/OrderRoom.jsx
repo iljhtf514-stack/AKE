@@ -278,7 +278,7 @@ export function PayScreen({ params }) {
         <div className="scroll gingham donebody">
           <div className="paidart2"><PaidCake /></div>
           <h2 className="donet" style={{ marginTop: 22 }}>결제가 완료됐어요!<br />{order.storeName}에서 지금 만들기 시작해요</h2>
-          <p className="dones" style={{ marginTop: 8, fontSize: 13.5 }}>시안이 오면 알림으로 알려드릴게요</p>
+          <p className="dones" style={{ marginTop: 8, fontSize: 14 }}>시안이 오면 알림으로 알려드릴게요</p>
           <div className="sumcard" style={{ marginTop: 26 }}>
             <div className="kv"><span>결제 금액</span><b>{won(done.amt)}</b></div>
             <div className="kv"><span>결제 수단</span><b>{done.method}</b></div>
@@ -566,7 +566,7 @@ export function OwnerOrderDetail({ params, path }) {
             <div className="row"><span className="grow b">{o.needProof ? '손님이 시안 수정을 요청했어요' : '확정된 주문이에요'}</span>{dep > 0 && <button className={`deptog ${o.paid ? 'on' : ''}`} onClick={() => { act(o.id, 'o', 'paid', { paid: !o.paid }); toast(o.paid ? '입금 확인을 취소했어요' : '입금 확인! 손님에게 알렸어요'); }}>{o.paid ? '입금 확인 ✓' : '입금 대기'}</button>}</div>
             {o.needProof && lastFix && <div className="note pink" style={{ marginTop: 6 }}>{evText(lastFix, o)}</div>}
             <div className="row" style={{ marginTop: 8 }}><span className="grow small muted">확정 금액</span><b className="pink" style={{ fontSize: 18 }}>{won(o.finalPrice)}</b></div>
-            {dep > 0 && <div className="small" style={{ marginTop: 6, fontWeight: 600 }}>예약금 {depPct}%{isPeak(store, x.date) ? ' (성수기)' : ''} · <b>{won(dep)}</b></div>}
+            {dep > 0 && <div className="small" style={{ marginTop: 6, fontWeight: 500 }}>예약금 {depPct}%{isPeak(store, x.date) ? ' (성수기)' : ''} · <b>{won(dep)}</b></div>}
             <input className="inp" style={{ marginTop: 8 }} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="시안과 함께 보낼 말 (선택)" maxLength={200} />
             <div className="btns" style={{ marginTop: 8 }}>
               <PhotoPick className="btn line sm" onPick={sendProof}><Icon n="image" size="sm" />시안 사진 보내기</PhotoPick>

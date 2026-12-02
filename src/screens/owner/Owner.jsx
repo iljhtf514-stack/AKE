@@ -300,7 +300,7 @@ const pct = (a, b) => (b > 0 ? Math.round(((a - b) / b) * 100) : null);
 function Delta({ now, prev, label }) {
   const p = pct(now, prev);
   if (p == null) return <span className="xs muted">{label} 기록 없음</span>;
-  return <span className="xs" style={{ color: p >= 0 ? 'var(--ok)' : 'var(--danger)', fontWeight: 800 }}>{p >= 0 ? '▲' : '▼'} {Math.abs(p)}% <span className="muted" style={{ fontWeight: 600 }}>{label} 대비</span></span>;
+  return <span className="xs" style={{ color: p >= 0 ? 'var(--ok)' : 'var(--danger)', fontWeight: 700 }}>{p >= 0 ? '▲' : '▼'} {Math.abs(p)}% <span className="muted" style={{ fontWeight: 500 }}>{label} 대비</span></span>;
 }
 // 막대 그래프: 값 눈금 + 누르면 그 막대 값 표시
 function Bars({ bars, sel, onSel, unit = '원' }) {
@@ -453,13 +453,13 @@ function BookTab({ shop, list }) {
     <>
       <div className="row" style={{ marginBottom: 10 }}>
         <button className="btn xs line" onClick={() => { setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1)); setSelDay(null); }} aria-label="이전 달"><Icon n="back" size="sm" /></button>
-        <b className="grow center" style={{ fontSize: 17 }}>{month.getFullYear()}년 {month.getMonth() + 1}월 장부</b>
+        <b className="grow center" style={{ fontSize: 18 }}>{month.getFullYear()}년 {month.getMonth() + 1}월 장부</b>
         <button className="btn xs line" onClick={() => { setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1)); setSelDay(null); }} aria-label="다음 달"><Icon n="right" size="sm" /></button>
       </div>
       <div className="kpis light">
-        <div><small>매출</small><b style={{ fontSize: 17 }}>{man(total)}원</b></div>
-        <div><small>주문</small><b style={{ fontSize: 17 }}>{sold.length}건</b></div>
-        <div><small>평균 단가</small><b style={{ fontSize: 17 }}>{sold.length ? man(Math.round(total / sold.length / 100) * 100) + '원' : '-'}</b></div>
+        <div><small>매출</small><b style={{ fontSize: 18 }}>{man(total)}원</b></div>
+        <div><small>주문</small><b style={{ fontSize: 18 }}>{sold.length}건</b></div>
+        <div><small>평균 단가</small><b style={{ fontSize: 18 }}>{sold.length ? man(Math.round(total / sold.length / 100) * 100) + '원' : '-'}</b></div>
       </div>
       <div className="card pad" style={{ marginTop: 10 }}>
         <div className="cal book">
@@ -536,13 +536,13 @@ function WorkTab({ st, shop, list }) {
     <>
       <div className="row" style={{ marginBottom: 10 }}>
         <button className="btn xs line" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() - 1, 1))} aria-label="이전 달"><Icon n="back" size="sm" /></button>
-        <b className="grow center" style={{ fontSize: 17 }}>{month.getFullYear()}년 {month.getMonth() + 1}월 근무기록</b>
+        <b className="grow center" style={{ fontSize: 18 }}>{month.getFullYear()}년 {month.getMonth() + 1}월 근무기록</b>
         <button className="btn xs line" onClick={() => setMonth(new Date(month.getFullYear(), month.getMonth() + 1, 1))} aria-label="다음 달"><Icon n="right" size="sm" /></button>
       </div>
       <div className="kpis light">
-        <div><small>근무 시간</small><b style={{ fontSize: 17 }}>{totalH.toFixed(1)}시간</b></div>
-        <div><small>인건비</small><b style={{ fontSize: 17 }}>{totalPay ? man(Math.round(totalPay / 100) * 100) + '원' : '-'}</b></div>
-        <div><small>만든 케이크</small><b style={{ fontSize: 17 }}>{sold.length}개</b></div>
+        <div><small>근무 시간</small><b style={{ fontSize: 18 }}>{totalH.toFixed(1)}시간</b></div>
+        <div><small>인건비</small><b style={{ fontSize: 18 }}>{totalPay ? man(Math.round(totalPay / 100) * 100) + '원' : '-'}</b></div>
+        <div><small>만든 케이크</small><b style={{ fontSize: 18 }}>{sold.length}개</b></div>
       </div>
       <div className="btns" style={{ marginTop: 10 }}>
         <button className="btn pri sm" style={{ flex: 2 }} onClick={() => setAdd({ name: staff[0].name, date: ymd(today()), start: shop.ops.pickupStart || '10:00', end: shop.ops.pickupEnd || '19:00', rest: 60, memo: '' })}><Icon n="plus" size="sm" />근무 기록 추가</button>

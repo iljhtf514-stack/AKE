@@ -371,11 +371,11 @@ export default function CustomerHome() {
                 const tile = (r) => <StoreTile key={r.s.id} r={r} sel={sel === r.s.id} fav={st.favs.includes(r.s.id)} onFav={() => toggleFav(r.s.id)} picked={cmpMode ? cmp.includes(r.s.id) : undefined} onClick={() => tap(r)} />;
                 return (<>
                   {cut > 0 && <div className="sgrid">{ranked.slice(0, cut).map(tile)}</div>}
-                  {firstPartial && <div className="sec-t" style={{ margin: '16px 0 4px' }}><h3 style={{ fontSize: 15 }}>{exactN ? '조건과 조금 다른 가게' : '딱 맞는 곳은 없어요 · 비슷한 가게'}</h3><span className="more">{ranked.length - exactN}곳</span></div>}
+                  {firstPartial && <div className="sec-t" style={{ margin: '16px 0 4px' }}><h3 style={{ fontSize: 16 }}>{exactN ? '조건과 조금 다른 가게' : '딱 맞는 곳은 없어요 · 비슷한 가게'}</h3><span className="more">{ranked.length - exactN}곳</span></div>}
                   {firstPartial && <div className="sgrid">{ranked.slice(cut).map(tile)}</div>}
                 </>);
               })() : ranked.map((r) => (<div key={r.s.id}>
-                {r === firstPartial && <div className="sec-t" style={{ margin: '16px 0 4px' }}><h3 style={{ fontSize: 15 }}>{exactN ? '조건과 조금 다른 가게' : '딱 맞는 곳은 없어요 · 비슷한 가게'}</h3><span className="more">{ranked.length - exactN}곳</span></div>}
+                {r === firstPartial && <div className="sec-t" style={{ margin: '16px 0 4px' }}><h3 style={{ fontSize: 16 }}>{exactN ? '조건과 조금 다른 가게' : '딱 맞는 곳은 없어요 · 비슷한 가게'}</h3><span className="more">{ranked.length - exactN}곳</span></div>}
                 {card(r, { picked: cmpMode ? cmp.includes(r.s.id) : undefined })}
               </div>))}
               <div className="card cream pad" style={{ marginTop: 12 }}>
@@ -411,7 +411,7 @@ function LocPermSheet({ open, onClose, onOk }) {
     <Sheet open={open} onClose={onClose}>
       <div className="center" style={{ padding: '8px 4px 4px' }}>
         <div className="empty" style={{ padding: '6px 0 0' }}><div className="big"><Icon n="gps" /></div></div>
-        <h3 style={{ margin: '0 0 6px', fontSize: 19, letterSpacing: -0.5 }}>내 위치를 사용할까요?</h3>
+        <h3 style={{ margin: '0 0 6px', fontSize: 20, letterSpacing: -0.5 }}>내 위치를 사용할까요?</h3>
         <p className="small muted" style={{ margin: '0 0 18px', lineHeight: 1.6 }}>가까운 케이크 가게부터 보여 드리고, 원하면 위치를 친구에게 보낼 수 있어요.<br />위치는 이 기기 안에서만 써요.</p>
         <div className="btns"><button className="btn line" onClick={onClose}>나중에</button><button className="btn pri" style={{ flex: 2 }} onClick={onOk}>허용하기</button></div>
       </div>

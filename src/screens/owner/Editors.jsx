@@ -289,7 +289,7 @@ export function PortfolioEditor({ shop, set }) {
         {shop.portfolio.map((p, i) => (
           <div key={p.id} className="opt" style={{ padding: 6 }}>
             <div className="thumb">{p.src ? <img loading="lazy" decoding="async" src={p.src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <CakeView o={p.design} />}</div>
-            <input className="inp" style={{ padding: '6px 8px', fontSize: 12.5 }} value={p.caption} onChange={(e) => set({ portfolio: shop.portfolio.map((x, k) => (k === i ? { ...x, caption: e.target.value } : x)) })} />
+            <input className="inp" style={{ padding: '6px 8px', fontSize: 13 }} value={p.caption} onChange={(e) => set({ portfolio: shop.portfolio.map((x, k) => (k === i ? { ...x, caption: e.target.value } : x)) })} />
             <button className="btn xs ghost block" style={{ marginTop: 4 }} onClick={() => set({ portfolio: shop.portfolio.filter((_, k) => k !== i) })}>삭제</button>
           </div>
         ))}

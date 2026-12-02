@@ -203,7 +203,7 @@ export function GiftView({ params }) {
     <div className="screen fade" style={{ background: 'var(--cream)' }}>
       <div className="scroll pad" style={{ paddingTop: 'calc(24px + var(--st))' }}>
         <div className="empty" style={{ padding: '4px 0 0' }}><div className="big"><Icon n="gift" /></div></div>
-        <h2 className="center" style={{ margin: '6px 0 4px', fontSize: 23, letterSpacing: -0.4 }}>{g.gift.to ? `${g.gift.to}님,` : ''} 케이크 선물이 도착했어요!</h2>
+        <h2 className="center" style={{ margin: '6px 0 4px', fontSize: 24, letterSpacing: -0.4 }}>{g.gift.to ? `${g.gift.to}님,` : ''} 케이크 선물이 도착했어요!</h2>
         <p className="center muted small" style={{ margin: 0 }}>{g.gift.from ? `${g.gift.from}님이` : '친구가'} 에이크로 보낸 선물이에요</p>
         <div className="ticket" style={{ marginTop: 16 }}>
           <div className="stage" style={{ height: 230 }}><CakeView o={{ ...x, text: x.noText ? '' : x.text }} fancy /></div>
@@ -292,7 +292,7 @@ const Doc = ({ title, fallback, children }) => (
     </div>
   </div>
 );
-const H = ({ children }) => <h3 style={{ margin: '18px 0 6px', fontSize: 15 }}>{children}</h3>;
+const H = ({ children }) => <h3 style={{ margin: '18px 0 6px', fontSize: 16 }}>{children}</h3>;
 const OPERATOR = '[운영자 이름/연락처 기입 필요]';
 
 export function Privacy() {
