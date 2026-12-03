@@ -245,11 +245,15 @@ textarea.inp { resize: none; min-height: 76px; line-height: 1.45; }
 .kmdrop .ico { width: 16px; height: 16px; flex: none; color: #8A7F7A; stroke-width: 2.4; }
 .feedfind { display: flex; gap: 8px; align-items: stretch; }
 .feedfind .qbox { flex: 1; min-width: 0; }
-.feedgu { position: relative; flex: none; display: flex; align-items: center; border: 1px solid var(--line2); border-radius: 14px; background: #fff; color: var(--ink2); }
-.feedgu.on { background: var(--pink100); border-color: var(--pink); color: var(--ink); }
-.feedgu select { appearance: none; -webkit-appearance: none; border: 0; background: none; color: inherit; font: inherit; font-size: 14px; font-weight: 600; height: 100%; min-height: 44px; padding: 0 32px 0 13px; border-radius: 14px; cursor: pointer; }
-.feedgu .ico { position: absolute; right: 10px; pointer-events: none; }
-.feedgu:focus-within { border-color: var(--ink); }
+.feedfilter { flex: none; display: inline-flex; align-items: center; gap: 5px; min-height: 46px; padding: 0 14px; border: 1px solid var(--line2); border-radius: 14px; background: #fff; color: var(--ink2); font-size: 14px; font-weight: 600; }
+.feedfilter.on { background: var(--pink100); border-color: var(--pink); color: var(--ink); }
+.feedfilter i { min-width: 18px; height: 18px; padding: 0 5px; border-radius: 9px; background: #C83A4C; color: #fff; font-style: normal; font-size: 11px; font-weight: 700; line-height: 18px; text-align: center; }
+.ff-sec { padding: 6px 0 14px; }
+.ff-sec > b { display: block; margin-bottom: 8px; font-size: 15px; }
+.ff-sec .chip small { font-size: 12px; font-weight: 500; opacity: 0.65; }
+.ff-sec .chip:disabled { opacity: 0.4; }
+.ff-note { display: block; margin-top: 7px; font-size: 12px; color: #6F6560; }
+.ff-foot { display: flex; gap: 8px; }
 .fsheet-photo { width: 100%; height: min(52vh, 440px); object-fit: contain; background: var(--bg2, #F4EFEC); border-radius: 14px; display: block; margin-bottom: 10px; }
 .fsheet-pr { font-size: 14px; }
 .fsheet-meta { margin-top: 4px; font-size: 14px; color: #6F6560; }

@@ -15,7 +15,7 @@ import Sketch from '../../components/Sketch.jsx';
 import { removePic, saveEdited } from '../../lib/imagegen.js';
 import { useApp, setState } from '../../lib/state.js';
 import { nav, back, queryOf, navAfterSheet } from '../../lib/router.js';
-import { getStores, rankStores, distKm, fmtKm, headlinePrice, keywordsOf } from '../../lib/stores.js';
+import { getStores, rankStores, distKm, fmtKm, headlinePrice, keywordsOf, GUS, BUDGETS } from '../../lib/stores.js';
 import { SHOP_PHOTO_GROUPS, photoName } from '../../lib/shopPhotos.js';
 import CAKE_CATS from '../../data/cakeCats.json';
 import { MAKE_CATS } from '../../data/makeCats.js';
@@ -244,7 +244,6 @@ function CakeFeed({ cat0 = 'all' }) {
 }
 
 // ── 피드 가게 사진: 들어올 때마다 한 번 섞고, 스크롤·뒤로가기 동안은 그 순서를 유지 ──
-const GU4 = ['전체', '영통구', '팔달구', '권선구', '장안구'];
 const FEED_ORDER = 'ake-feed-order';
 const FEED_KEEP = 'ake-feed-keep';
 function fisherYates(list) {
@@ -263,11 +262,49 @@ function feedTags(s) {
   const extra = String(raw).replace(/\(.*?\)/g, '').split(/[,，·/]/).map((t) => t.trim()).filter(Boolean).map((t) => TAG_SAME[t] || t);
   return [...new Set([...keywordsOf(s, 8).map((t) => TAG_SAME[t] || t), ...extra])].slice(0, 6);
 }
+// 피드 필터: 지역 · 거리 · 가격 · 당일 픽업. 가격과 당일 픽업은 정보가 확인된 가게만 맞는 것으로 본다(수원 평균값은 쓰지 않음)
+const NO_FILTER = { gu: '', km: 0, budget: '', sameDay: false };
+const FEED_KM = [1, 3, 5];
+const FEED_FILTER = 'ake-feed-filter';
+const BUDGET_TEST = (id, s) => {
+  if (!s || !(s.menu || s.price)) return false;
+  const h = headlinePrice(s), b = BUDGETS.find((x) => x.id === id);
+  return !!h && !!b && h.lo >= b.r[0] && h.lo <= b.r[1];
+};
+const passFeed = (g, f) => (!f.gu || g.gu === f.gu) && (!f.km || g.d <= f.km) && (!f.budget || BUDGET_TEST(f.budget, g.s)) && (!f.sameDay || g.s?.sameDay === true);
+const filterN = (f) => (f.gu ? 1 : 0) + (f.km ? 1 : 0) + (f.budget ? 1 : 0) + (f.sameDay ? 1 : 0);
+function FeedFilter({ base, value, onApply, onClose }) {
+  const [f, setF] = useState(value);
+  const count = (patch) => base.filter((g) => passFeed(g, { ...f, ...patch })).length;
+  const total = count({});
+  const opt = (key, v, off, name) => {
+    const on = f[key] === v, c = count({ [key]: v });
+    return <button key={name} type="button" aria-pressed={on} disabled={!on && c === 0} className={`chip ${on ? 'on' : ''}`} onClick={() => setF({ ...f, [key]: on ? off : v })}>{name}<small>{c}곳</small></button>;
+  };
+  return (
+    <Sheet open onClose={onClose} title="필터"
+      footer={<div className="ff-foot"><button className="btn line" onClick={() => setF(NO_FILTER)}>초기화</button><button className="btn pri grow" disabled={!total} onClick={() => onApply(f)}>{total ? `가게 ${total}곳 보기` : '맞는 가게가 없어요'}</button></div>}>
+      <div className="ff-sec"><b>지역</b><div className="chips wrap">{GUS.map((g) => opt('gu', g, '', g))}</div></div>
+      <div className="ff-sec"><b>거리</b><div className="chips wrap">{FEED_KM.map((k) => opt('km', k, 0, `${k}km 안`))}</div></div>
+      <div className="ff-sec"><b>가격</b><div className="chips wrap">{BUDGETS.map((b) => opt('budget', b.id, '', b.name))}</div><small className="ff-note">가격이 확인된 가게만 나와요.</small></div>
+      <div className="ff-sec"><b>픽업</b><div className="chips wrap">{opt('sameDay', true, false, '당일 픽업')}</div><small className="ff-note">당일 픽업이 확인된 가게만 나와요.</small></div>
+    </Sheet>
+  );
+}
 function ShopFeed() {
   const st = useApp();
   usePlaces();
   const [q, setQ] = useState('');
-  const [gu, setGu] = useState('전체');
+  const [filter, setFilter] = useState(() => {
+    // 가게를 보고 돌아왔을 때만 고른 필터를 되살린다
+    try { if (sessionStorage.getItem(FEED_KEEP) === '1') return { ...NO_FILTER, ...JSON.parse(sessionStorage.getItem(FEED_FILTER) || '{}') }; } catch { /* 처음부터 */ }
+    return NO_FILTER;
+  });
+  const [filterOpen, setFilterOpen] = useState(false);
+  const applyFilter = (f) => {
+    setFilter(f); setN(24); setFilterOpen(false);
+    try { sessionStorage.setItem(FEED_FILTER, JSON.stringify(f)); } catch { /* 이번 화면만 유지 */ }
+  };
   const [tag, setTag] = useState('');
   const [n, setN] = useState(24);
   const [info, setInfo] = useState(null); // 사진 탭 → 가게 정보 시트
@@ -314,11 +351,11 @@ function ShopFeed() {
     return all.sort((a, b) => tagRank.current.get(a) - tagRank.current.get(b));
   }, [tagsByNo]);
   const qq = norm(q);
-  const shown = photos.filter((p) => (gu === '전체' || p.g.gu === gu) && (!tag || tagsByNo.get(p.g.no)?.includes(tag)) && (!qq || norm(p.g.name).includes(qq)));
+  const shown = photos.filter((p) => passFeed(p.g, filter) && (!tag || tagsByNo.get(p.g.no)?.includes(tag)) && (!qq || norm(p.g.name).includes(qq)));
   const openStore = (id) => {
     try { sessionStorage.setItem(FEED_KEEP, '1'); } catch { /* 순서 유지 실패해도 이동 */ }
     setInfo(null);
-    setTimeout(() => nav(`/store/${id}`), 0);
+    navAfterSheet(`/store/${id}`, {}); // 시트를 닫는 '뒤로가기'가 끝난 뒤 이동
   };
   const priceOf = (s) => { const hp = s ? headlinePrice(s) : null; return hp ? range(hp.lo, hp.hi, true) : ''; };
   return (
@@ -330,16 +367,12 @@ function ShopFeed() {
             <input value={q} onChange={(e) => { setQ(e.target.value); setN(24); }} placeholder="가게 이름으로 찾기" aria-label="가게 이름으로 찾기" />
             {q && <button className="x" onClick={() => setQ('')} aria-label="지우기"><Icon n="close" size="sm" /></button>}
           </div>
-          <label className={`feedgu ${gu !== '전체' ? 'on' : ''}`}>
-            <select value={gu} onChange={(e) => { setGu(e.target.value); setN(24); }} aria-label="지역 고르기">
-              {GU4.map((gname) => <option key={gname} value={gname}>{gname === '전체' ? '전체 지역' : gname}</option>)}
-            </select>
-            <Icon n="down" size="sm" />
-          </label>
+          <button type="button" className={`feedfilter ${filterN(filter) ? 'on' : ''}`} aria-haspopup="dialog" onClick={() => setFilterOpen(true)}><Icon n="sliders" size="sm" />필터{filterN(filter) > 0 && <i>{filterN(filter)}</i>}</button>
         </div>
         <div className="chips" role="group" aria-label="태그로 보기">{tagRow.map((t) => <button key={t} aria-pressed={tag === t} className={`chip sm ${tag === t ? 'on' : ''}`} onClick={() => { setTag(tag === t ? '' : t); setN(24); }}>{t}</button>)}</div>
       </div>
       {shown.length === 0 && <Empty icon="search">찾는 가게 사진이 없어요.</Empty>}
+      {shown.length === 0 && filterN(filter) > 0 && <div style={{ padding: '0 16px 20px' }}><button className="btn line block" onClick={() => applyFilter(NO_FILTER)}>필터 초기화</button></div>}
       <div className="masonry">
         {shown.slice(0, n).map((p) => (
           <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => { setPick(false); setInfo(p); }}>
@@ -349,6 +382,7 @@ function ShopFeed() {
       </div>
       {shown.length > n && <div style={{ padding: '4px 16px 20px' }}><button className="btn line block" onClick={() => setN(n + 24)}>사진 더 보기 · {shown.length - n}장 남음</button></div>}
       <div className="xs muted" style={{ padding: '0 16px 16px' }}>사진은 카카오맵 · 네이버 블로그에 올라온 사진이에요.</div>
+      {filterOpen && <Portal><FeedFilter base={base} value={filter} onApply={applyFilter} onClose={() => setFilterOpen(false)} /></Portal>}
       {info && (
         <Portal>
           <Sheet open onClose={() => { setPick(false); setInfo(null); }} title={info.g.s ? <button type="button" className="kmdrop" onClick={() => openStore(info.g.s.id)}><span>{info.g.name}</span><Icon n="down" size="sm" /></button> : info.g.name}
