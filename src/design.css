@@ -247,3 +247,7 @@ body { line-height: 1.45; }
 .feedgu.on { background: #333D4B; color: #fff; border-color: transparent; }
 .feedgu option { color: #1C1A1B; }
 @media (max-width: 385px) { .bsheet .bh { gap: 2px; padding-left: 14px; padding-right: 12px; } .bsheet .bh h3 { font-size: 16px; letter-spacing: -0.04em; } .sortbtn { font-size: 12.5px; } }
+/* 홈 버튼: 빨간 원 대신 첫 화면 케이크 그림 */
+.apphdr .homebtn::after { content: none; }
+.apphdr .homebtn img { width: 46px; height: 46px; border-radius: 50%; }
+.apphdr .homebtn:active img { transform: scale(0.94); }
