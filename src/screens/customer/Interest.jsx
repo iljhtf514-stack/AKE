@@ -291,6 +291,18 @@ function FeedFilter({ base, value, onApply, onClose }) {
     </Sheet>
   );
 }
+// 바닥에 가까워지면 다음 사진을 이어서 보여 준다 (n이 바뀔 때마다 새로 지켜봐서 화면이 다 찰 때까지 이어진다)
+function ScrollMore({ onMore }) {
+  const ref = useRef(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || !window.IntersectionObserver) { onMore(); return; }
+    const io = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) { io.disconnect(); onMore(); } }, { root: el.closest('.scroll'), rootMargin: '0px 0px 900px 0px' });
+    io.observe(el);
+    return () => io.disconnect();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  return <div ref={ref} aria-hidden="true" style={{ height: 1 }} />;
+}
 function ShopFeed() {
   const st = useApp();
   usePlaces();
@@ -380,7 +392,7 @@ function ShopFeed() {
           </div>
         ))}
       </div>
-      {shown.length > n && <div style={{ padding: '4px 16px 20px' }}><button className="btn line block" onClick={() => setN(n + 24)}>사진 더 보기 · {shown.length - n}장 남음</button></div>}
+      {shown.length > n && <ScrollMore key={n} onMore={() => setN((x) => x + 24)} />}
       <div className="xs muted" style={{ padding: '0 16px 16px' }}>사진은 카카오맵 · 네이버 블로그에 올라온 사진이에요.</div>
       {filterOpen && <Portal><FeedFilter base={base} value={filter} onApply={applyFilter} onClose={() => setFilterOpen(false)} /></Portal>}
       {info && (
