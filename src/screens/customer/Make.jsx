@@ -1,5 +1,5 @@
 // AI로 원하는 케이크 만들기 — 한 흐름
-//  카테고리 10개 → 사진·레터링 문구·추가 요청 → [바로 만들기] → 결과
+//  만들기 홈(흐름 안내 · 진행 중인 견적 · 내가 만든 사진 · 카테고리 10개) → 사진·레터링 문구·추가 요청 → [바로 만들기] → 결과
 //  → [그림 꾸미기](그림판) 또는 [이대로 주문하기] → 이 케이크를 만들 수 있는 가게(1km 이내 · 1km 밖, 가까운 순)
 //  → 가게 → 주문서(만든 이미지가 가운데에 들어가 있음) → 사장님께
 // 만든 이미지는 st.aiDraft 에 담아 두고 가게·주문서로 넘긴다 (이 기기에만 저장).
@@ -16,6 +16,10 @@ import { getStores, rankStores } from '../../lib/stores.js';
 import { MAKE_CATS, makeCatOf } from '../../data/makeCats.js';
 import { StoreCard, usePlaces } from './Home.jsx';
 import { CakeMotion } from '../../components/CakeMotion.jsx';
+import { CustomerTabBar, hubVer } from '../../components/TabBar.jsx';
+import { HomeButton } from '../../components/Logo.jsx';
+import { SHOP_PHOTO_GROUPS } from '../../lib/shopPhotos.js';
+import { won } from '../../lib/util.js';
 
 const BASE = import.meta.env.BASE_URL;
 const cardImg = (c) => (c.src ? `${BASE}${c.src}` : c.img ? `${BASE}gallery/s/${c.img}.webp` : c.ex ? `${BASE}examples/${c.ex}.jpeg` : null);
@@ -29,28 +33,71 @@ function CatImg({ c }) {
   return <img decoding="async" src={src} alt="" loading="lazy" onError={() => setBad(true)} />;
 }
 
-// ① 카테고리 10개
-export function MakeHome() {
-  return (
-    <div className="screen mk">
-      <Header title="AI로 케이크 만들기" fallback="/c" />
-      <div className="scroll pad" style={{ paddingBottom: 30 }}>
-        <div className="mk-eyebrow">AI 케이크 놀이터</div>
-        <h2 className="mk-title">나만의 케이크 만들기</h2>
-        <p className="mk-lead">무엇을 케이크로 바꿔볼까요?</p>
-        <div className="mk-grid">
-          {MAKE_CATS.map((c) => (
-            <button key={c.id} className="mk-card" onClick={() => nav(`/c/make/${c.id}`)}>
-              <div className="im"><CatImg c={c} /></div>
-              <small>{c.badge}</small>
-              <b>{c.name}</b>
-              <span>{c.sub}</span>
-              <em>시작하기 ›</em>
-            </button>
-          ))}
-        </div>
-        <div className="xs muted" style={{ marginTop: 14, lineHeight: 1.6 }}>카드 사진은 AI 예시예요. 실제 케이크는 가게마다 조금씩 달라요.</div>
+// ① 만들기 홈: 'AI로 그리기 → 가게 견적 → 골라서 주문'을 크게 보여 주고, 진행 중인 견적 · 내가 만든 사진 · 카테고리 10개
+// 하단 바에서 바로 오는 버전(+ · 만들기 탭)에서는 탭 화면, 그 밖에는 뒤로 가기 화면
+const SHOP_FACES = SHOP_PHOTO_GROUPS.slice(0, 3).map((g) => g.photos[0]?.thumb).filter(Boolean);
+export function MakeHubBody() {
+  const st = useApp();
+  const reqs = (st.quoteReqs || []).filter((r) => r.status !== 'chosen' && Date.now() - Date.parse(r.at) < 7 * 864e5).slice(0, 3);
+  const pics = (st.aiPics || []).slice(0, 8);
+  const toCats = () => document.getElementById('mk-cats')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  const quotePic = (p) => { setState({ aiDraft: { id: p.id, cat: p.cat || null, src: p.src, text: p.text || '', request: '', opts: p.opts, at: Date.now() } }); nav('/c/quote/new'); };
+  return (<>
+    <section className="hub-hero">
+      <small>에이크 AI 케이크</small>
+      <h2>원하는 케이크를 그리면<br />가게들이 견적을 보내요</h2>
+      <p>사진 한 장이나 문구만 있으면 돼요. 작품이 비슷한 가게 7곳에 한 번에 물어봐요.</p>
+      <div className="hub-flow" aria-hidden="true">
+        <div><span className="ph"><img src={`${BASE}make-examples/letter.jpg`} alt="" /><em>AI</em></span><b>AI로 그리기</b><small>1분</small></div>
+        <Icon n="right" size="sm" />
+        <div><span className="ph faces">{SHOP_FACES.map((src) => <img key={src} src={src} alt="" />)}</span><b>가게 7곳 견적</b><small>바로 도착</small></div>
+        <Icon n="right" size="sm" />
+        <div><span className="ph price"><i>45,000원~</i></span><b>골라서 주문</b><small>비교하고 결정</small></div>
       </div>
+      <button className="btn pri block" onClick={toCats}><Icon n="sparkle" size="sm" />지금 만들어 보기</button>
+    </section>
+    {reqs.length > 0 && (<>
+      <div className="mk-sec"><b>진행 중인 견적</b><span>{reqs.length}개</span></div>
+      {reqs.map((r) => {
+        const got = r.shops.filter((q) => q.state === 'arrived');
+        const low = got.length ? Math.min(...got.map((q) => q.price)) : null;
+        return (
+          <button key={r.id} className="hub-req" onClick={() => nav(`/c/quote/${r.id}`)}>
+            <img src={r.src} alt="" />
+            <span className="grow"><b>{r.text ? `“${r.text}”` : `${r.catName} 케이크`}</b><small>{got.length ? `견적 ${got.length}개 · 가장 낮은 ${won(low)}` : '가게에 견적을 물어보는 중'}</small></span>
+            <Icon n="right" size="sm" />
+          </button>
+        );
+      })}
+    </>)}
+    {pics.length > 0 && (<>
+      <div className="mk-sec"><b>내가 만든 사진</b><span>눌러서 견적 받기</span></div>
+      <div className="hub-pics">{pics.map((p) => <button key={p.id} onClick={() => quotePic(p)}><img src={p.src} alt="" loading="lazy" /><span>견적 받기</span></button>)}</div>
+    </>)}
+    <div className="mk-sec" id="mk-cats"><b>무엇을 케이크로 만들까요?</b><span>10가지</span></div>
+    <div className="mk-grid">
+      {MAKE_CATS.map((c) => (
+        <button key={c.id} className="mk-card" onClick={() => nav(`/c/make/${c.id}`)}>
+          <div className="im"><CatImg c={c} /></div>
+          <small>{c.badge}</small>
+          <b>{c.name}</b>
+          <span>{c.sub}</span>
+          <em>시작하기 ›</em>
+        </button>
+      ))}
+    </div>
+    <div className="xs muted" style={{ marginTop: 14, lineHeight: 1.6 }}>카드 사진은 AI 예시예요. 실제 케이크는 가게마다 조금씩 달라요.</div>
+  </>);
+}
+export function MakeHome() {
+  const tab = ['1', '2', '3'].includes(hubVer());
+  return (
+    <div className="screen mk mkhub">
+      {tab ? <div className="apphdr"><HomeButton /><h1>만들기</h1></div> : <Header title="AI로 케이크 만들기" fallback="/c" />}
+      <div className={`scroll pad${tab ? ' with-tab' : ''}`} style={tab ? { paddingTop: 4 } : { paddingTop: 4, paddingBottom: 30 }}>
+        <MakeHubBody />
+      </div>
+      {tab && <CustomerTabBar current="/c/make" />}
     </div>
   );
 }
