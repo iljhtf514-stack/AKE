@@ -15,6 +15,7 @@ import { loadImage, toDataURL } from '../../lib/image.js';
 import { getStores, rankStores } from '../../lib/stores.js';
 import { MAKE_CATS, makeCatOf } from '../../data/makeCats.js';
 import { StoreCard, usePlaces } from './Home.jsx';
+import { CakeMotion } from '../../components/CakeMotion.jsx';
 
 const BASE = import.meta.env.BASE_URL;
 const cardImg = (c) => (c.src ? `${BASE}${c.src}` : c.img ? `${BASE}gallery/s/${c.img}.webp` : c.ex ? `${BASE}examples/${c.ex}.jpeg` : null);
@@ -62,6 +63,7 @@ export function MakeForm({ params }) {
   const [text, setText] = useState('');
   const [req, setReq] = useState('');
   const [busy, setBusy] = useState('');
+  const [done, setDone] = useState(false);
   const [op, setOp] = useState(() => ({ ...MAKE_DEFAULT, textColor: params.cat === 'letter' ? 'berry' : 'choco', layout: params.cat === 'letter' ? 'center' : 'below' }));
   const setO = (p) => setOp((x) => ({ ...x, ...p }));
   const togTop = (id) => setOp((x) => ({ ...x, toppings: x.toppings.includes(id) ? x.toppings.filter((y) => y !== id) : [...x.toppings, id] }));
@@ -75,6 +77,8 @@ export function MakeForm({ params }) {
     try {
       const r = await makeCakeImage({ cat, image: img, text, request: req, opts: op, onStatus: setBusy });
       setState({ aiDraft: { id: r.pic.id, cat: cat.id, src: r.pic.src, text: text.trim(), request: req.trim(), opts: op, engine: r.engine, at: Date.now() } });
+      setDone(true); // 완성 모션을 잠깐 보여 주고 결과로
+      await new Promise((ok) => setTimeout(ok, 1200));
       nav('/c/make/result');
     } catch (e) { toast(e.message || '이미지를 만들지 못했어요', 4500); }
     setBusy('');
@@ -167,9 +171,7 @@ export function MakeForm({ params }) {
         <span className="grow mk-miss">{missing || '준비됐어요'}</span>
         <button className="btn pri" disabled={!!missing || !!busy} onClick={make}><Icon n="sparkle" size="sm" />바로 만들기</button>
       </div>
-      {busy && (
-        <div className="mk-busy"><div className="loader" /><b>케이크를 만드는 중이에요</b><small>{busy}</small></div>
-      )}
+      {busy && <CakeMotion status={busy} done={done} />}
     </div>
   );
 }
@@ -198,8 +200,11 @@ export function MakeResult() {
         <button className="linkbtn" style={{ display: 'flex', margin: '10px auto 0' }} onClick={() => nav(`/c/make/${d.cat}`, { replace: true })}><Icon n="refresh" size="sm" />다시 만들기</button>
       </div>
       <div className="mk-actions">
-        <button className="btn pri block" onClick={() => setSketch(true)}><Icon n="pen" size="sm" />그림 꾸미기</button>
-        <button className="btn line block" onClick={() => nav('/c/make/shops')}>이대로 주문하기 ›</button>
+        <button className="btn pri block" onClick={() => nav('/c/quote/new')}><Icon n="receipt" size="sm" />이 케이크로 견적 받기</button>
+        <div className="btns">
+          <button className="btn line" onClick={() => setSketch(true)}><Icon n="pen" size="sm" />그림 꾸미기</button>
+          <button className="btn line" onClick={() => nav('/c/make/shops')}>가게 직접 고르기</button>
+        </div>
       </div>
       {sketch && <Portal><Sketch src={d.src} title="그림 꾸미기" onClose={() => setSketch(false)} onSave={(out) => { saveEdited(out, { from: d.id }); setState((s) => ({ ...s, aiDraft: { ...s.aiDraft, src: out, edited: true } })); setSketch(false); toast('꾸민 그림으로 바꿨어요'); }} /></Portal>}
     </div>

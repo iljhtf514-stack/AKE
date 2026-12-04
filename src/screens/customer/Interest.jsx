@@ -684,7 +684,8 @@ export function CakeDetail({ params }) {
           {it && <div className="hashes">{it.tags.slice(0, 6).map((t) => <button key={t} onClick={() => nav(`/c/saved?q=${encodeURIComponent(t)}`)}>#{t}</button>)}</div>}
         </div>
         <div className="pad" style={{ paddingTop: 16 }}>
-          <button className="btn pri block" onClick={findStores} disabled={going}><Icon n="map" size="sm" />이 케이크 만드는 가게 찾기</button>
+          {mine && <button className="btn pri block" style={{ marginBottom: 8 }} onClick={() => { setState({ aiDraft: { id: mine.id, cat: mine.cat || null, src: mine.src, text: mine.text || '', request: '', opts: mine.opts, at: Date.now() } }); nav('/c/quote/new'); }}><Icon n="receipt" size="sm" />이 사진으로 견적 받기</button>}
+          <button className={`btn ${mine ? 'line' : 'pri'} block`} onClick={findStores} disabled={going}><Icon n="map" size="sm" />이 케이크 만드는 가게 찾기</button>
           <div className="btns" style={{ marginTop: 8 }}>
             <button className="btn line sm" onClick={() => setSketch(true)}><Icon n="pen" size="sm" />그림판으로 고치기</button>
             <button className="btn line sm" onClick={() => setStudio(true)}><Icon n="sparkle" size="sm" />AI로 바꿔 보기</button>

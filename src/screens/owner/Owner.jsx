@@ -163,6 +163,16 @@ export function OwnerHome() {
           </div>
         </div>
         <div className="pad">
+          {(() => {
+            const oq = (st.quoteReqs || []).filter((r) => r.status !== 'chosen' && r.shops.some((q) => q.id === shop.id && q.state === 'wait'));
+            return oq.length > 0 && (
+              <button className="kpastebtn oq-home" onClick={() => nav('/o/quotes')}>
+                <span className="ic"><img src={oq[0].src} alt="" /></span>
+                <span className="grow"><b>견적 요청 {oq.length}건</b><small>손님이 AI로 만든 케이크에 견적을 기다려요</small></span>
+                <Icon n="right" size="sm" />
+              </button>
+            );
+          })()}
           <button className="kpastebtn" onClick={() => setPaste(true)}>
             <span className="ic"><Icon n="chat" /></span>
             <span className="grow"><b>카톡 주문 붙여넣기</b><small>카톡으로 받은 주문 글을 붙여 넣으면 주문서 칸으로 나눠 드려요</small></span>

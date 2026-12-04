@@ -115,11 +115,28 @@ export function MyOrders({ path = '' }) {
   const list = mine.filter((o) => (tab === 'now' ? [...ACTIVE, 'external'].includes(o.status) : !ACTIVE.includes(o.status) && o.status !== 'external'));
   // 주문 전 사장님 문의 (iAKE AI가 전달한 질문 포함)
   const asks = tab === 'now' ? (st.asks || []).filter((a) => a.mine).sort((a, b) => (b.at || '').localeCompare(a.at || '')) : [];
+  // 견적 요청 (요청 후 7일 · 아직 고르지 않은 것)
+  const qreqs = tab === 'now' ? (st.quoteReqs || []).filter((r) => r.status !== 'chosen' && Date.now() - Date.parse(r.at) < 7 * 864e5) : [];
   return (
     <div className="screen fade">
       <div className="apphdr"><HomeButton /><h1>마이 케이크</h1></div>
       <div className="utabs"><button className={tab === 'now' ? 'on' : ''} onClick={() => setTab('now')}>진행 중</button><button className={tab === 'past' ? 'on' : ''} onClick={() => setTab('past')}>지난 주문</button><button className={tab === 'made' ? 'on' : ''} onClick={() => setTab('made')}>만든 사진</button></div>
       {tab === 'made' ? <div className="scroll with-tab"><MadeCakes /></div> : <div className="scroll pad with-tab gingham">
+        {qreqs.map((r) => {
+          const got = r.shops.filter((q) => q.state === 'arrived');
+          const wait = r.shops.filter((q) => q.state === 'wait').length;
+          const low = got.length ? Math.min(...got.map((q) => q.price)) : null;
+          return (
+            <div key={r.id} className="ocard cord qreqrow" role="button" tabIndex={0} onClick={() => nav(`/c/quote/${r.id}`)}>
+              <div className="th"><img src={r.src} alt="" /></div>
+              <div className="grow" style={{ minWidth: 0 }}>
+                <div className="t1"><span className="grow">{r.text ? `“${r.text}”` : `${r.catName} 케이크`}</span><span className="tag pink">견적 요청</span></div>
+                <div className="t2">{got.length ? <>견적 {got.length}개 도착 · 가장 낮은 <b style={{ color: 'var(--ink)' }}>{won(low)}</b></> : '가게에 견적을 물어보는 중'}</div>
+                <div className="lastmsg"><span>{wait ? `${r.shops.length}곳 중 ${r.shops.length - wait}곳 답함` : '모두 답했어요 · 눌러서 비교하고 골라요'}</span></div>
+              </div>
+            </div>
+          );
+        })}
         {asks.map((a) => {
           const un = askUnread(a, 'c'), last = askLast(a);
           return (
@@ -133,7 +150,7 @@ export function MyOrders({ path = '' }) {
           );
         })}
         {tab === 'past' && list.length > 0 && <div style={{ textAlign: 'right', marginBottom: 8 }}><button className="btn xs line" onClick={() => { if (confirm('지난 주문을 모두 지울까요?')) { setState((s) => ({ ...s, orders: s.orders.filter((o) => !(o.mine && !ACTIVE.includes(o.status) && o.status !== 'external')) })); toast('지난 주문을 지웠어요'); } }}>지난 주문 지우기</button></div>}
-        {list.length === 0 && asks.length === 0 && <Empty icon="chat">{tab === 'now' ? <>진행 중인 주문이 없어요.<br />지도에서 마음에 드는 가게를 찾아보세요.<div style={{ marginTop: 14 }}><button className="btn pri sm" onClick={() => nav('/c', { replace: true })}>케이크 가게 찾기</button></div></> : '지난 주문이 없어요.'}</Empty>}
+        {list.length === 0 && asks.length === 0 && qreqs.length === 0 && <Empty icon="chat">{tab === 'now' ? <>진행 중인 주문이 없어요.<br />지도에서 마음에 드는 가게를 찾아보세요.<div style={{ marginTop: 14 }}><button className="btn pri sm" onClick={() => nav('/c', { replace: true })}>케이크 가게 찾기</button></div></> : '지난 주문이 없어요.'}</Empty>}
         {list.map((o) => {
           const un = unreadOf(o, 'c');
           const last = [...(o.ev || [])].reverse().find((e) => e.t !== 'img');

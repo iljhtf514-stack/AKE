@@ -19,6 +19,7 @@ export const initial = {
   aiJobs: [], // 무료 대기열(AI Horde)에서 만드는 중인 사진 { id, hid, at, mode, opts, queue, wait }
   find: null, // 찾기 조건 { text, styles[], budget:[lo,hi], gu, sameDay, appOnly, photo:{thumb,...}, at }
   orders: [],
+  quoteReqs: [], // 견적 요청 (lib/quotes.js) { id, src, o, area, shops:[{ id, name, sim, price, kind:'est'|'owner', state:'wait'|'arrived'|'declined' }], status }
   shop: null, // 사장님이 등록한 내 가게
   shopKeys: null, // { pub:{x,y}, priv: JWK, inbox } — 다른 폰에서 오는 주문을 받는 열쇠
   partners: {}, // 주문 링크·QR로 알게 된 입점 가게 프로필

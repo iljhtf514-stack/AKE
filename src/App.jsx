@@ -4,6 +4,7 @@ import { setState, getState, resetAll } from './lib/state.js';
 import { startLive } from './lib/live.js';
 import { startReminders } from './lib/reminders.js';
 import { resumeAIJobs } from './lib/imagegen.js';
+import { startQuoteTicker } from './lib/quoteTick.js';
 import { Toasts, QR, Loading, toast } from './components/ui.jsx';
 import { Logo, Candle } from './components/Logo.jsx';
 import Icon from './components/Icon.jsx';
@@ -26,6 +27,8 @@ const interest = () => import('./screens/customer/Interest.jsx');
 const make = () => import('./screens/customer/Make.jsx');
 const orderRoom = () => import('./screens/OrderRoom.jsx');
 const ask = () => import('./screens/Ask.jsx');
+const quote = () => import('./screens/customer/Quote.jsx');
+const ownerQuote = () => import('./screens/owner/OwnerQuote.jsx');
 const CustomerHome = lazy(home);
 const StoreDetail = lazy(storeScr);
 const OrderForm = lazy(order);
@@ -42,6 +45,12 @@ const MakeHome = pick(make, 'MakeHome');
 const MakeForm = pick(make, 'MakeForm');
 const MakeResult = pick(make, 'MakeResult');
 const MakeShops = pick(make, 'MakeShops');
+const QuoteNew = pick(quote, 'QuoteNew');
+const QuoteResults = pick(quote, 'QuoteResults');
+const QuoteShop = pick(quote, 'QuoteShop');
+const OwnerQuotes = pick(ownerQuote, 'OwnerQuotes');
+const OwnerQuoteReply = pick(ownerQuote, 'OwnerQuoteReply');
+const MotionPreview = pick(() => import('./components/CakeMotion.jsx'), 'MotionPreview');
 const CustomerOrder = pick(orderRoom, 'CustomerOrder');
 const PayScreen = pick(orderRoom, 'PayScreen');
 const AskAI = pick(ask, 'AskAI');
@@ -67,6 +76,7 @@ const ROUTES = [
   ['/role', RoleSelect], ['/guide', Guide],
   ['/c', CustomerHome], ['/c/near', Nearby], ['/c/feed', FeedPage], ['/c/posts', PostsPage], ['/c/browse', BrowsePage], ['/c/saved', Interest], ['/c/cake/:id', CakeDetail], ['/c/orders', MyOrders], ['/c/order/:id', CustomerOrder], ['/c/pay/:id', PayScreen],['/c/my', My],
   ['/c/make', MakeHome], ['/c/make/result', MakeResult], ['/c/make/shops', MakeShops], ['/c/make/:cat', MakeForm],
+  ['/c/quote/new', QuoteNew], ['/c/quote/:id/:shop', QuoteShop], ['/c/quote/:id', QuoteResults], ['/o/quotes', OwnerQuotes], ['/o/quote/:id', OwnerQuoteReply], ['/dev/motion/:v', MotionPreview],
   ['/c/ai/:id', AskAI], ['/c/ask/:id', AskRoomC], ['/o/ask/:id', AskRoomO],
   ['/store/:id', StoreDetail], ['/order/:id', OrderForm], ['/done/:id', OrderDone],
   ['/o', OwnerHome], ['/o/orders', OwnerOrders], ['/o/import', OwnerOrders], ['/o/order/:id', OwnerOrderDetail], ['/o/shop', OwnerShop], ['/o/shop/:sec', ShopEdit], ['/o/sales', Sales], ['/o/setup', Setup],
@@ -150,7 +160,7 @@ export default function App() {
     return () => { clearTimeout(a); clearTimeout(b); };
   }, []);
   const skipSplash = () => { setSplash(false); setTimeout(() => setGone(true), 500); };
-  useEffect(() => { startLive(); startReminders(); resumeAIJobs(); }, []); // 실시간 주문 연결 + 무료 대기열에서 만들던 AI 사진 이어서 기다리기
+  useEffect(() => { startLive(); startReminders(); resumeAIJobs(); startQuoteTicker(); }, []); // 실시간 주문 연결 + 무료 대기열에서 만들던 AI 사진 이어서 기다리기
   const appUrl = location.href.split('#')[0];
   return (
     <div className="desk">
