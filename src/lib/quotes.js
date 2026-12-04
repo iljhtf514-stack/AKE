@@ -170,7 +170,8 @@ export async function newQuoteReq(draft, a) {
     const p = priceOf(r.s, o);
     const day = dayStatus(r.s, a.date, st.orders);
     const decline = !own && !day.ok && ['closed', 'lead', 'full', 'paused', 'past'].includes(day.code) ? day.reason : null;
-    const at = own ? null : t0 + 1300 + k++ * 1150 + (hash(r.s.id + id) % 500);
+    // 보내는 모션(약 3.6초)이 끝난 뒤부터 하나씩 도착 — 받은 견적 화면에서 도착하는 모습이 보이게
+    const at = own ? null : t0 + 4200 + k++ * 1150 + (hash(r.s.id + id) % 500);
     return {
       id: r.s.id, name: r.s.name, gu: r.s.gu || '', no: r.s.no ?? null, d: r.d, sim: r.sim, why: r.why, photos: r.photos, main: r.main,
       kind: own ? 'owner' : 'est', state: 'wait', arriveAt: at, decline, ...p, partner: canOrderInApp(r.s),
