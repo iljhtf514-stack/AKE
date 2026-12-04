@@ -15,7 +15,8 @@
     "leaflet": "^1.9.4",
     "qrcode-generator": "^2.0.4",
     "react": "^19.3.1",
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "thinking-orbs": "0.3.2"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "^6.3.0",

@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import Icon from './Icon.jsx';
 import Sketch from './Sketch.jsx';
 import { Sheet, toast, PhotoPick, Portal } from './ui.jsx';
+import { AiOrb } from './AiOrb.jsx';
 import { useApp } from '../lib/state.js';
 import { navAfterSheet } from '../lib/router.js';
 import { makeRealistic, engineInfo, saveEdited } from '../lib/imagegen.js';
@@ -83,10 +84,10 @@ export default function AIStudio({ open, onClose, input = null, inputs = null, o
           <div className="ai-eng"><Icon n="sparkle" size="sm" /><span className="grow"><b>{eng.name}</b> · {eng.sub}</span><button onClick={() => { onClose(); navAfterSheet('/settings', {}); }}>연결</button></div>
           <div className="xs muted" style={{ marginTop: 6 }}>AI는 한글 글씨를 잘 못 그려서 문구는 지워요. 문구는 그림판에서 예쁜 글씨체로 얹어요.</div>
           {!busy && !job && <button className="btn pri block" style={{ marginTop: 14 }} onClick={run}><Icon n="sparkle" size="sm" />AI 실사 사진 만들기</button>}
-          {busy && !job && <div className="ai-wait"><div className="loader" /><b>{msg || 'AI가 그리는 중…'}</b><span className="xs muted">{stage === 'horde' ? '빠른 무료 AI를 다 써서 무료 대기열로 넘어가요' : stage === 'gemini' ? '보통 10~30초 걸려요' : '보통 20~40초 걸려요'}</span></div>}
+          {busy && !job && <div className="ai-wait"><AiOrb state="shaping" size={64} /><b>{msg || 'AI가 그리는 중…'}</b><span className="xs muted">{stage === 'horde' ? '빠른 무료 AI를 다 써서 무료 대기열로 넘어가요' : stage === 'gemini' ? '보통 10~30초 걸려요' : '보통 20~40초 걸려요'}</span></div>}
           {job && (
             <div className="ai-wait">
-              <div className="loader" />
+              <AiOrb state="breathing" size={64} />
               <b>무료 대기열에서 만드는 중이에요</b>
               <span className="small muted">{job.queue != null ? `앞에 ${job.queue}명 · 약 ${Math.max(1, Math.round((job.wait || 60) / 60))}분` : '줄 서는 중…'}</span>
               {note && <span className="xs muted">{note}</span>}

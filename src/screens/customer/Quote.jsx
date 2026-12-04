@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { Header, Sheet, Empty, toast } from '../../components/ui.jsx';
 import { QuoteSendMotion } from '../../components/CakeMotion.jsx';
+import { AiOrb } from '../../components/AiOrb.jsx';
 import { useApp, setState } from '../../lib/state.js';
 import { nav, queryOf } from '../../lib/router.js';
 import { SIZES, FLAVORS, sizeOf } from '../../data/catalog.js';
@@ -254,8 +255,8 @@ export function QuoteResults({ params, path }) {
           {wait.map((q) => (
             <div key={q.id} className="qw">
               <Av q={q} size={40} />
-              <span className="grow"><b>{q.name}</b><small>{q.kind === 'owner' ? '사장님 답을 기다리고 있어요' : '가게 가격으로 견적을 계산하고 있어요'}</small></span>
-              {q.kind === 'owner' ? <button className="btn xs line" onClick={() => { setState({ role: 'owner' }); nav(`/o/quote/${r.id}`); }}>사장님 화면</button> : <span className="qdots"><i /><i /><i /></span>}
+              <span className="grow"><b>{q.name}</b><small className="qw-st">{q.kind === 'owner' ? <><AiOrb state="listening" size={20} />사장님 답을 기다리고 있어요</> : '가게 가격으로 견적을 계산하고 있어요'}</small></span>
+              {q.kind === 'owner' ? <button className="btn xs line" onClick={() => { setState({ role: 'owner' }); nav(`/o/quote/${r.id}`); }}>사장님 화면</button> : <AiOrb state="solving" size={20} label="견적 계산 중" />}
             </div>
           ))}
           {no.length > 0 && (

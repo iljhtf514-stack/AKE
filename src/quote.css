@@ -326,3 +326,23 @@
 }
 .qkind.bench { background: transparent; color: var(--mute); box-shadow: inset 0 0 0 1px var(--line2); }
 .mk-actions .btns .btn { background: var(--fill); }
+
+/* ── thinking orbs (components/AiOrb.jsx) ── */
+.aiorb { flex: none; display: inline-block; vertical-align: middle; line-height: 0; }
+.aiorb canvas { display: block; }
+.orbwait { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 26px 16px 22px; text-align: center; }
+.orbwait .aiorb { margin-bottom: 4px; }
+.orbwait b { font-size: 15.5px; font-weight: 700; }
+.orbwait span { font-size: 12.5px; color: var(--mute); }
+.bub.thinking, .am .bub.thinking { display: flex; align-items: center; gap: 10px; padding: 11px 14px; color: var(--ink2); font-size: 14.5px; }
+.bub.thinking span { animation: cmUp 0.35s ease both; }
+.btn .aiorb { margin-right: 2px; }
+.qw-st { display: flex; align-items: center; gap: 6px; }
+.ai-wait .aiorb { margin-bottom: 6px; }
+.mi .im.mwait .aiorb { margin-bottom: 2px; }
+.orbcat { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.orbcat > div { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 14px 6px 12px; border-radius: 20px; background: var(--surf, #fff); text-align: center; }
+.orbcat > div.off { opacity: 0.45; }
+.orbcat b { margin-top: 6px; font-size: 13.5px; }
+.orbcat small { font-size: 11px; color: var(--mute); }
+.orbcat span { font-size: 10.5px; line-height: 1.35; color: var(--ink2); }

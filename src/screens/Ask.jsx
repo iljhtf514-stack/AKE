@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { Header, Empty, toast } from '../components/ui.jsx';
+import { AiOrb } from '../components/AiOrb.jsx';
 import { useApp, setState, getState } from '../lib/state.js';
 import { nav, back, queryOf } from '../lib/router.js';
 import { getStores, nextOpenDay, mapLinks, canOrderInApp, hoursOf } from '../lib/stores.js';
@@ -149,6 +150,8 @@ export function AskAI({ params, path }) {
   const [mode, setMode] = useState('ai'); // 'ai' | 'owner'(판매자 문의: 사장님께 바로)
   const [q, setQ] = useState('');
   const [busy, setBusy] = useState(false);
+  const [think, setThink] = useState('searching'); // 답을 기다리는 동안: 가게 정보 찾기 → 답 쓰기
+  useEffect(() => { if (!busy) return undefined; setThink('searching'); const t = setTimeout(() => setThink('composing'), 700); return () => clearTimeout(t); }, [busy]);
   const [first] = useState(() => log[0]?.at || new Date().toISOString());
   const body = useRef(null);
   const asked = useRef(false);
@@ -170,7 +173,8 @@ export function AskAI({ params, path }) {
     add([{ id: mid(), by: 'me', text: qq, at: now() }]);
     if (m === 'owner') { forward(qq, true); return; }
     setBusy(true);
-    const r = await answer(s, qq, getState().settings.claudeKey);
+    // 가게 정보로 바로 답할 수 있어도 생각하는 구슬이 잠깐은 보이게 (최소 1.4초)
+    const [r] = await Promise.all([answer(s, qq, getState().settings.claudeKey), new Promise((ok) => setTimeout(ok, 1400))]);
     if (r.ok) add([{ id: mid(), by: 'ai', ai: true, text: r.a, at: now() }]);
     else forward(qq, false);
     setBusy(false);
@@ -217,7 +221,7 @@ export function AskAI({ params, path }) {
             </div>
           </div>
         )))}
-        {busy && <div className="am ai"><AiAvatar /><div className="col"><div className="bub typing"><i /><i /><i /></div></div></div>}
+        {busy && <div className="am ai"><AiAvatar /><div className="col"><div className="bub thinking" role="status"><AiOrb state={think} size={20} /><span key={think}>{think === 'searching' ? '가게 정보를 찾고 있어요' : '답을 쓰고 있어요'}</span></div></div></div>}
       </div>
       <div className="aifoot">
         <div className="pills">

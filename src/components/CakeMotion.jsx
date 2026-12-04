@@ -5,6 +5,7 @@
 // 검토용으로 버전을 고를 수 있게 둔다 (localStorage 'ake:mv' = a|b|c). 고른 뒤 나머지는 지운다.
 import { useEffect, useRef, useState } from 'react';
 import Icon from './Icon.jsx';
+import { AiOrb, OrbWait } from './AiOrb.jsx';
 
 export const motionVer = () => { try { return localStorage.getItem('ake:mv') || 'a'; } catch { return 'a'; } };
 const LINES = ['시트를 굽고 있어요', '크림을 바르고 있어요', '레터링을 쓰고 있어요', '장식을 올리고 있어요', '사진으로 담고 있어요'];
@@ -201,4 +202,35 @@ export function MotionPreview({ params }) {
     return () => { clearTimeout(a); clearTimeout(b); };
   }, []);
   return <div className="screen"><CakeMotion variant={params.v} status={status} done={done} /></div>;
+}
+
+// 검토용: thinking orbs 9가지 상태와 앱 안에서 쓰는 자리 (#/dev/orbs · #/dev/orbs-owner)
+const ORB_USE = [
+  ['searching', '찾기 · 보기', 'AI 찾기 사진 분석 · iAKE AI 가게 정보 찾기 · 사장님 사진·가격표 읽기'],
+  ['composing', '글 쓰기', 'iAKE AI 답 쓰기 · 사장님 가게 소개 AI로 쓰기'],
+  ['solving', '계산 · 나누기', '견적 계산 중 · AI 해석 · 카톡 주문 칸 나누기'],
+  ['shaping', '그리기', 'AI 실사 사진 만들기'],
+  ['working', '만들기', '내가 만든 사진 · 만드는 중인 칸'],
+  ['breathing', '줄 서서 기다리기', '무료 대기열에서 기다리는 중'],
+  ['listening', '답 기다리기', '견적: 사장님 답을 기다리는 가게'],
+  ['connecting', '연결 확인', '설정: AI·지도 키 연결 확인'],
+  ['weaving', '(안 씀)', ''],
+];
+export function OrbPreview() {
+  return (
+    <div className="screen"><div className="scroll pad" style={{ paddingBottom: 40 }}>
+      <h2 className="qn-q" style={{ marginTop: 8 }}>thinking orbs · 9가지</h2>
+      <div className="orbcat">{ORB_USE.map(([s, nm, use]) => (
+        <div key={s} className={use ? '' : 'off'}><AiOrb state={s} size={64} /><b>{nm}</b><small>{s}</small>{use && <span>{use}</span>}</div>
+      ))}</div>
+      <div className="qn-lbl">버튼 안 작은 구슬</div>
+      <div className="col" style={{ gap: 8 }}>
+        <button className="btn dark sm"><AiOrb state="connecting" size={20} dark color="#ffffff" />확인 중</button>
+        <button className="btn pri sm"><AiOrb state="solving" size={20} dark color="#ffffff" />해석 중</button>
+        <button className="btn sec sm"><AiOrb state="searching" size={20} />가격표를 읽는 중</button>
+      </div>
+      <div className="qn-lbl">기다리는 칸</div>
+      <div className="card"><OrbWait state="searching" text="AI가 사진을 보고 있어요" sub="비슷한 케이크를 만드는 가게를 찾을게요" /></div>
+    </div></div>
+  );
 }

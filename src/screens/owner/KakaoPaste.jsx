@@ -4,6 +4,7 @@
 import { useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { Sheet, PriceInput, toast } from '../../components/ui.jsx';
+import { AiOrb } from '../../components/AiOrb.jsx';
 import { useApp } from '../../lib/state.js';
 import { nav } from '../../lib/router.js';
 import { shopToStore } from '../../lib/stores.js';
@@ -57,7 +58,7 @@ export default function KakaoPaste({ open, onClose }) {
   return (
     <Sheet open={open} onClose={close} title="카톡 주문 붙여넣기"
       footer={f ? <div className="btns"><button className="btn line" onClick={() => setF(null)}>다시 붙여넣기</button><button className="btn ok" style={{ flex: 2 }} onClick={save}>주문서로 저장 · {won(price || 0)}</button></div>
-        : <button className="btn ok block" disabled={busy} onClick={split}>{busy ? '나누는 중…' : <><Icon n="wand" size="sm" />칸 나누기</>}</button>}>
+        : <button className="btn ok block" disabled={busy} onClick={split}>{busy ? <><AiOrb state="solving" size={20} dark color="#ffffff" />칸을 나누는 중</> : <><Icon n="wand" size="sm" />칸 나누기</>}</button>}>
       {!f ? (<>
         <div className="small muted">손님이 카톡으로 보낸 주문 글을 그대로 붙여 넣으세요. 이름 · 날짜 · 사이즈 · 문구 등을 칸에 나눠 드려요.{st.settings.claudeKey ? ' (AI가 함께 읽어요)' : ''}</div>
         <textarea className="inp kpaste" value={src} onChange={(e) => setSrc(e.target.value)} placeholder={'예)\n성함: 김지수 / 010-1234-5678\n11월 28일 오후 2시 픽업\n1호 초코, 연핑크 크림\n문구: 지수야 생일 축하해'} />

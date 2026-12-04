@@ -51,6 +51,7 @@ const QuoteShop = pick(quote, 'QuoteShop');
 const OwnerQuotes = pick(ownerQuote, 'OwnerQuotes');
 const OwnerQuoteReply = pick(ownerQuote, 'OwnerQuoteReply');
 const MotionPreview = pick(() => import('./components/CakeMotion.jsx'), 'MotionPreview');
+const OrbPreview = pick(() => import('./components/CakeMotion.jsx'), 'OrbPreview');
 const CustomerOrder = pick(orderRoom, 'CustomerOrder');
 const PayScreen = pick(orderRoom, 'PayScreen');
 const AskAI = pick(ask, 'AskAI');
@@ -76,7 +77,7 @@ const ROUTES = [
   ['/role', RoleSelect], ['/guide', Guide],
   ['/c', CustomerHome], ['/c/near', Nearby], ['/c/feed', FeedPage], ['/c/posts', PostsPage], ['/c/browse', BrowsePage], ['/c/saved', Interest], ['/c/cake/:id', CakeDetail], ['/c/orders', MyOrders], ['/c/order/:id', CustomerOrder], ['/c/pay/:id', PayScreen],['/c/my', My],
   ['/c/make', MakeHome], ['/c/make/result', MakeResult], ['/c/make/shops', MakeShops], ['/c/make/:cat', MakeForm],
-  ['/c/quote/new', QuoteNew], ['/c/quote/:id/:shop', QuoteShop], ['/c/quote/:id', QuoteResults], ['/o/quotes', OwnerQuotes], ['/o/quote/:id', OwnerQuoteReply], ['/dev/motion/:v', MotionPreview],
+  ['/c/quote/new', QuoteNew], ['/c/quote/:id/:shop', QuoteShop], ['/c/quote/:id', QuoteResults], ['/o/quotes', OwnerQuotes], ['/o/quote/:id', OwnerQuoteReply], ['/dev/motion/:v', MotionPreview], ['/dev/orbs', OrbPreview], ['/o/dev/orbs', OrbPreview],
   ['/c/ai/:id', AskAI], ['/c/ask/:id', AskRoomC], ['/o/ask/:id', AskRoomO],
   ['/store/:id', StoreDetail], ['/order/:id', OrderForm], ['/done/:id', OrderDone],
   ['/o', OwnerHome], ['/o/orders', OwnerOrders], ['/o/import', OwnerOrders], ['/o/order/:id', OwnerOrderDetail], ['/o/shop', OwnerShop], ['/o/shop/:sec', ShopEdit], ['/o/sales', Sales], ['/o/setup', Setup],

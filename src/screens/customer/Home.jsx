@@ -6,6 +6,7 @@ import { startTour } from '../../components/Tour.jsx';
 import { LocShareSheet, myLocation } from '../../components/Share.jsx';
 import { CustomerTabBar } from '../../components/TabBar.jsx';
 import { Sheet, CakeView, toast, PhotoPick, Loading, useBackClose } from '../../components/ui.jsx';
+import { AiOrb, OrbWait } from '../../components/AiOrb.jsx';
 import { NotiBell } from '../../components/Noti.jsx';
 import { useApp, setState, getState } from '../../lib/state.js';
 import { nav, navAfterSheet } from '../../lib/router.js';
@@ -604,6 +605,7 @@ export function FindSheet({ open, onClose, stores, focus }) {
   };
   const runPhoto = async (el) => {
     setBusy('photo');
+    const minWait = new Promise((ok) => setTimeout(ok, 1200)); // 사진을 보는 구슬이 잠깐은 보이게
     try {
       const thumb = toDataURL(el, 360, 0.8, true);
       const an = analyzeImage(el);
@@ -616,6 +618,7 @@ export function FindSheet({ open, onClose, stores, focus }) {
           else setAiNote('케이크 사진이 아닌 것 같아요. 색만 참고했어요.');
         } catch (e) { toast(e.message); }
       }
+      await minWait;
       set({ photo, styles: styles.length ? styles : ['lettering'] });
     } catch (e) { toast(e.message || '사진을 읽지 못했어요'); }
     setBusy('');
@@ -636,12 +639,12 @@ export function FindSheet({ open, onClose, stores, focus }) {
       <div className="lbl">말로 찾기 {st.settings.claudeKey ? <span className="tag dark">AI</span> : <span className="tag mute">자동 해석</span>}</div>
       <div className="row" style={{ alignItems: 'stretch' }}>
         <input className="inp grow" value={f.text} onChange={(e) => onText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && (st.settings.claudeKey ? askAI() : apply())} placeholder="예) 영통 근처 4만원대 캐릭터 케이크" />
-        {st.settings.claudeKey && <button className="btn dark sm" style={{ minHeight: 48 }} onClick={askAI} disabled={busy === 'ai'}>{busy === 'ai' ? '…' : 'AI 해석'}</button>}
+        {st.settings.claudeKey && <button className="btn dark sm" style={{ minHeight: 48 }} onClick={askAI} disabled={busy === 'ai'}>{busy === 'ai' ? <><AiOrb state="solving" size={20} dark color="#ffffff" />해석 중</> : 'AI 해석'}</button>}
       </div>
       {(conds.length > 0 || place || aiNote) && <div className="note pink" style={{ marginTop: 8 }}>{place && <><b>{place.label}</b> 근처 3km · </>}{conds.length > 0 && <>찾는 조건: <b>{conds.join(' · ')}</b> </>}{aiNote}</div>}
 
       <div className="lbl" style={{ marginTop: 22 }} ref={photoRef}>사진으로 찾기</div>
-      {busy === 'photo' ? <Loading text={st.settings.claudeKey ? 'AI가 사진을 보고 있어요…' : '사진의 색과 스타일을 보는 중…'} /> : ph ? (
+      {busy === 'photo' ? <OrbWait state="searching" text={st.settings.claudeKey ? 'AI가 사진을 보고 있어요' : '사진의 색과 스타일을 보고 있어요'} sub="비슷한 케이크를 만드는 가게를 찾을게요" /> : ph ? (
         <div className="photo-q">
           <img loading="lazy" decoding="async" src={ph.thumb} alt="" />
           <div className="grow">

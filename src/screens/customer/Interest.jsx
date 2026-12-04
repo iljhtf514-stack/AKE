@@ -10,6 +10,7 @@ import Icon from '../../components/Icon.jsx';
 import { HomeButton } from '../../components/Logo.jsx';
 import { CustomerTabBar } from '../../components/TabBar.jsx';
 import { Empty, toast, PhotoPick, Header, Loading, Portal, Sheet, useBackClose } from '../../components/ui.jsx';
+import { AiOrb } from '../../components/AiOrb.jsx';
 import AIStudio from '../../components/AIStudio.jsx';
 import Sketch from '../../components/Sketch.jsx';
 import { removePic, saveEdited } from '../../lib/imagegen.js';
@@ -569,7 +570,7 @@ function MyPics({ onNew }) {
     <div style={{ padding: '0 16px 14px' }}><button className="btn sec block sm" onClick={onNew}><Icon n="sparkle" size="sm" />새 AI 실사 사진 만들기</button></div>
     {pics.length + jobs.length === 0 ? <Empty icon="image">아직 만든 사진이 없어요.<br />지도의 ‘AI로 케이크 가게 찾기’에서 사진을 넣거나<br />위 버튼으로 만들어 보세요.</Empty> : (
       <div className="masonry">
-        {jobs.map((j) => <div key={j.id} className="mi"><div className="im mwait"><div className="loader" /><span>만드는 중<br />{j.queue != null ? `앞에 ${j.queue}명 · 약 ${Math.max(1, Math.round((j.wait || 60) / 60))}분` : '줄 서는 중'}</span></div><div className="t">AI 실사 사진</div></div>)}
+        {jobs.map((j) => <div key={j.id} className="mi"><div className="im mwait"><AiOrb state="working" size={32} /><span>만드는 중<br />{j.queue != null ? `앞에 ${j.queue}명 · 약 ${Math.max(1, Math.round((j.wait || 60) / 60))}분` : '줄 서는 중'}</span></div><div className="t">AI 실사 사진</div></div>)}
         {pics.map((p) => <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => nav(`/c/cake/${p.id}`)}><div className="im"><img loading="lazy" decoding="async" src={p.src} alt="" /><span className="ai">{p.edited ? '그림판' : 'AI'}</span></div><div className="t">{p.edited ? '그림판으로 고친 사진' : 'AI 실사 사진'}</div><div className="s">{ago(new Date(p.at).toISOString())}</div></div>)}
       </div>
     )}

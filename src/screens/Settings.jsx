@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import Icon from '../components/Icon.jsx';
 import { CakeView, Header, toast, Loading, Empty } from '../components/ui.jsx';
+import { AiOrb } from '../components/AiOrb.jsx';
 import { LogoBadge, Logo } from '../components/Logo.jsx';
 import { useApp, setState, resetAll, getState } from '../lib/state.js';
 import { nav } from '../lib/router.js';
@@ -38,7 +39,7 @@ export function Settings() {
               setBusy('g');
               try { await loadGoogle(gk); await new Promise((r) => setTimeout(r, 1500)); if (googleFailed()) throw new Error('auth'); save({ googleKey: gk }); toast('구글 지도 연결 성공! 지도 화면에서 확인해 보세요'); } catch { toast('연결 실패: 키, 사용 설정한 API, 허용 주소를 확인해 주세요', 4500); }
               setBusy('');
-            }}>{busy === 'g' ? '확인 중…' : '저장하고 확인'}</button>
+            }}>{busy === 'g' ? <><AiOrb state="connecting" size={20} dark color="#ffffff" />확인 중</> : '저장하고 확인'}</button>
           </div>
           <details className="xs muted" style={{ marginTop: 10, lineHeight: 1.7 }}>
             <summary style={{ cursor: 'pointer', fontWeight: 700 }}>키 받는 방법 (5분)</summary>
@@ -60,7 +61,7 @@ export function Settings() {
               setBusy('ai');
               try { const r = await askClaude({ key, system: '한 단어로만 답해.', content: [{ type: 'text', text: '케이크를 한국어 한 단어로' }] }); save({ claudeKey: key }); toast(`연결 성공! (AI 답: ${String(r).slice(0, 12)})`); } catch (e) { toast(e.message, 4000); }
               setBusy('');
-            }}>{busy === 'ai' ? '확인 중…' : '저장하고 연결 확인'}</button>
+            }}>{busy === 'ai' ? <><AiOrb state="connecting" size={20} dark color="#ffffff" />확인 중</> : '저장하고 연결 확인'}</button>
           </div>
           <div className="xs muted" style={{ marginTop: 8 }}>키는 이 기기 안에만 저장돼요. 사용료는 키 주인 계정에 청구돼요. 모델: Claude Opus 5.5</div>
         </div>
@@ -116,14 +117,14 @@ function ImageAICard({ save }) {
       <input className="inp" type="password" value={gk} onChange={(e) => setGk(e.target.value.trim())} placeholder="AIza… (Google AI Studio에서 발급)" autoComplete="off" />
       <div className="btns" style={{ marginTop: 8 }}>
         <button className="btn line sm" onClick={() => { setGk(''); save({ geminiKey: '' }); toast('제미나이 키를 지웠어요'); }}>지우기</button>
-        <button className="btn dark sm" disabled={!gk || busy === 'gm'} onClick={testGemini}>{busy === 'gm' ? '확인 중…' : '저장하고 확인'}</button>
+        <button className="btn dark sm" disabled={!gk || busy === 'gm'} onClick={testGemini}>{busy === 'gm' ? <><AiOrb state="connecting" size={20} dark color="#ffffff" />확인 중</> : '저장하고 확인'}</button>
       </div>
       <div className="xs muted" style={{ marginTop: 6 }}>키·토큰은 이 기기에만 저장돼요.</div>
       <div className="lbl" style={{ marginTop: 16 }}>허깅페이스 토큰 <span className="xs muted">무료 계정 · 하루 사용량이 늘어요</span></div>
       <input className="inp" type="password" value={ht} onChange={(e) => setHt(e.target.value.trim())} placeholder="hf_… (huggingface.co › Settings › Access Tokens)" autoComplete="off" />
       <div className="btns" style={{ marginTop: 8 }}>
         <button className="btn line sm" onClick={() => { setHt(''); save({ hfToken: '' }); toast('토큰을 지웠어요'); }}>지우기</button>
-        <button className="btn dark sm" disabled={!ht || busy === 'hf'} onClick={testHF}>{busy === 'hf' ? '확인 중…' : '저장하고 확인'}</button>
+        <button className="btn dark sm" disabled={!ht || busy === 'hf'} onClick={testHF}>{busy === 'hf' ? <><AiOrb state="connecting" size={20} dark color="#ffffff" />확인 중</> : '저장하고 확인'}</button>
       </div>
       <details className="xs muted" style={{ marginTop: 10, lineHeight: 1.7 }}>
         <summary style={{ cursor: 'pointer', fontWeight: 700 }}>받는 방법</summary>

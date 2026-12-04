@@ -2,6 +2,7 @@
 import { useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { CakeView, Field, Toggle, Stepper, PriceInput, PhotoPick, toast, Seg } from '../../components/ui.jsx';
+import { AiOrb } from '../../components/AiOrb.jsx';
 import { useApp } from '../../lib/state.js';
 import { searchPlace, getGPS, reverseLabel } from '../../lib/geo.js';
 import { aiReadMenu, aiWriteIntro, ruleIntro } from '../../lib/ai.js';
@@ -105,7 +106,7 @@ export function MenuEditor({ shop, set, compact = false }) {
   return (
     <div>
       <div className="fill2">
-        <PhotoPick onPick={readPhoto} className="btn sec sm"><Icon n="camera" size="sm" /><span>{busy ? '읽는 중…' : '가격표 사진으로 채우기'}</span></PhotoPick>
+        <PhotoPick onPick={readPhoto} className="btn sec sm">{busy ? <AiOrb state="searching" size={20} /> : <Icon n="camera" size="sm" />}<span>{busy ? '가격표를 읽는 중' : '가격표 사진으로 채우기'}</span></PhotoPick>
         <button className="btn line sm" onClick={fillAvg}><Icon n="wand" size="sm" /><span>평균 가격으로 채우기</span></button>
       </div>
       <div className="note pink" style={{ marginBottom: 10 }}>한 번만 정해 두면 모든 주문에 자동으로 적용돼요. 손님은 고를 때마다 정확한 가격을 보게 돼요.</div>
@@ -249,7 +250,7 @@ export function LookEditor({ shop, set }) {
           <div className="chips" style={{ marginTop: 8 }}>{FONTS.map((f) => <button key={f.id} className={`chip sm soft ${h.font === f.id ? 'on' : ''}`} style={{ fontFamily: f.css }} onClick={() => setH({ font: f.id })}>{f.name}</button>)}{TEXT_COLORS.map((c) => <button key={c.id} className={`chip sm soft ${h.textColor === c.id ? 'on' : ''}`} onClick={() => setH({ textColor: c.id })}><i style={{ width: 12, height: 12, borderRadius: 6, background: c.hex, border: '1px solid #0002' }} /></button>)}</div>
         </div>
       </div>
-      <div className="lbl">가게 소개 <button className="btn xs sec" onClick={writeIntro} disabled={busy}><Icon n="sparkle" size="sm" />{busy ? '쓰는 중…' : st.settings.claudeKey ? 'AI로 쓰기' : '예시 넣기'}</button></div>
+      <div className="lbl">가게 소개 <button className="btn xs sec" onClick={writeIntro} disabled={busy}>{busy ? <><AiOrb state="composing" size={20} />쓰는 중</> : <><Icon n="sparkle" size="sm" />{st.settings.claudeKey ? 'AI로 쓰기' : '예시 넣기'}</>}</button></div>
       <textarea className="inp" value={shop.intro} onChange={(e) => set({ intro: e.target.value })} maxLength={120} placeholder="손님에게 보여 줄 한두 문장 소개" />
     </div>
   );
