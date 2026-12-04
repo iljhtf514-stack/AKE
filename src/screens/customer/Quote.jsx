@@ -2,21 +2,20 @@
 //  ① 요청서: 크기 → 픽업 날짜·시간 → 받을 곳 → 맛·예산 → 더 전할 말 (한 화면에 한 질문)
 //  ② 보내는 모션 → ③ 받은 견적 (비슷한 작품이 많은 가게 순 · 하나씩 도착) → ④ 가게 견적 자세히 → 이 견적으로 주문
 // 입점 전 가게는 '예상 견적'(가게 공개 가격 + 고른 옵션), 이 기기 사장님 가게가 직접 보내면 '사장님 견적'.
-// 받은 견적 화면은 검토용으로 세 가지 모양을 둔다 (localStorage 'ake:qv' = a 카드 · b 사진 넘기기 · c 비교 목록). 고른 뒤 나머지는 지운다.
-import { useEffect, useMemo, useRef, useState } from 'react';
+// 받은 견적은 사진 카드(숨고처럼)가 기본, 오른쪽 위 버튼으로 가격만 보는 목록(토스처럼)으로 바꿀 수 있다 (12/04 준희 선택)
+import { useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { Header, Sheet, Empty, toast } from '../../components/ui.jsx';
 import { QuoteSendMotion } from '../../components/CakeMotion.jsx';
 import { AiOrb } from '../../components/AiOrb.jsx';
 import { useApp, setState } from '../../lib/state.js';
-import { nav, queryOf } from '../../lib/router.js';
+import { nav } from '../../lib/router.js';
 import { SIZES, FLAVORS, sizeOf } from '../../data/catalog.js';
 import { won, ymd, today, addDays, parseYmd, DOW, range } from '../../lib/util.js';
 import { fmtKm } from '../../lib/stores.js';
 import { basisText } from '../../lib/price.js';
 import { cakeWant, matchShops, newQuoteReq, chooseQuote, tryOwnerQuote, quoteById, reqTitle, AREAS, BUDGETS_Q, TIMES_Q, MEMO_CHIPS } from '../../lib/quotes.js';
 
-export const quoteVer = (path = '') => queryOf(path).get('v') || (() => { try { return localStorage.getItem('ake:qv') || 'a'; } catch { return 'a'; } })();
 const md = (d) => { const x = parseYmd(d); return `${x.getMonth() + 1}/${x.getDate()}(${DOW[x.getDay()]})`; };
 const sizeLine = (id) => { const z = sizeOf(id); return `${z.name} · ${z.cm}cm`; };
 // 사장님 견적(직접 보냄) · 예상 견적(가게 공개 가격으로 계산) · 평균가(가격 미공개 → 수원 평균)
@@ -139,14 +138,22 @@ const sorter = { sim: (a, b) => b.sim - a.sim, price: (a, b) => a.price - b.pric
 const Av = ({ q, size = 48 }) => { const src = q.main || q.photos?.[0]; return <span className="qav" style={{ width: size, height: size }}>{src ? <img src={src} alt="" loading="lazy" /> : <Icon n="store" />}</span>; };
 const Kind = ({ q }) => <span className={`qkind ${kindKey(q)}`}>{kindName(q)}</span>;
 
-function SortChips({ sort, setSort }) {
-  return <div className="qsort">{SORTS.map(([k, nm]) => <button key={k} className={`chip sm ${sort === k ? 'on' : ''}`} onClick={() => setSort(k)}>{nm}</button>)}</div>;
+// 정렬 + 보기 방식(사진 카드 · 가격만)
+function SortBar({ sort, setSort, view, setView }) {
+  return (
+    <div className="qsort">
+      {SORTS.map(([k, nm]) => <button key={k} className={`chip sm ${sort === k ? 'on' : ''}`} onClick={() => setSort(k)}>{nm}</button>)}
+      <div className="vtog qvt" role="group" aria-label="보기 방식">
+        <button className={view === 'card' ? 'on' : ''} onClick={() => setView('card')} aria-label="사진 카드로 보기" aria-pressed={view === 'card'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinejoin="round"><rect x="4" y="4" width="16" height="7" rx="2" /><rect x="4" y="14" width="16" height="7" rx="2" /></svg></button>
+        <button className={view === 'list' ? 'on' : ''} onClick={() => setView('list')} aria-label="가격만 간단히 보기" aria-pressed={view === 'list'}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round"><path d="M5 6.5h14M5 12h14M5 17.5h14" /></svg></button>
+      </div>
+    </div>
+  );
 }
 
-// A 카드: 숨고처럼 가게 · 작품 사진 줄 · 금액
-function ListA({ list, open, sort, setSort, chosen }) {
+// 사진 카드: 숨고처럼 가게 · 작품 사진 줄 · 금액
+function ListA({ list, open, chosen }) {
   return (<>
-    <SortChips sort={sort} setSort={setSort} />
     {list.map((q) => (
       <button key={q.id} className={`qa ${chosen === q.id ? 'picked' : ''}`} onClick={() => open(q)}>
         <div className="qa-top">
@@ -161,42 +168,11 @@ function ListA({ list, open, sort, setSort, chosen }) {
   </>);
 }
 
-// B 사진 넘기기: 가게 작품 사진을 크게, 내 케이크와 나란히
-function ListB({ r, list, open, chosen }) {
-  const [i, setI] = useState(0);
-  const rail = useRef(null);
-  const to = (k) => { const el = rail.current?.children[k]; if (el) rail.current.scrollTo({ left: el.offsetLeft - 16, behavior: 'smooth' }); };
-  return (<>
-    <div className="qb-rail" ref={rail} onScroll={(e) => { const w = e.currentTarget.firstElementChild?.offsetWidth || 1; setI(Math.round(e.currentTarget.scrollLeft / (w + 12))); }}>
-      {list.map((q) => (
-        <div key={q.id} className={`qb ${chosen === q.id ? 'picked' : ''}`}>
-          <button className="qb-ph" onClick={() => open(q)}>
-            {q.photos[0] ? <img src={q.photos[0]} alt={`${q.name} 작품`} loading="lazy" /> : <span className="qb-none"><Icon n="store" /></span>}
-            <span className="qb-sim">비슷해요 {q.sim}%</span>
-            <span className="qb-mine"><img src={r.src} alt="" /><small>내 케이크</small></span>
-          </button>
-          <div className="qb-body">
-            <div className="row"><b className="grow">{q.name}</b><Kind q={q} /></div>
-            <small>{fmtKm(q.d)} · {q.why[0] || q.gu}</small>
-            <div className="qb-price">{won(q.price)}</div>
-            <button className="btn pri block sm" onClick={() => open(q)}>견적 자세히 보기</button>
-          </div>
-        </div>
-      ))}
-    </div>
-    {list.length > 1 && <div className="qb-dots">{list.map((q, k) => <i key={q.id} className={k === i ? 'on' : ''} />)}</div>}
-    <div className="qb-list">
-      {list.map((q, k) => <button key={q.id} className={k === i ? 'on' : ''} onClick={() => to(k)}><span className="grow">{q.name}</span><b>{won(q.price)}</b></button>)}
-    </div>
-  </>);
-}
-
-// C 비교 목록: 토스처럼 숫자를 크게, 비슷한 정도는 막대로
-function ListC({ list, open, sort, setSort, chosen, waiting }) {
+// 가격만: 토스처럼 숫자를 크게, 비슷한 정도는 막대로
+function ListC({ list, open, chosen }) {
   const prices = list.map((q) => q.price);
   const best = [...list].sort(sorter.sim)[0];
   return (<>
-    <h2 className="qc-title">{waiting ? `견적을 모으고 있어요` : `${list[0]?.kind === 'owner' && list.length === 1 ? '사장님 견적이' : `견적 ${list.length}개가`} 도착했어요`}</h2>
     {list.length > 0 && (
       <div className="qc-stats">
         <div><small>가장 낮은 금액</small><b>{won(Math.min(...prices))}</b></div>
@@ -204,7 +180,6 @@ function ListC({ list, open, sort, setSort, chosen, waiting }) {
         <div><small>가장 비슷한 곳</small><b>{best.sim}%</b></div>
       </div>
     )}
-    <SortChips sort={sort} setSort={setSort} />
     <div className="qc-list">
       {list.map((q, k) => (
         <button key={q.id} className={`qc-row ${chosen === q.id ? 'picked' : ''}`} onClick={() => open(q)}>
@@ -218,11 +193,12 @@ function ListC({ list, open, sort, setSort, chosen, waiting }) {
   </>);
 }
 
-export function QuoteResults({ params, path }) {
+export function QuoteResults({ params }) {
   const st = useApp();
   const r = quoteById(st, params.id);
   const [sort, setSort] = useState('sim');
-  const v = quoteVer(path);
+  const view = st.quoteView === 'list' ? 'list' : 'card';
+  const setView = (x) => setState({ quoteView: x });
   if (!r) return <div className="screen"><Header title="받은 견적" fallback="/c/orders" /><Empty icon="receipt">견적 요청을 찾을 수 없어요.<br />견적 요청은 이 기기에 최근 6개까지 남아요.</Empty></div>;
   const got = r.shops.filter((q) => q.state === 'arrived').sort(sorter[sort]);
   const wait = r.shops.filter((q) => q.state === 'wait');
@@ -230,9 +206,9 @@ export function QuoteResults({ params, path }) {
   const open = (q) => nav(`/c/quote/${r.id}/${encodeURIComponent(q.id)}`);
   const total = r.shops.length;
   const done = total - wait.length;
-  const ListV = v === 'b' ? ListB : v === 'c' ? ListC : ListA;
+  const ListV = view === 'list' ? ListC : ListA;
   return (
-    <div className={`screen qr qv-${v}`}>
+    <div className={`screen qr qv-${view}`}>
       <Header title="받은 견적" fallback="/c/orders" />
       <div className="scroll" style={{ paddingBottom: 40 }}>
         <div className="qh">
@@ -251,7 +227,8 @@ export function QuoteResults({ params, path }) {
           <button className="qchosen" onClick={() => nav(`/c/order/${r.orderId}`)}><Icon n="check" size="sm" /><span className="grow">{r.shops.find((q) => q.id === r.chosen)?.name}에 주문했어요</span><b>주문 보기 ›</b></button>
         )}
         <div className="qr-list">
-          {got.length > 0 && <ListV r={r} list={got} open={open} sort={sort} setSort={setSort} chosen={r.chosen} waiting={wait.length > 0} />}
+          {got.length > 0 && <SortBar sort={sort} setSort={setSort} view={view} setView={setView} />}
+          {got.length > 0 && <ListV list={got} open={open} chosen={r.chosen} />}
           {wait.map((q) => (
             <div key={q.id} className="qw">
               <Av q={q} size={40} />
