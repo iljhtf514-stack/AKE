@@ -62,6 +62,11 @@ export function RoleSelect() {
   const Li = ({ children }) => <li><i>✓</i>{children}</li>;
   return (
     <div className="role screen fade">
+      {/* 초록 첫 화면 머리 (design/fresh): 글자 로고 + 한 줄 소개 + 케이크 그림 */}
+      <div className="fz-hero">
+        <div className="fz-brand"><b><em>i</em>AKE<i>.</i></b><span>원하는 케이크,<br />가까운 공방에서.</span></div>
+        <img className="fz-art" src={`${BASE}brand/role-customer.png`} alt="" draggable={false} />
+      </div>
       <h2>어떻게 사용하실 건가요?</h2>
       <p className="lead">사장님과 고객이 한 앱에서 주문을 끝내요.</p>
       <div className="split">
@@ -69,7 +74,7 @@ export function RoleSelect() {
           <span className="go">›</span>
           <span className="lbl">고객{st.role === 'customer' && <em className="last">지난번 선택</em>}</span>
           <h3>고객용</h3>
-          <p>내 주변 케이크<br />찾고 주문하기</p>
+          <p>내 주변 케이크 찾고 주문하기</p>
           <ul><Li>지도에서 바로 찾기</Li><Li>가격 먼저 확인</Li><Li>사장님과 바로 대화</Li></ul>
           <img className="art" src={`${BASE}brand/role-customer.png`} alt="" />
         </button>
@@ -77,7 +82,7 @@ export function RoleSelect() {
           <span className="go">›</span>
           <span className="lbl">사장님{st.role === 'owner' && <em className="last">지난번 선택</em>}</span>
           <h3>사장님용</h3>
-          <p>가게 등록하고<br />주문 받기</p>
+          <p>가게 등록하고 주문 받기</p>
           <ul><Li>3분이면 가게 등록</Li><Li>주문이 실시간 도착</Li><Li>매출·장부·근무기록</Li></ul>
           <img className="art" src={`${BASE}brand/role-owner.png`} alt="" />
         </button>

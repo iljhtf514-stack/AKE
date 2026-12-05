@@ -21,6 +21,17 @@ import { loadImage, loadDataURL, toDataURL, analyzeImage } from '../../lib/image
 import { aiAnalyzePhoto, aiParseFind } from '../../lib/ai.js';
 import { enrich, googleFind, onPlaces } from '../../lib/gplaces.js';
 
+const BASE = import.meta.env.BASE_URL;
+// 케이크 종류는 그림 타일(목록 위), 나머지 조건(앱 주문·당일 픽업…)은 지도 위 알약으로 나눈다
+const CATS = [
+  { id: 'all', name: '전체', o: { design: 'vintage', cream: 'butter' } },
+  { id: 'lettering', o: { design: 'simple', cream: 'white', text: 'HBD' } },
+  { id: 'character', o: { design: 'character', cream: 'sky' } },
+  { id: 'flower', o: { design: 'flower', cream: 'pink' } },
+  { id: 'photo', o: { design: 'photo', cream: 'lavender' } },
+  { id: 'rice', o: { design: 'flower', cream: 'white', shape: 'square' } },
+].map((c) => ({ ...c, name: c.name || FILTERS.find((f) => f.id === c.id)?.name || c.id }));
+const QUICK = FILTERS.filter((f) => !CATS.some((c) => c.id === f.id));
 const lookOf = (s) => s.hero || s.portfolio?.[0]?.design || storeLook(s);
 export function StoreThumb({ s }) {
   // 가게 대표 사진(팀이 모은 사진 1번) → 구글 사진 → 사장님 작품 → 없으면 가게 스타일 그림
@@ -75,24 +86,30 @@ export function StoreCard({ r, sel, onClick, fav, onFav, picked, className = '' 
 // 입점 가게 도장 (케이크 모양)
 const STAMP = <span className="stamp" title="iAKE 입점 · 앱 주문"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h16M5.5 20v-6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6M5.5 15.6c1.4.9 2.8.9 4.2 0s2.8-.9 4.2 0 2.8.9 4.1 0M12 12V8.6" /><path d="M12 3.6c1 1.1 1 2.2 0 2.8-1-.6-1-1.7 0-2.8z" fill="currentColor" /></svg></span>;
 
-// 사진으로 보기(3칸): [사진 · 찜 · 태그] 이름 / 1호 가격 / 거리 · 키워드
+// 사진으로 보기(2칸 카드): 이름 / 1호 가격 / [사진 · 도장 · 태그] / 거리 · 키워드 + 찜 단추
 export function StoreTile({ r, sel, onClick, fav, onFav, picked }) {
   const { s, d } = r;
   const hp = headlinePrice(s);
   const inApp = canOrderInApp(s);
   const tag = s.sameDay ? ['당일 픽업', ''] : inApp ? ['앱 주문', ''] : null;
+  const kw = keywordsOf(s, 1)[0];
   return (
     <button className={`gcard ${sel ? 'sel' : ''}`} onClick={onClick}>
+      <div className="gnm">{s.name}</div>
+      <div className="gpr">{hp ? range(hp.lo, hp.hi, true) : <small>가격 정보 없음</small>}</div>
       <div className="gth">
         <StoreThumb s={s} />
         {inApp && STAMP}
-        {picked != null ? <span className={`gfav pick ${picked ? 'on' : ''}`} aria-label="비교 선택"><Icon n={picked ? 'check' : 'plus'} /></span>
-          : onFav && <span className={`gfav ${fav ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); onFav(); }} role="button" aria-label="찜"><Icon n="heart" fill={fav} /></span>}
         {tag && <span className={`gtag ${tag[1]}`}>{tag[0]}</span>}
       </div>
-      <div className="gnm">{s.name}</div>
-      <div className="gpr">{hp ? range(hp.lo, hp.hi, true) : <small>가격 정보 없음</small>}</div>
-      <div className="gmeta">{[d != null ? fmtKm(d) : null, keywordsOf(s, 1)[0]].filter(Boolean).join(' · ')}</div>
+      <div className="gbot">
+        <div className="gmeta">
+          {d != null && <span><Icon n="pin" />{fmtKm(d)}</span>}
+          {kw && <span><Icon n="sparkle" />{kw}</span>}
+        </div>
+        {picked != null ? <span className={`gfav pick ${picked ? 'on' : ''}`} aria-label="비교 선택"><Icon n={picked ? 'check' : 'plus'} /></span>
+          : onFav && <span className={`gfav ${fav ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); onFav(); }} role="button" aria-label="찜"><Icon n="heart" fill={fav} /></span>}
+      </div>
     </button>
   );
 }
@@ -302,6 +319,13 @@ export default function CustomerHome() {
     nav(`/store/${r.s.id}`);
   };
   const card = (r, extra) => <StoreCard r={r} sel={sel === r.s.id} fav={st.favs.includes(r.s.id)} onFav={() => toggleFav(r.s.id)} {...extra} onClick={() => tap(r)} />;
+  // 목록 사이 배너 (찾기 조건이 없을 때만): 사진 한 장으로 AI 찾기
+  const promo = !find && !cmpMode ? (
+    <button key="fz-promo" className="fz-promo" onClick={openFind}>
+      <span className="pt"><small>iAKE AI 찾기</small><b>사진 한 장이면<br />비슷한 케이크 가게까지</b><em>지금 찾아보기</em></span>
+      <span className="pa"><CakeView o={{ design: 'flower', cream: 'pink', text: '' }} bg={false} /></span>
+    </button>
+  ) : null;
 
   return (
     <div className="screen fade" ref={wrap}>
@@ -311,30 +335,38 @@ export default function CustomerHome() {
           googleKey={gKey} kakaoKey={kKey} prefer="kakao" onMapFail={(w) => { setMapBad(w); toast(`${w === 'google' ? '구글' : '카카오'} 지도 키를 확인해 주세요. 기본 지도로 보여 드려요`, 3500); }} />
 
         <div className="mtop">
-          {/* 검색창 + AI 찾기 한 줄 (11/23 UI): [돋보기 가게·동네 검색 | 사진 | + AI 찾기] [알림] */}
-          <div className="mbar">
-            <div className={`msearch ${bySearch ? 'on' : ''}`} data-coach="search" role="button" tabIndex={0} onClick={() => setSearchOpen(true)}>
-              <Icon n="search" />
-              <span className="q">{bySearch ? find.text : '가게·동네 검색'}</span>
-              {bySearch && <span className="x" role="button" aria-label="검색 지우기" onClick={(e) => { e.stopPropagation(); clearFind(); toast('검색을 지웠어요'); }}><Icon n="close" size="sm" /></span>}
-              {!bySearch && <span className="cam2" role="button" aria-label="사진으로 찾기" onClick={(e) => { e.stopPropagation(); setFindOpen('photo'); }}><Icon n="camera" /></span>}
-              <span className={`aibtn ${byAI ? 'on' : ''}`} data-coach="find" role="button" aria-label="AI로 케이크 가게 찾기" onClick={(e) => { e.stopPropagation(); openFind(); }}>
-                {byAI && find.photo?.thumb ? <img loading="lazy" decoding="async" src={find.photo.thumb} alt="" /> : <Icon n="sparkle" size="sm" />}{byAI ? `AI 조건 ${nFind || 1}` : 'AI 찾기'}
-                {byAI && <i role="button" aria-label="조건 지우기" onClick={(e) => { e.stopPropagation(); clearFind(); toast('찾기 조건을 지웠어요'); }}><Icon n="close" size="sm" /></i>}
-              </span>
+          {/* 초록 머리 (design/fresh): [케이크 그림 | 케이크 찾는 곳 · 동네 ▾] [알림] / [돋보기 가게·동네 검색 | 사진 | AI 찾기] */}
+          <div className="fz-hd">
+            <div className="fz-row">
+              <button className="fz-loc" onClick={() => setLocOpen(true)} aria-label="찾는 위치 바꾸기">
+                <img className="fz-av" src={`${BASE}brand/home-cake.webp`} alt="" draggable={false} />
+                <span className="fz-lt"><small><Icon n="pin" />케이크 찾는 곳</small><b><span>{locLabel}</span><Icon n="down" /></b></span>
+              </button>
+              <NotiBell role="c" />
             </div>
-            <NotiBell role="c" />
+            <div className="mbar">
+              <div className={`msearch ${bySearch ? 'on' : ''}`} data-coach="search" role="button" tabIndex={0} onClick={() => setSearchOpen(true)}>
+                <Icon n="search" />
+                <span className="q">{bySearch ? find.text : '가게·동네 검색'}</span>
+                {bySearch && <span className="x" role="button" aria-label="검색 지우기" onClick={(e) => { e.stopPropagation(); clearFind(); toast('검색을 지웠어요'); }}><Icon n="close" size="sm" /></span>}
+                {!bySearch && <span className="cam2" role="button" aria-label="사진으로 찾기" onClick={(e) => { e.stopPropagation(); setFindOpen('photo'); }}><Icon n="camera" /></span>}
+                <span className={`aibtn ${byAI ? 'on' : ''}`} data-coach="find" role="button" aria-label="AI로 케이크 가게 찾기" onClick={(e) => { e.stopPropagation(); openFind(); }}>
+                  {byAI && find.photo?.thumb ? <img loading="lazy" decoding="async" src={find.photo.thumb} alt="" /> : <Icon n="sparkle" size="sm" />}{byAI ? `AI 조건 ${nFind || 1}` : 'AI 찾기'}
+                  {byAI && <i role="button" aria-label="조건 지우기" onClick={(e) => { e.stopPropagation(); clearFind(); toast('찾기 조건을 지웠어요'); }}><Icon n="close" size="sm" /></i>}
+                </span>
+              </div>
+            </div>
           </div>
           <div className="mchips" data-coach="chips">
-            <button className="mchip loc" onClick={() => setLocOpen(true)}><Icon n="pin" /><span>{locLabel}</span><Icon n="down" /></button>
-            {FILTERS.filter((f) => f.id !== 'all').map((f) => <button key={f.id} className={`mchip ${filter === f.id ? 'on' : ''}`} onClick={() => { setFilter(filter === f.id ? 'all' : f.id); setSel(null); }}>{f.name}</button>)}
+            {QUICK.map((f) => <button key={f.id} className={`mchip ${filter === f.id ? 'on' : ''}`} onClick={() => { setFilter(filter === f.id ? 'all' : f.id); setSel(null); }}>{f.name}</button>)}
           </div>
         </div>
         {moved && <button className="mre" onClick={searchHere}><Icon n="refresh" size="sm" />이 지역에서 다시 찾기</button>}
-        <div className="mfabs" data-coach="fabs" style={{ bottom: `calc(var(--tab) + var(--sb) + ${lower + 12}px)` }}>
+        {/* 목록을 끝까지 올리면 지도 단추가 위 머리·칩과 겹치므로 숨긴다 ('지도 보기'로 내리면 다시 보임) */}
+        {!(!cardMode && snap === 'full' && !drag) && <div className="mfabs" data-coach="fabs" style={{ bottom: `calc(var(--tab) + var(--sb) + ${lower + 12}px)` }}>
           <button className={`mfab ${st.loc.src === 'gps' ? 'on' : ''}`} onClick={locate} aria-label="내 위치"><Icon n="gps" /></button>
           <button className="mfab" onClick={() => setShareOpen(true)} aria-label="위치 공유"><Icon n="share" /></button>
-        </div>
+        </div>}
         {hubVer() === '4' && <button className="mmake" style={{ bottom: `calc(var(--tab) + var(--sb) + ${lower + 12}px)` }} onClick={() => nav('/c/make')}><Icon n="sparkle" size="sm" />AI로 만들고 견적 받기</button>}
 
         {cardMode ? (
@@ -363,6 +395,11 @@ export default function CustomerHome() {
             </div>
             {!gKey && !kKey && <a className="osm-line" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">지도 © OpenStreetMap</a>}
             <div className={`bl ${view === 'grid' ? 'grid' : ''}`}>
+              {/* 케이크 종류 타일 (그림) — 누르면 그 종류만, 다시 누르면 전체 */}
+              <div className="fz-sec"><h3>어떤 케이크를 찾으세요?</h3><button className="fz-more" onClick={openFind}>자세히 찾기</button></div>
+              <div className="fz-cats">
+                {CATS.map((c) => <button key={c.id} className={`fz-cat ${filter === c.id ? 'on' : ''}`} onClick={() => { setFilter(c.id === 'all' || filter === c.id ? 'all' : c.id); setSel(null); }}><CakeView o={c.o} bg={false} /><span>{c.name}</span></button>)}
+              </div>
               {ranked.length === 0 && (
                 <div className="empty">이 조건에 맞는 가게가 없어요.<br />조건을 줄이거나 범위를 넓혀 보세요.
                   <div className="row" style={{ marginTop: 12, justifyContent: 'center' }}>{(nFind > 0 || find?.text) && <button className="btn sec sm" onClick={clearFind}>조건 지우기</button>}<button className="btn line sm" onClick={() => setLocOpen(true)}>범위 넓히기</button></div></div>
@@ -371,14 +408,17 @@ export default function CustomerHome() {
                 // 사진 3칸: 조건에 딱 맞는 가게 / 조금 다른 가게를 나눠서
                 const cut = firstPartial ? ranked.indexOf(firstPartial) : ranked.length;
                 const tile = (r) => <StoreTile key={r.s.id} r={r} sel={sel === r.s.id} fav={st.favs.includes(r.s.id)} onFav={() => toggleFav(r.s.id)} picked={cmpMode ? cmp.includes(r.s.id) : undefined} onClick={() => tap(r)} />;
+                const first = ranked.slice(0, cut).map(tile);
+                if (promo && first.length >= 2) first.splice(2, 0, promo); // 첫 줄(2곳) 다음에 AI 찾기 배너
                 return (<>
-                  {cut > 0 && <div className="sgrid">{ranked.slice(0, cut).map(tile)}</div>}
+                  {cut > 0 && <div className="sgrid">{first}</div>}
                   {firstPartial && <div className="sec-t" style={{ margin: '16px 0 4px' }}><h3 style={{ fontSize: 15 }}>{exactN ? '조건과 조금 다른 가게' : '딱 맞는 곳은 없어요 · 비슷한 가게'}</h3><span className="more">{ranked.length - exactN}곳</span></div>}
                   {firstPartial && <div className="sgrid">{ranked.slice(cut).map(tile)}</div>}
                 </>);
-              })() : ranked.map((r) => (<div key={r.s.id}>
+              })() : ranked.map((r, i) => (<div key={r.s.id}>
                 {r === firstPartial && <div className="sec-t" style={{ margin: '16px 0 4px' }}><h3 style={{ fontSize: 15 }}>{exactN ? '조건과 조금 다른 가게' : '딱 맞는 곳은 없어요 · 비슷한 가게'}</h3><span className="more">{ranked.length - exactN}곳</span></div>}
                 {card(r, { picked: cmpMode ? cmp.includes(r.s.id) : undefined })}
+                {i === 1 && promo}
               </div>))}
               <div className="card cream pad" style={{ marginTop: 12 }}>
                 <div className="b">다른 지역도 찾을 수 있어요</div>

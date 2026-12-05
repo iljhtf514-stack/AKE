@@ -75,7 +75,7 @@ const MAIN = [
     enter: () => { findSheet(false); return goto('/c'); } },
   { n: 2, sel: '.bsheet', pad: 0, radius: 24, title: '가게 정보는 아래에서', body: '사진 · 가격 · 거리를 한눈에 보고, 누르면 가게 화면으로 가요. 위로 올리면 더 많이 보여요.',
     enter: () => goto('/c') },
-  { n: 3, sel: '.mchip.loc', pad: 4, radius: 18, title: '내 위치로 주변 가게 찾기', body: '여기를 누르면 내 위치(위치 허용)나 동네를 골라, 주변 케이크 가게를 다시 찾아요.',
+  { n: 3, sel: ['.fz-loc', '.mchip.loc'], pad: 4, radius: 18, title: '내 위치로 주변 가게 찾기', body: '여기를 누르면 내 위치(위치 허용)나 동네를 골라, 주변 케이크 가게를 다시 찾아요.',
     enter: () => goto('/c') },
   { n: 4, sel: '[data-coach="find"]', pad: 4, title: 'AI 찾기', body: '원하는 케이크 사진을 넣거나 말로 찾고, 카테고리를 골라 AI로 케이크 이미지도 만들어요. 눌러 보면 자세히 알려 드려요!', doneLabel: '시작하기',
     enter: () => goto('/c') },

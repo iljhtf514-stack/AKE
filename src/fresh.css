@@ -1,0 +1,304 @@
+/* ═════ design/fresh 시안: 'Foodie' 앱 느낌 (인스타 릴 DeUZtNAJMG8 참고) ═════
+   초록 그라데이션 머리(아래 모서리 둥글게) · 연회색 바탕에 흰 카드 + 옅은 그림자 · 알약 단추(진초록→연두) · 연한 입력칸 · 평평한 흰 탭바(고른 탭 초록)
+   design.css 다음에 읽는다. 기능·데이터는 그대로, 겉모양만 바꾼다. 색은 아래 변수만 바꾸면 되고, html[data-skin=pink] 는 같은 모양의 분홍판이다. */
+
+/* ── 1. 색·모양 변수 ── */
+.phone, .phone.th-c, .phone.th-o {
+  --fz-deep: #3A5212; --fz-hd1: #4B681D; --fz-mid: #5E8A22; --fz-lite: #8DBF45; --fz-tab: #6B912C; --fz-hi: #D7F08F;
+  --fz-tint: #EEF4E2; --fz-tint2: #E1ECCD; --fz-tint-ink: #4A6E1A; --fz-ring: rgba(94, 138, 34, 0.18);
+  --fz-page: #F6F7F2; --fz-fill: #F0F2EB; --fz-line: #E6E8DF;
+  --fz-hd: linear-gradient(118deg, var(--fz-hd1) 0%, var(--fz-mid) 52%, var(--fz-lite) 100%);
+  --fz-btn: linear-gradient(90deg, var(--fz-deep) 0%, var(--fz-mid) 58%, var(--fz-lite) 100%);
+  --fz-btn-sh: 0 6px 16px rgba(62, 92, 22, 0.24);
+  --fz-sh: 0 2px 14px rgba(40, 52, 20, 0.07), 0 0 0 1px rgba(40, 52, 20, 0.03);
+  --fz-sh2: 0 6px 22px rgba(40, 52, 20, 0.13);
+  --pri: var(--fz-mid); --pri2: var(--fz-deep); --on-pri: #fff; --tonal: var(--fz-tint); --on-tonal: var(--fz-tint-ink); --accent: var(--fz-mid); --rose: var(--fz-mid); --rose2: var(--fz-deep); --sw: var(--fz-mid);
+  --acc-bg: var(--fz-tint); --acc-bg2: var(--fz-tint2); --acc-ink: var(--fz-tint-ink); --tone: var(--fz-tint); --tone2: var(--fz-tint2); --strong: var(--fz-lite); --strong-line: var(--fz-tint2);
+  --page: var(--fz-page); --bg: var(--fz-page); --ink: #1E1F1B; --ink2: #4A4C45; --mute: #85877E; --faint: #ADB0A5; --line: #ECEEE6; --line2: #E3E5DC;
+  --fill: var(--fz-fill); --bg2: var(--fz-fill); --cream: #F3F4EE; --cream2: #EEF0E8;
+  --rc: 20px; --rc-sm: 16px; --rb: 999px; --ri: 16px; --rim: 14px; --rs: 28px; --rch: 999px; --rtag: 8px;
+  --csh: var(--fz-sh); --cbd: 0 solid transparent; --ibg: var(--fz-fill); --qbg: var(--fz-fill); --focus: var(--fz-mid);
+  --chip-bg: #fff; --chip-ink: var(--ink2); --chip-bd: var(--fz-line); --on-bg: var(--fz-mid); --on-ink: #fff;
+  --glass: #fff; --glass-sh: var(--fz-sh2); --float: var(--fz-sh2); --surf-hi: #fff; --mchip-bg: #fff; --sheet: #fff; --sheetsh: 0 -8px 30px rgba(40, 52, 20, 0.1);
+  --tab: 64px; --tab-on: var(--fz-tab); --tab-off: #9A9C93; --bar: #fff; --ai-bg: var(--fz-tint); --ai-ink: var(--fz-tint-ink);
+  --me-bg: var(--fz-mid); --me-ink: #fff;
+  /* 예전 분홍 이름들 (styles.css 의 .th-c · :root 에서 분홍으로 정해 둔 것)도 같은 색으로 */
+  --pink: var(--fz-lite); --pink50: #F8FAF3; --pink100: var(--fz-tint); --pink200: var(--fz-tint2); --gh: rgba(94, 138, 34, 0.06); --ghbase: #FAFBF6;
+  --p50: var(--cream); --p100: var(--fz-tint); --p200: var(--fz-tint2); --p300: var(--fz-lite); --p400: var(--fz-lite); --p500: var(--fz-mid); --p600: var(--fz-mid); --p700: var(--fz-deep); --berry: var(--fz-deep); --theme: var(--fz-mid);
+}
+/* 분홍판 (?skin=pink) — 모양은 같고 색만 */
+html[data-skin="pink"] .phone, html[data-skin="pink"] .phone.th-c, html[data-skin="pink"] .phone.th-o {
+  --fz-deep: #8A1F3C; --fz-hd1: #A3284A; --fz-mid: #C83A5A; --fz-lite: #F08CA2; --fz-tab: #C23A55; --fz-hi: #FFE1E8;
+  --fz-tint: #FCEAEE; --fz-tint2: #F8D9E0; --fz-tint-ink: #A42B47; --fz-ring: rgba(200, 58, 90, 0.18);
+  --fz-page: #F8F5F6; --fz-fill: #F3EEF0; --fz-line: #ECE4E7;
+  --fz-btn-sh: 0 6px 16px rgba(160, 40, 70, 0.24);
+  --fz-sh: 0 2px 14px rgba(60, 30, 40, 0.07), 0 0 0 1px rgba(60, 30, 40, 0.03);
+  --fz-sh2: 0 6px 22px rgba(60, 30, 40, 0.13);
+  --cream: #F6F2F3; --cream2: #F2ECEE; --pink50: #FDF8F9; --gh: rgba(200, 58, 90, 0.06); --ghbase: #FDF9FA;
+}
+
+/* ── 2. 바탕과 유리 효과 끄기 ── */
+.phone .screen, .phone .role { background-color: var(--page); }
+.phone .tabbar, .phone .msearch, .phone .bell, .phone .mchip, .phone .mfab, .phone .bsheet, .phone .sheet, .phone .mre, .phone .mlistbtn, .phone .stickybar,
+.phone .hb.fixed button, .phone .mi .heart, .phone .gcard .gfav { -webkit-backdrop-filter: none; backdrop-filter: none; }
+
+/* ── 3. 단추 · 입력칸 · 칩 · 카드 ── */
+.phone .btn.pri, .phone .gingham .btn.pri, .phone .btn.solid, .phone .btn.go, .phone.th-o .btn.ok, .phone.th-o .todo .btn.ok, .phone .stickybar .btn.pri { background: var(--fz-btn); color: #fff; border: 0; box-shadow: var(--fz-btn-sh); }
+.phone .btn.pri.xs, .phone .btn.pri.sm { box-shadow: none; }
+.phone .btn.pri:disabled, .phone .gingham .btn.pri:disabled, .phone .stickybar .btn.pri:disabled { background: #E4E6DE; color: #9A9C93; box-shadow: none; }
+.phone .btn.sec, .phone.th-o .btn.sec, .phone.th-o .btn.ok2 { background: var(--fz-tint); color: var(--fz-tint-ink); border: 0; }
+.phone .btn.line, .phone .card .btn.line, .phone .shopcard .btn.line, .phone .ocard .btn.line { background: var(--fz-fill); color: var(--ink); border: 0; }
+.phone .btn.ghost { background: var(--fz-fill); color: var(--ink); }
+.phone .stickybar .btn.line { background: var(--fz-fill); }
+.phone .inp, .phone .ordf .inp, .phone .mk-inp, .phone .card .inp, .phone .shopcard .inp, .phone .sendrow .inp, .phone .askcard .inp, .phone .screen > .row .inp { background: var(--fz-fill); border: 1.5px solid transparent; border-radius: 16px; }
+.phone input.inp { border-radius: 999px; padding-left: 20px; padding-right: 20px; }
+.phone .inp:focus, .phone .ordf .inp:focus { background: #fff; border-color: var(--fz-mid); box-shadow: 0 0 0 4px var(--fz-ring); outline: none; }
+.phone .composer .inp, .phone.th-o .composer .inp { background: #fff; box-shadow: var(--fz-sh); }
+.phone .qbox, .phone .feedtop .qbox { background: var(--fz-fill); border-radius: 999px; }
+.phone .check input { accent-color: var(--fz-mid); }
+.phone .chip:not(.on), .phone .card .chip:not(.on), .phone .mk-opts .chip:not(.on), .phone .mk-opts .mk-chips button:not(.on), .phone .sheet .chip:not(.on) { background: var(--fz-fill); color: var(--ink2); border-color: transparent; }
+.phone .chip.on, .phone .mk-chips button.on, .phone .opt.on, .phone .opt2.on, .phone .dchip.on, .phone .payopt.on, .phone .pcal-btn.on { background: var(--fz-mid); color: #fff; border-color: var(--fz-mid); }
+.phone .tag.pink, .phone .scard .tag.pink { background: var(--fz-tint); color: var(--fz-tint-ink); }
+.phone .scard .tag:not(.pink):not(.ok):not(.warn):not(.danger):not(.blue) { background: var(--fz-fill); color: var(--ink2); }
+.phone .card, .phone .shopcard, .phone .ocard, .phone .ocard.oc2, .phone .ocard.oc3, .phone .setrow, .phone .myprof, .phone .mk-card, .phone .mk-opts, .phone .mk-sum, .phone .paybox, .phone .sumcard { background-color: #fff; border: 0; box-shadow: var(--fz-sh); }
+.phone .card.cream, .phone .note:not(.warn):not(.ok) { background: #fff; box-shadow: var(--fz-sh); }
+.phone .opt, .phone .opt2, .phone .dchip, .phone .payopt { background: #fff; border-color: var(--fz-line); }
+.phone .seg, .phone .vtog { background: #E8EAE1; }
+.phone .seg button.on, .phone .vtog button.on { background: #fff; color: var(--fz-tint-ink); }
+.phone .toggle.on, .phone.th-c .toggle.on, .phone.th-c .tg.on { background: var(--fz-mid); }
+.phone .sec-t h3 { font-weight: 800; letter-spacing: -0.03em; }
+.phone .sec-t .more { color: var(--fz-mid); font-weight: 700; }
+
+/* ── 4. 아래 탭: 평평한 흰 막대, 고른 탭은 초록 ── */
+.phone .tabbar { left: 0; right: 0; bottom: 0; height: calc(var(--tab) + var(--sb)); padding: 0 8px var(--sb); border: 0; border-radius: 0; background: #fff; box-shadow: 0 -1px 0 rgba(40, 52, 20, 0.05), 0 -8px 24px rgba(40, 52, 20, 0.06); }
+.phone .tabbar button { border-radius: 0; background: none; gap: 4px; font-size: 11.5px; font-weight: 600; color: var(--tab-off); }
+.phone .tabbar button .ico { width: 25px; height: 25px; }
+.phone .tabbar button.on, .phone.th-o .tabbar button.on { color: var(--tab-on); background: none; font-weight: 800; }
+.phone .tabbar .badge, .phone.th-o .tabbar .badge { background: #E5484D; }
+.phone .with-tab { padding-bottom: calc(var(--tab) + var(--sb) + 24px); }
+
+/* ── 5. 탭 화면 머리: 초록 그라데이션 + 둥근 아래 모서리 ── */
+.phone .apphdr { height: calc(72px + var(--st)); padding: var(--st) 14px 0 18px; margin-bottom: 6px; background: var(--fz-hd); color: #fff; border-radius: 0 0 26px 26px; box-shadow: 0 8px 22px rgba(40, 60, 10, 0.14); }
+html[data-skin="pink"] .phone .apphdr { box-shadow: 0 8px 22px rgba(120, 20, 50, 0.14); }
+.phone .apphdr h1 { color: #fff; font-size: 24px; font-weight: 800; letter-spacing: -0.04em; }
+.phone .apphdr .ib, .phone .apphdr .bell { background: rgba(255, 255, 255, 0.2); color: #fff; box-shadow: none; border-radius: 50%; }
+.phone .apphdr .homebtn img { background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55); }
+.phone .apphdr .btn.line, .phone .apphdr .btn.sec { background: rgba(255, 255, 255, 0.22); color: #fff; }
+.phone .apphdr .btn.pri { background: #fff; color: var(--fz-tint-ink); box-shadow: none; }
+/* 안쪽 화면 머리(뒤로 가기): 바탕색 그대로, 동그란 흰 단추 */
+.phone .hdr { background: var(--page); }
+.phone .hdr .ib { background: #fff; box-shadow: var(--fz-sh); }
+.phone .hdr h1 { font-weight: 800; }
+/* 화면 안 탭 묶음 */
+.phone .utabs { background: #E8EAE1; }
+.phone .utabs button.on { color: var(--fz-tint-ink); font-weight: 800; }
+
+/* ── 6. 지도 홈 ── */
+.phone .maphome .mtop { padding: 0; }
+.phone .maphome .mtop::before { display: none; }
+.fz-hd { position: relative; overflow: hidden; padding: calc(10px + var(--st)) 16px 16px; background: var(--fz-hd); border-radius: 0 0 28px 28px; box-shadow: 0 8px 24px rgba(40, 60, 10, 0.18); }
+html[data-skin="pink"] .fz-hd { box-shadow: 0 8px 24px rgba(120, 20, 50, 0.18); }
+.fz-hd::before, .fz-hd::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.08); pointer-events: none; }
+.fz-hd::before { width: 190px; height: 190px; right: -50px; top: -80px; }
+.fz-hd::after { width: 120px; height: 120px; left: 38%; bottom: -70px; background: rgba(255, 255, 255, 0.06); }
+.fz-row { position: relative; z-index: 1; display: flex; align-items: center; gap: 10px; margin-bottom: 12px; }
+.fz-loc { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; text-align: left; color: #fff; }
+.fz-av { width: 44px; height: 44px; flex: none; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.45); }
+.fz-lt { min-width: 0; display: flex; flex-direction: column; }
+.fz-lt small { display: flex; align-items: center; gap: 3px; font-size: 12px; font-weight: 600; color: rgba(255, 255, 255, 0.86); }
+.fz-lt small .ico { width: 13px; height: 13px; color: var(--fz-hi); }
+.fz-lt b { display: flex; align-items: center; gap: 2px; min-width: 0; font-size: 16.5px; font-weight: 800; letter-spacing: -0.03em; white-space: nowrap; }
+.fz-lt b span { overflow: hidden; text-overflow: ellipsis; }
+.fz-lt b .ico { width: 17px; height: 17px; flex: none; }
+.phone .fz-row .bell { width: 44px; height: 44px; border-radius: 50%; background: rgba(255, 255, 255, 0.2); color: #fff; box-shadow: none; }
+.phone .fz-row .bell .ico { width: 22px; height: 22px; }
+.phone .fz-row .bell .badge { top: 5px; right: 5px; min-width: 17px; height: 17px; font-size: 10px; background: #FF5A4E; box-shadow: 0 0 0 2px var(--fz-mid); }
+.phone .fz-hd .mbar { position: relative; z-index: 1; }
+.phone .fz-hd .msearch { height: 50px; padding: 0 6px 0 18px; border-radius: 999px; background: #fff; box-shadow: 0 4px 14px rgba(20, 35, 5, 0.16); color: #9A9C93; font-weight: 500; }
+.phone .fz-hd .msearch > .ico { color: var(--fz-mid); }
+.phone .fz-hd .msearch .cam2 { border-radius: 50%; color: var(--ink2); }
+.phone .fz-hd .msearch .aibtn, .phone .fz-hd .msearch .aibtn.on { height: 38px; padding: 0 14px; border-radius: 999px; background: var(--fz-btn); color: #fff; font-weight: 700; }
+.phone .maphome .mchips { padding: 12px 16px 8px; margin: 0; gap: 8px; }
+.phone .maphome .mchip { height: 34px; padding: 0 15px; border: 0; border-radius: 999px; background: #fff; color: var(--ink2); font-size: 13px; font-weight: 700; box-shadow: 0 3px 12px rgba(40, 52, 20, 0.13); }
+.phone .maphome .mchip.on, .phone.th-c .maphome .mchip.on { background: var(--fz-mid); color: #fff; }
+.phone .mre { top: calc(196px + var(--st)); background: #fff; color: var(--fz-tint-ink); box-shadow: var(--fz-sh2); }
+.phone .mfabs { transform: none; right: 16px; }
+.phone .mfab { width: 46px; height: 46px; background: #fff; color: var(--ink); box-shadow: 0 4px 14px rgba(40, 52, 20, 0.14); }
+.phone .mfab.on { color: var(--fz-mid); }
+.phone .mcardwrap { bottom: calc(var(--tab) + var(--sb) + 10px); }
+.phone .mapbtn { bottom: calc(var(--tab) + var(--sb) + 16px); background: var(--fz-btn); color: #fff; box-shadow: var(--fz-btn-sh); }
+.phone .mlistbtn { background: #fff; color: var(--ink); box-shadow: var(--fz-sh2); }
+/* 지도 핀: 초록 테두리, 입점 가게는 초록 바탕 */
+.phone .pin2 .pb { border-color: var(--fz-mid); color: var(--fz-tint-ink); }
+.phone .pin2 .pb i { background: var(--fz-mid); }
+.phone .pin2 .tip { border-color: var(--fz-mid); }
+.phone .pin2.app .pb { background: var(--fz-mid); color: #fff; }
+.phone .pin2.app .pb i { background: #fff; color: var(--fz-mid); }
+.phone .pin2.app .tip { background: var(--fz-mid); }
+/* 아래 목록 시트: 연회색 바탕 위에 흰 카드 */
+.phone .maphome .bsheet { left: 0; right: 0; bottom: calc(var(--tab) + var(--sb)); padding-bottom: 0; box-sizing: border-box; border-radius: 28px 28px 0 0; background: var(--page); box-shadow: 0 -8px 30px rgba(40, 52, 20, 0.12); overflow: hidden; }
+.phone .maphome .bsheet .bl { margin-bottom: 0; padding: 2px 16px 24px; }
+.phone .bsheet .grab i { width: 40px; height: 5px; background: #D5D8CC; }
+.phone .bsheet .bh { padding: 2px 14px 2px 20px; }
+.phone .bsheet .bh h3 { font-size: 19px; font-weight: 800; letter-spacing: -0.035em; color: var(--ink); }
+.phone .bsheet .bh h3 b { color: var(--fz-mid); }
+.phone .sortbtn { height: 34px; padding: 0 12px; border-radius: 999px; background: #fff; box-shadow: var(--fz-sh); color: var(--ink2); font-weight: 700; }
+.phone .legendrow { padding: 6px 20px 10px; color: var(--mute); }
+.phone .legendrow .lstamp { color: var(--fz-mid); border-color: var(--fz-mid); }
+.phone .legendrow .l1, .phone.th-c .legendrow .l1 { background: var(--fz-lite); }
+.phone .legendrow .cmpbtn, .phone .bsheet .cmpbtn:not(.on) { background: #fff; border: 0; box-shadow: var(--fz-sh); color: var(--ink); }
+.phone .legendrow .cmpbtn.on { background: var(--fz-mid); color: #fff; }
+/* 케이크 종류 타일 */
+.fz-sec { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 2px 10px; }
+.fz-sec h3 { margin: 0; font-size: 18px; font-weight: 800; letter-spacing: -0.035em; color: var(--ink); }
+.fz-more { flex: none; font-size: 13.5px; font-weight: 700; color: var(--fz-mid); }
+.fz-cats { display: flex; gap: 10px; overflow-x: auto; scrollbar-width: none; margin: 0 -16px 14px; padding: 2px 16px 10px; }
+.fz-cats::-webkit-scrollbar { display: none; }
+.fz-cat { flex: none; width: 80px; padding: 8px 4px 10px; border-radius: 20px; background: #fff; box-shadow: var(--fz-sh); display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 12.5px; font-weight: 700; color: var(--ink); letter-spacing: -0.04em; white-space: nowrap; transition: transform 0.15s; }
+.fz-cat:active { transform: scale(0.96); }
+.fz-cat .cakev { width: 60px; height: 52px; display: grid; place-items: center; }
+.fz-cat .cakev svg { width: 100%; height: 100%; }
+.fz-cat.on { background: var(--fz-tint); color: var(--fz-tint-ink); box-shadow: inset 0 0 0 2px var(--fz-mid); }
+/* 목록 사이 배너 */
+.fz-promo { grid-column: 1 / -1; position: relative; overflow: hidden; width: 100%; min-height: 128px; margin: 2px 0 12px; padding: 16px 128px 16px 18px; border-radius: 22px; background: var(--fz-hd); color: #fff; text-align: left; display: flex; align-items: center; box-shadow: 0 8px 20px rgba(40, 60, 10, 0.16); }
+.sgrid .fz-promo { margin: 0; }
+.fz-promo::before { content: ''; position: absolute; right: -30px; top: -40px; width: 170px; height: 170px; border-radius: 50%; background: rgba(255, 255, 255, 0.14); }
+.fz-promo .pt { position: relative; display: flex; flex-direction: column; gap: 4px; }
+.fz-promo small { font-size: 11.5px; font-weight: 800; letter-spacing: 0.02em; color: var(--fz-hi); }
+.fz-promo b { font-size: 18px; line-height: 1.3; font-weight: 900; letter-spacing: -0.045em; }
+.fz-promo em { align-self: flex-start; margin-top: 6px; padding: 6px 12px; border-radius: 999px; background: #fff; color: var(--fz-tint-ink); font-style: normal; font-size: 12.5px; font-weight: 800; }
+.fz-promo .pa { position: absolute; right: 8px; bottom: 6px; width: 120px; height: 108px; }
+.fz-promo .pa .cakev, .fz-promo .pa svg { width: 100%; height: 100%; }
+/* 가게 카드: 2칸 흰 카드 (이름·가격 가운데 → 사진 → 거리·키워드 + 초록 찜 단추) */
+.phone .sgrid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding: 2px 0 8px; }
+.phone .gcard { position: relative; display: flex; flex-direction: column; min-width: 0; padding: 12px 10px 10px; border-radius: 20px; background: #fff; box-shadow: var(--fz-sh); text-align: center; }
+.phone .gcard .gnm { margin: 0; font-size: 15px; font-weight: 800; color: var(--ink); text-align: center; }
+.phone .gcard .gpr { margin-top: 1px; font-size: 13px; font-weight: 600; color: var(--mute); text-align: center; }
+.phone .gcard .gpr small { font-size: 12px; color: var(--faint); }
+.phone .gcard .gth { margin-top: 10px; aspect-ratio: 1 / 0.82; border-radius: 14px; box-shadow: none; background: var(--fz-fill); }
+.phone .gcard .gtag { left: 8px; bottom: 8px; background: rgba(255, 255, 255, 0.95); color: var(--fz-tint-ink); font-weight: 800; }
+.phone .gcard .stamp, .phone .scard .th .stamp { color: var(--fz-mid); border-color: var(--fz-mid); }
+.phone .gcard .gbot { display: flex; align-items: flex-end; gap: 6px; margin-top: 10px; text-align: left; }
+.phone .gcard .gmeta { flex: 1; min-width: 0; margin: 0; display: grid; gap: 3px; font-size: 12px; font-weight: 600; color: var(--ink2); }
+.phone .gcard .gmeta span { display: flex; align-items: center; gap: 4px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone .gcard .gmeta .ico { width: 13px; height: 13px; flex: none; color: var(--fz-mid); }
+.phone .gcard .gfav { position: static; flex: none; width: 32px; height: 32px; border-radius: 10px; display: grid; place-items: center; background: var(--fz-tint); color: var(--fz-mid); box-shadow: none; }
+.phone .gcard .gfav svg { width: 17px; height: 17px; }
+.phone .gcard .gfav.on, .phone .gcard .gfav.pick.on { background: var(--fz-mid); color: #fff; }
+.phone .gcard.sel { box-shadow: 0 0 0 2.5px var(--fz-mid), var(--fz-sh); }
+.phone .gcard.sel .gth { box-shadow: none; }
+/* 가게 줄 카드(목록 보기 · 저장 · AI 만들기 화면) */
+.phone .scard { margin-bottom: 10px; padding: 12px; gap: 12px; border: 0; border-radius: 20px; background: #fff; box-shadow: var(--fz-sh); }
+.phone .scard:last-child { border-bottom: 0; }
+.phone .scard .th { width: 84px; height: 84px; border-radius: 14px; background: var(--fz-fill); box-shadow: none; }
+.phone .scard .nm { font-size: 16px; font-weight: 800; padding-right: 38px; }
+.phone .scard .pr { color: var(--ink2); font-weight: 700; font-size: 14px; }
+.phone .scard .fav { right: 10px; top: 10px; width: 32px; height: 32px; border-radius: 10px; background: var(--fz-tint); color: var(--fz-mid); }
+.phone .scard .fav .ico { width: 17px; height: 17px; }
+.phone .scard .fav.on { background: var(--fz-mid); color: #fff; }
+.phone .scard .fav.on .ico.fill, .phone .scard .fav .ico.fill { fill: currentColor; }
+.phone .scard.sel { box-shadow: 0 0 0 2.5px var(--fz-mid), var(--fz-sh); }
+.phone .scard.sel .nm span { color: var(--fz-tint-ink); }
+.phone .scard.mcard { box-shadow: var(--fz-sh2); }
+
+/* ── 7. 시트 · 아래 단추 줄 · 안내 ── */
+.phone .sheet { left: 0; right: 0; bottom: 0; max-height: 90%; border-radius: 28px 28px 0 0; background: #fff; box-shadow: 0 -10px 36px rgba(20, 25, 10, 0.16); }
+.phone .sheet .sh-h .ib { background: var(--fz-fill); }
+.phone .stickybar { margin: 0; padding: 12px 16px calc(12px + var(--sb)); border: 0; border-radius: 0; background: #fff; box-shadow: 0 -1px 0 rgba(40, 52, 20, 0.05), 0 -8px 24px rgba(40, 52, 20, 0.07); }
+.phone .stickybar.ordbar, .phone .stickybar.mk-bar { padding-left: 18px; }
+.phone .coach .tip .stp { color: var(--fz-mid); }
+.phone .coach .tip .next { background: var(--fz-btn); border-radius: 999px; }
+.phone .toast { border-radius: 999px; }
+
+/* ── 8. 가게 화면 · 사진 피드 ── */
+.phone .hero .hb button, .phone .storepage .hb.fixed button, .phone .floatbar button { background: #fff; box-shadow: var(--fz-sh2); }
+.phone .hero .hb .on, .phone .floatbar .on { color: var(--fz-mid); }
+.phone .storepage .hb.fixed.solid { background: linear-gradient(var(--page) 60%, transparent); }
+.phone .shead { background: var(--page); }
+.phone .factchips > span, .phone .storepage .factchips > span, .phone .linkrow a, .phone .linkrow button { background: #fff; box-shadow: var(--fz-sh); }
+.phone .dcard .im { border-radius: 18px; box-shadow: var(--fz-sh); }
+.phone .dcard.on .im { border-color: var(--fz-mid); box-shadow: 0 0 0 3px var(--fz-ring); }
+.phone .dcard .ck { background: var(--fz-mid); }
+.phone .mi .heart.on { color: var(--fz-mid); background: #fff; }
+.phone .mi .heart.on .ico { fill: var(--fz-mid); }
+.phone .feedtop { background: var(--page); }
+.phone .feedgu { background: #fff; color: var(--ink2); border-color: transparent; box-shadow: var(--fz-sh); }
+.phone .feedgu.on { background: var(--fz-mid); color: #fff; }
+.phone.th-c .bub.me, .phone.th-o .bub.me { background: var(--fz-mid); color: #fff; }
+.phone .cbtn.send, .phone.th-c .cbtn.send, .phone.th-o .cbtn.send { background: var(--fz-btn); }
+
+/* ── 9. 사장님 첫 화면 머리 ── */
+.phone .owner-top { background: var(--fz-hd); background-image: var(--fz-hd); color: #fff; border-radius: 0 0 28px 28px; padding-bottom: 22px; margin-bottom: 8px; box-shadow: 0 8px 22px rgba(40, 60, 10, 0.14); }
+.phone .owner-top .sname, .phone .owner-top h2.greet { color: #fff; }
+.phone .owner-top .bell, .phone .owner-top .bell.dark { background: rgba(255, 255, 255, 0.2); color: #fff; }
+.phone .owner-top .kpis > *, .phone .kpis.light > * { background: #fff; color: var(--ink); border: 0; box-shadow: var(--fz-sh); }
+
+/* ── 10. 역할 고르기 (첫 화면): 초록 머리 + 흰 카드 두 장 ── */
+.phone .role { padding: 0 0 calc(18px + var(--sb)); overflow-y: auto; background: var(--page); }
+.fz-hero { position: relative; flex: none; overflow: hidden; height: calc(232px + var(--st)); padding: calc(36px + var(--st)) 24px 0; background: var(--fz-hd); border-radius: 0 0 32px 32px; color: #fff; }
+.fz-hero::before { content: ''; position: absolute; right: -36px; bottom: -64px; width: 240px; height: 240px; border-radius: 50%; background: rgba(255, 255, 255, 0.16); }
+.fz-brand { position: relative; z-index: 1; }
+.fz-brand b { display: block; font-size: 40px; line-height: 1; font-weight: 900; letter-spacing: -0.04em; }
+.fz-brand b em, .fz-brand b i { font-style: normal; color: var(--fz-hi); }
+.fz-brand span { display: block; margin-top: 12px; font-size: 15px; line-height: 1.5; font-weight: 600; color: rgba(255, 255, 255, 0.9); }
+.fz-art { position: absolute; right: -6px; bottom: -4px; width: 210px; height: auto; z-index: 1; }
+.phone .role h2 { margin: 26px 22px 0; font-size: 27px; font-weight: 800; letter-spacing: -0.04em; }
+.phone .role .lead { margin: 6px 22px 18px; color: var(--mute); }
+.phone .role .split { flex: none; display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 18px; max-height: none; }
+.phone .role .pick { display: grid; grid-template-columns: 92px 1fr; align-content: center; column-gap: 14px; min-height: 0; padding: 16px 52px 16px 14px; border: 0; border-radius: 24px; background: #fff; background-image: none; box-shadow: var(--fz-sh); }
+.phone .role .pick .art { position: static; transform: none; grid-column: 1; grid-row: 1 / span 4; align-self: center; width: 92px; height: 92px; max-width: none; margin: 0; padding: 6px; object-fit: contain; border-radius: 22px; background: var(--fz-tint); }
+.phone .role .pick .lbl, .phone .role .pick h3, .phone .role .pick p, .phone .role .pick ul { grid-column: 2; }
+.phone .role .pick .lbl, .phone .role .pick.cust .lbl, .phone .role .pick.owner .lbl { color: var(--fz-mid); font-size: 12.5px; }
+.phone .role .pick h3 { margin: 2px 0 0; font-size: 20px; }
+.phone .role .pick p { margin: 3px 0 0; font-size: 13.5px; color: var(--ink2); }
+.phone .role .pick ul { margin-top: 6px; display: block; font-size: 12px; font-weight: 600; line-height: 1.5; color: var(--mute); }
+.phone .role .pick li { display: inline; padding: 0; background: none; }
+.phone .role .pick li + li::before { content: ' · '; }
+.phone .role .pick li i { display: none; }
+.phone .role .pick .go { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); width: 34px; height: 34px; border-radius: 50%; background: var(--fz-btn); color: #fff; box-shadow: var(--fz-btn-sh); }
+.phone .role .pick.owner .go { background: var(--fz-tint); color: var(--fz-mid); box-shadow: none; }
+.phone .role .pick .last { background: var(--fz-tint); color: var(--fz-tint-ink); }
+.phone .role .foot { margin: 16px 22px 0; }
+
+/* ── 11. 남은 분홍 하드코딩 정리 (styles.css 에 색을 직접 적어 둔 곳) ── */
+/* 지도 핀 v2: 흰 알약 + 연두 점, 고른 핀은 초록 바탕 */
+.phone .pin2.v2 .pb, .phone.th-c .pin2.v2 .pb, .phone .pin2.v2.pub .pb, .phone .pin2.v2.dimmed .pb { background: #fff; color: var(--fz-tint-ink); box-shadow: 0 0 0 1.5px var(--fz-tint2), 0 3px 10px rgba(30, 40, 10, 0.18); }
+.phone .pin2.v2 .pb i, .phone.th-c .pin2.v2 .pb i, .phone .pin2.v2.pub .pb i, .phone .pin2.v2.dimmed .pb i, .phone.th-c .pin2.v2.pub .pb i, .phone.th-c .pin2.v2.dimmed .pb i { background: var(--fz-lite); box-shadow: inset 0 0 0 3px #fff; }
+.phone .pin2.v2 .tip, .phone.th-c .pin2.v2 .tip { background: #fff; box-shadow: 1.5px 1.5px 0 0 var(--fz-tint2); }
+.phone .pin2.v2.sel .pb, .phone.th-c .pin2.v2.sel .pb { background: var(--fz-mid); color: #fff; box-shadow: 0 0 0 2px #fff, 0 4px 12px rgba(40, 60, 10, 0.3); }
+.phone .pin2.v2.sel .pb i, .phone.th-c .pin2.v2.sel .pb i { background: #fff; box-shadow: none; }
+.phone .pin2.v2.sel .tip, .phone.th-c .pin2.v2.sel .tip { background: var(--fz-mid); box-shadow: none; }
+.phone .pin2.v2 .stamp { color: var(--fz-mid); border-color: var(--fz-mid); box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3.5px var(--fz-tint2); }
+.phone.th-c .pin2 .pb { border-color: var(--fz-tint2); color: var(--fz-tint-ink); }
+.phone.th-c .pin2 .pb i { background: var(--fz-lite); }
+.phone.th-c .pin2.app .pb, .phone.th-c .pin2.app .tip { background: var(--fz-tint); border-color: var(--fz-tint2); }
+.phone.th-c .pin2.app .pb i, .phone.th-c .pin2.sel .pb, .phone.th-c .pin2.sel .pb i, .phone.th-c .pin2.sel .tip { background: var(--fz-mid); border-color: var(--fz-mid); }
+.phone .coach .tip .lgx .pinx { border-color: var(--fz-tint2); color: var(--fz-tint-ink); }
+.phone .coach .tip .lgx .pinx i { background: var(--fz-lite); }
+.phone .coach .tip .lgx .pinx .stampx, .phone .okstamp { color: var(--fz-mid); border-color: var(--fz-mid); }
+/* 연한 분홍 바탕 상자 → 연두 */
+.phone .paylink, .phone .askgo, .phone .tag.newreq { background: var(--fz-tint); color: var(--fz-tint-ink); }
+.phone .paylink:active { background: var(--fz-tint2); }
+.phone .paynote, .phone .payprompt, .phone .mk-engine, .phone .aimake, .phone .aibar { background: var(--fz-tint); color: var(--ink2); }
+/* 분홍 글자 → 초록 글자 */
+.phone .paynote b, .phone .paynote .ck, .phone .payprompt .ck, .phone .payprompt b, .phone .payprompt .go, .phone .mk-engine b, .phone .aimake .ic, .phone .aimake b, .phone .aibar b, .phone .aihero small,
+.phone .mk-eyebrow, .phone .mk-card small, .phone .mk-result .ed, .phone .pp-img .ai, .phone .mk-sw button.on, .phone .mk-qual button.on b, .phone .sortlist button.on b, .phone .sortlist button svg,
+.phone .bub.greet .sugg b, .phone .fwdbtn, .phone .fwdtag, .phone .saddr svg, .phone .pp-log i, .phone .payopt.on small { color: var(--fz-tint-ink); }
+/* 고른 상태 · 단추 */
+.phone .payopt.on, .phone .mk-qual button.on { border-color: var(--fz-mid); background: #fff; }
+.phone .agree.on i { background: var(--fz-mid); border-color: var(--fz-mid); }
+.phone .btn.paygo { background: var(--fz-btn); color: #fff; box-shadow: var(--fz-btn-sh); }
+.phone .tag.quoted, .phone .feedfilter i { background: var(--fz-mid); color: #fff; }
+.phone .feedtop .chip.on, .phone.th-c .feedtop .chip.on { background: var(--fz-mid); color: #fff; border-color: var(--fz-mid); }
+.phone .mk-sw button.on i { box-shadow: 0 0 0 2px #fff, 0 0 0 4px var(--fz-mid); }
+.phone .fwdbtn { border-color: var(--fz-tint2); }
+.phone .pillbtn.pink { border-color: var(--fz-tint2); background: var(--fz-tint); color: var(--fz-tint-ink); }
+.phone .pillbtn.pink.on { border-color: var(--fz-mid); background: var(--fz-tint2); }
+.phone .favbtn.on .ico { color: var(--fz-mid); fill: var(--fz-mid); }
+.phone .ordf .inp:focus { border-color: var(--fz-mid); }
+/* 주문서: 사진 올리기 칸 */
+.phone .dcard .im.up { border-color: var(--fz-tint2); background: #fff; }
+.phone .dcard.on .im.up { border-color: var(--fz-mid); background: var(--fz-tint); }
+.phone .dcard .im.up .pl { color: var(--fz-mid); }
+/* 내 계정 프로필 카드: 분홍 체크무늬 대신 흰 카드 */
+.phone .myprof { background-image: none; }
