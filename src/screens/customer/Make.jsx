@@ -112,7 +112,7 @@ export function MakeForm({ params }) {
   const [op, setOp] = useState(() => ({ ...MAKE_DEFAULT, textColor: params.cat === 'letter' ? 'berry' : 'choco', layout: params.cat === 'letter' ? 'center' : 'below' }));
   const setO = (p) => setOp((x) => ({ ...x, ...p }));
   const togTop = (id) => setOp((x) => ({ ...x, toppings: x.toppings.includes(id) ? x.toppings.filter((y) => y !== id) : [...x.toppings, id] }));
-  // 피드에서 'AI로 비슷하게'를 누르고 왔으면 그 사진을 참고 이미지로 넣어 둔다 (10분 안)
+  // 피드에서 'AI 제작'을 누르고 왔으면 그 사진을 참고 이미지로 넣어 둔다 (10분 안)
   const [refNote, setRefNote] = useState('');
   useEffect(() => {
     const r = getState().makeRef;

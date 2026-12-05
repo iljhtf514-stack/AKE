@@ -401,7 +401,7 @@ function ShopFeed() {
       {info && (
         <Portal>
           <Sheet open onClose={() => { setPick(false); setInfo(null); }} title={info.g.s ? <button type="button" className="kmdrop" onClick={() => openStore(info.g.s.id)}><span>{info.g.name}</span><Icon n="down" size="sm" /></button> : info.g.name}
-            footer={<div className="btns"><button className="btn line" onClick={() => { aiRef(info.url || info.thumb, info.g.name); try { sessionStorage.setItem(FEED_KEEP, '1'); } catch { /* 순서만 놓칠 수 있음 */ } setPick(false); setInfo(null); navAfterSheet('/c/make/remake', {}); }}><Icon n="sparkle" size="sm" />AI로 비슷하게</button>{info.g.s && <button className="btn pri" onClick={() => setPick(true)}>주문하기</button>}</div>}>
+            footer={<div className="btns"><button className="btn line" onClick={() => { aiRef(info.url || info.thumb, info.g.name); try { sessionStorage.setItem(FEED_KEEP, '1'); } catch { /* 순서만 놓칠 수 있음 */ } setPick(false); setInfo(null); navAfterSheet('/c/make/remake', {}); }}><Icon n="sparkle" size="sm" />AI 제작</button>{info.g.s && <button className="btn pri" onClick={() => setPick(true)}>주문하기</button>}</div>}>
             {info.thumb && <img loading="lazy" decoding="async" className="fsheet-photo" src={info.url || info.thumb} alt="" />}
             {priceOf(info.g.s) && <div className="sg-pr fsheet-pr">{priceOf(info.g.s)}</div>}
             <div className="fsheet-meta">{[info.g.gu, info.g.d < 999 ? fmtKm(info.g.d) : null, `사진 ${info.g.photos.length}장`].filter(Boolean).join(' · ')}</div>
@@ -552,7 +552,7 @@ function ShopPhotoViewer({ group, index, onClose }) {
         </div>
         <div className="spv-info">{gs ? <button type="button" className="kmdrop" onClick={() => go(`/store/${gs.id}`)}><span>{gname}</span><Icon n="down" size="sm" /></button> : <b>{gname}</b>}<a href={p.src} target="_blank" rel="noreferrer">사진 출처: {p.credit} ›</a></div>
         <div className="spv-btns">
-          <button className="btn line" onClick={() => { aiRef(p.url, gname); go('/c/make/remake'); }}><Icon n="sparkle" size="sm" />AI로 비슷하게</button>
+          <button className="btn line" onClick={() => { aiRef(p.url, gname); go('/c/make/remake'); }}><Icon n="sparkle" size="sm" />AI 제작</button>
           {gs ? <button className="btn pri" onClick={() => setPick(true)}>주문하기</button> : <div className="xs muted center" style={{ flex: 1, alignSelf: 'center' }}>가게를 지도에서 아직 찾지 못했어요</div>}
         </div>
         {pick && gs && <OrderChoice store={gs} photo={p} onClose={() => setPick(false)} onGo={(mode) => { setPick(false); go(`/order/${gs.id}?pick=sp${p.n}&mode=${mode}`); }} />}
