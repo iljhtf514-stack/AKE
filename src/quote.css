@@ -272,7 +272,7 @@
 .qsort .qvt button.on { color: var(--ink); }
 .qsort .qvt svg { width: 18px; height: 18px; }
 
-/* ── 'AI로 만들기 + 견적 받기'를 주요 기능으로 (만들기 홈 · 검토용 4가지, components/TabBar.jsx hubVer) ── */
+/* ── 'AI로 만들기 + 견적 받기'가 주요 기능: 만들기 홈 · 하단 바 가운데 + (components/TabBar.jsx) ── */
 /* 만들기 홈 */
 .mkhub .scroll, .mkhub.scroll { background: var(--page); }
 .hub-hero { margin-top: 4px; padding: 22px 20px 20px; border-radius: 28px; background: var(--surf, #fff); }
@@ -303,28 +303,12 @@
 .hub-pics img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hub-pics span { position: absolute; left: 6px; right: 6px; bottom: 6px; padding: 4px 0; border-radius: 99px; background: rgba(255, 255, 255, 0.92); font-size: 11.5px; font-weight: 700; color: var(--pri); text-align: center; }
 
-/* 1 하단 바 가운데 큰 + */
+/* 하단 바 가운데 큰 + */
 .tabbar.withplus { overflow: visible; }
 .tabbar .tabplus { flex: none; width: 66px; display: flex; flex-direction: column; align-items: center; justify-content: flex-end; gap: 1px; padding: 0 0 5px; background: none !important; font-size: 10.5px; font-weight: 700; color: var(--pri); }
 .tabbar .tabplus > span { width: 54px; height: 54px; margin-top: -28px; border-radius: 50%; display: grid; place-items: center; background: var(--pri); color: #fff; box-shadow: 0 8px 18px rgba(194, 58, 85, 0.32), 0 0 0 4px rgba(255, 255, 255, 0.95); transition: transform 0.15s; }
 .tabbar .tabplus:active > span { transform: scale(0.92); }
 .tabbar .tabplus .ico { width: 26px; height: 26px; stroke-width: 2.6; }
-/* 2 하단 바 옆에 따로 떠 있는 동그란 + (아이폰 iOS 26처럼) */
-.tabbar.side { right: 94px; }
-.tabside { position: absolute; z-index: 30; right: 20px; bottom: calc(12px + var(--sb)); width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; background: var(--pri); color: #fff; box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.6), 0 8px 22px rgba(194, 58, 85, 0.34); transition: transform 0.15s; }
-.tabside:active { transform: scale(0.94); }
-.tabside .ico { width: 28px; height: 28px; stroke-width: 2.6; }
-/* 3 하단 바에 '만들기' 탭 */
-.tabbar button.tmake { color: var(--pri); }
-.tabbar button.tmake .ico { box-sizing: content-box; padding: 4px; margin: -4px 0 -2px; border-radius: 11px; background: var(--pri); color: #fff; }
-.tabbar button.tmake.on { background: color-mix(in srgb, var(--pri) 12%, transparent); }
-/* 4 피드 위 '피드 | 만들기' 탭 + 지도 위 만들기 버튼 */
-.ftabs { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 16px; }
-.ftabs button { position: relative; padding: 0; font-size: 30px; line-height: 1.25; font-weight: 700; letter-spacing: -0.035em; color: #C9C1C5; }
-.ftabs button.on { color: var(--ink); }
-.ftabs i { position: absolute; right: -20px; top: -2px; padding: 1px 5px; border-radius: 99px; background: var(--pri); color: #fff; font-style: normal; font-size: 10px; font-weight: 800; letter-spacing: 0; }
-.mmake { position: absolute; z-index: 15; left: var(--g, 16px); display: inline-flex; align-items: center; gap: 6px; height: 44px; padding: 0 16px; border-radius: 999px; background: var(--pri); color: #fff; font-size: 14.5px; font-weight: 700; box-shadow: 0 8px 20px rgba(194, 58, 85, 0.3); transform: translateY(16px); }
-.mmake .ico { width: 17px; height: 17px; }
 /* 긴 글(비슷한 이유 등)이 카드를 화면 밖으로 밀지 않게 */
 .qr-list { grid-template-columns: minmax(0, 1fr); }
 .qa-top .grow, .qw .grow, .hub-req .grow, .qn-cake .grow, .qh .grow { min-width: 0; }

@@ -16,7 +16,7 @@ import { getStores, rankStores } from '../../lib/stores.js';
 import { MAKE_CATS, makeCatOf } from '../../data/makeCats.js';
 import { StoreCard, usePlaces } from './Home.jsx';
 import { CakeMotion } from '../../components/CakeMotion.jsx';
-import { CustomerTabBar, hubVer } from '../../components/TabBar.jsx';
+import { CustomerTabBar } from '../../components/TabBar.jsx';
 import { HomeButton } from '../../components/Logo.jsx';
 import { SHOP_PHOTO_GROUPS } from '../../lib/shopPhotos.js';
 import { won } from '../../lib/util.js';
@@ -34,7 +34,7 @@ function CatImg({ c }) {
 }
 
 // ① 만들기 홈: 'AI로 그리기 → 가게 견적 → 골라서 주문'을 크게 보여 주고, 진행 중인 견적 · 내가 만든 사진 · 카테고리 10개
-// 하단 바에서 바로 오는 버전(+ · 만들기 탭)에서는 탭 화면, 그 밖에는 뒤로 가기 화면
+// 하단 바 가운데 + 로 오는 탭 화면
 const SHOP_FACES = SHOP_PHOTO_GROUPS.slice(0, 3).map((g) => g.photos[0]?.thumb).filter(Boolean);
 export function MakeHubBody() {
   const st = useApp();
@@ -90,14 +90,13 @@ export function MakeHubBody() {
   </>);
 }
 export function MakeHome() {
-  const tab = ['1', '2', '3'].includes(hubVer());
   return (
     <div className="screen mk mkhub">
-      {tab ? <div className="apphdr"><HomeButton /><h1>만들기</h1></div> : <Header title="AI로 케이크 만들기" fallback="/c" />}
-      <div className={`scroll pad${tab ? ' with-tab' : ''}`} style={tab ? { paddingTop: 4 } : { paddingTop: 4, paddingBottom: 30 }}>
+      <div className="apphdr"><HomeButton /><h1>만들기</h1></div>
+      <div className="scroll pad with-tab" style={{ paddingTop: 4 }}>
         <MakeHubBody />
       </div>
-      {tab && <CustomerTabBar current="/c/make" />}
+      <CustomerTabBar current="/c/make" />
     </div>
   );
 }

@@ -3,17 +3,14 @@ import { nav } from '../lib/router.js';
 import { useApp } from '../lib/state.js';
 import { unreadTotal } from '../lib/orders.js';
 
-// 'AI로 만들기 + 견적 받기'를 앱의 주요 기능으로 보여 주는 방법 — 검토용 네 가지 (localStorage 'ake:hv')
-//  1 하단 바 가운데 큰 + · 2 하단 바 옆에 따로 떠 있는 동그란 + · 3 하단 바에 '만들기' 탭 · 4 피드 위 '피드 | 만들기' 탭 + 지도 위 만들기 버튼
-// 0(기본)은 지금 그대로. 준희가 하나를 고르면 나머지는 지운다.
-export const hubVer = () => { try { return localStorage.getItem('ake:hv') || '0'; } catch { return '0'; } };
+// 'AI로 만들기 + 견적 받기'가 앱의 주요 기능: 손님 하단 바 가운데 큰 + 를 누르면 만들기 홈(/c/make)으로 (12/06 준희 선택: 네 가지 중 1번)
 const goMake = () => nav('/c/make');
 
-export default function TabBar({ tabs, current, plus = null }) {
+export default function TabBar({ tabs, current, plus = false }) {
   const btn = (t) => {
     const on = current === t.path;
     return (
-      <button key={t.path} className={[on && 'on', t.make && 'tmake'].filter(Boolean).join(' ')} data-coach={t.coach} onClick={() => {
+      <button key={t.path} className={on ? 'on' : ''} data-coach={t.coach} onClick={() => {
         // 같은 주소면 그대로 두고, 피드처럼 이 탭 아래 다른 화면이면 탭의 첫 화면으로 돌아간다
         const here = location.hash.replace(/^#/, '').split('?')[0];
         if (here !== t.path) nav(t.path, { replace: true });
@@ -24,15 +21,9 @@ export default function TabBar({ tabs, current, plus = null }) {
       </button>
     );
   };
-  if (plus === 'side') return (
-    <>
-      <nav className={`tabbar side${tabs.length >= 5 ? ' five' : ''}`}>{tabs.map(btn)}</nav>
-      <button className="tabside" onClick={goMake} aria-label="AI로 케이크 만들고 견적 받기"><Icon n="plus" /></button>
-    </>
-  );
   return (
     <nav className={`tabbar${tabs.length >= 5 ? ' five' : ''}${plus ? ' withplus' : ''}`}>
-      {plus === 'center' ? [...tabs.slice(0, 2).map(btn), <button key="plus" className="tabplus" onClick={goMake} aria-label="AI로 케이크 만들고 견적 받기"><span><Icon n="plus" /></span>만들기</button>, ...tabs.slice(2).map(btn)] : tabs.map(btn)}
+      {plus ? [...tabs.slice(0, 2).map(btn), <button key="plus" className={`tabplus${current === '/c/make' ? ' on' : ''}`} onClick={goMake} aria-label="AI로 케이크 만들고 견적 받기"><span><Icon n="plus" /></span>만들기</button>, ...tabs.slice(2).map(btn)] : tabs.map(btn)}
     </nav>
   );
 }
@@ -45,7 +36,6 @@ export const CUSTOMER_TABS = [
   { path: '/c/orders', icon: 'cake', label: '마이 케이크', fillOn: false },
   { path: '/c/my', icon: 'user', label: '내 계정' },
 ];
-const MAKE_TAB = { path: '/c/make', icon: 'sparkle', label: '만들기', fillOn: false, make: true };
 export const OWNER_TABS = [
   { path: '/o', icon: 'home', label: '오늘' },
   { path: '/o/orders', icon: 'chat', label: '주문·대화' },
@@ -56,10 +46,7 @@ export const OWNER_TABS = [
 export function CustomerTabBar({ current }) {
   const st = useApp();
   const n = unreadTotal(st, 'c');
-  const hv = hubVer();
-  let tabs = CUSTOMER_TABS.map((t) => (t.path === '/c/orders' ? { ...t, badge: n } : t));
-  if (hv === '3') tabs = [tabs[0], tabs[1], MAKE_TAB, tabs[2], tabs[3]];
-  return <TabBar tabs={tabs} current={current} plus={hv === '1' ? 'center' : hv === '2' ? 'side' : null} />;
+  return <TabBar tabs={CUSTOMER_TABS.map((t) => (t.path === '/c/orders' ? { ...t, badge: n } : t))} current={current} plus />;
 }
 export function OwnerTabBar({ current }) {
   const st = useApp();
