@@ -1,12 +1,13 @@
 /* ═════ design/fresh 시안: 'Foodie' 앱 느낌 (인스타 릴 DeUZtNAJMG8 참고) ═════
-   초록 그라데이션 머리(아래 모서리 둥글게) · 연회색 바탕에 흰 카드 + 옅은 그림자 · 알약 단추(진초록→연두) · 연한 입력칸 · 평평한 흰 탭바(고른 탭 초록)
-   design.css 다음에 읽는다. 기능·데이터는 그대로, 겉모양만 바꾼다. 색은 아래 변수만 바꾸면 되고, html[data-skin=pink] 는 같은 모양의 분홍판이다. */
+   그라데이션 머리(아래 모서리 둥글게) · 연회색 바탕에 흰 카드 + 옅은 그림자 · 알약 단추 · 연한 입력칸 · 평평한 흰 탭바
+   색은 앱 원래 규칙대로 나눈다: 손님 화면(.th-c)은 분홍, 사장님 화면(.th-o)은 초록 (섞지 않기). 모양은 같고 아래 색 변수만 다르다.
+   design.css 다음에 읽는다. 기능·데이터는 그대로, 겉모양만 바꾼다. */
 
 /* ── 1. 색·모양 변수 ── */
 .phone, .phone.th-c, .phone.th-o {
   --fz-deep: #3A5212; --fz-hd1: #4B681D; --fz-mid: #5E8A22; --fz-lite: #8DBF45; --fz-tab: #6B912C; --fz-hi: #D7F08F;
   --fz-tint: #EEF4E2; --fz-tint2: #E1ECCD; --fz-tint-ink: #4A6E1A; --fz-ring: rgba(94, 138, 34, 0.18);
-  --fz-page: #F6F7F2; --fz-fill: #F0F2EB; --fz-line: #E6E8DF;
+  --fz-page: #F6F7F2; --fz-fill: #F0F2EB; --fz-line: #E6E8DF; --fz-seg: #E8EAE1;
   --fz-hd: linear-gradient(118deg, var(--fz-hd1) 0%, var(--fz-mid) 52%, var(--fz-lite) 100%);
   --fz-btn: linear-gradient(90deg, var(--fz-deep) 0%, var(--fz-mid) 58%, var(--fz-lite) 100%);
   --fz-btn-sh: 0 6px 16px rgba(62, 92, 22, 0.24);
@@ -26,8 +27,8 @@
   --pink: var(--fz-lite); --pink50: #F8FAF3; --pink100: var(--fz-tint); --pink200: var(--fz-tint2); --gh: rgba(94, 138, 34, 0.06); --ghbase: #FAFBF6;
   --p50: var(--cream); --p100: var(--fz-tint); --p200: var(--fz-tint2); --p300: var(--fz-lite); --p400: var(--fz-lite); --p500: var(--fz-mid); --p600: var(--fz-mid); --p700: var(--fz-deep); --berry: var(--fz-deep); --theme: var(--fz-mid);
 }
-/* 분홍판 (?skin=pink) — 모양은 같고 색만 */
-html[data-skin="pink"] .phone, html[data-skin="pink"] .phone.th-c, html[data-skin="pink"] .phone.th-o {
+/* 손님 화면은 분홍 (사장님 화면은 위의 초록 그대로) */
+.phone.th-c {
   --fz-deep: #8A1F3C; --fz-hd1: #A3284A; --fz-mid: #C83A5A; --fz-lite: #F08CA2; --fz-tab: #C23A55; --fz-hi: #FFE1E8;
   --fz-tint: #FCEAEE; --fz-tint2: #F8D9E0; --fz-tint-ink: #A42B47; --fz-ring: rgba(200, 58, 90, 0.18);
   --fz-page: #F8F5F6; --fz-fill: #F3EEF0; --fz-line: #ECE4E7;
@@ -35,6 +36,7 @@ html[data-skin="pink"] .phone, html[data-skin="pink"] .phone.th-c, html[data-ski
   --fz-sh: 0 2px 14px rgba(60, 30, 40, 0.07), 0 0 0 1px rgba(60, 30, 40, 0.03);
   --fz-sh2: 0 6px 22px rgba(60, 30, 40, 0.13);
   --cream: #F6F2F3; --cream2: #F2ECEE; --pink50: #FDF8F9; --gh: rgba(200, 58, 90, 0.06); --ghbase: #FDF9FA;
+  --fz-seg: #EFE7EA; --ink: #221C1F; --ink2: #4E4448; --mute: #8A7F84; --faint: #B3A9AD; --line: #EEE8EA; --line2: #E6DEE1; --tab-off: #A0969A;
 }
 
 /* ── 2. 바탕과 유리 효과 끄기 ── */
@@ -63,7 +65,7 @@ html[data-skin="pink"] .phone, html[data-skin="pink"] .phone.th-c, html[data-ski
 .phone .card, .phone .shopcard, .phone .ocard, .phone .ocard.oc2, .phone .ocard.oc3, .phone .setrow, .phone .myprof, .phone .mk-card, .phone .mk-opts, .phone .mk-sum, .phone .paybox, .phone .sumcard { background-color: #fff; border: 0; box-shadow: var(--fz-sh); }
 .phone .card.cream, .phone .note:not(.warn):not(.ok) { background: #fff; box-shadow: var(--fz-sh); }
 .phone .opt, .phone .opt2, .phone .dchip, .phone .payopt { background: #fff; border-color: var(--fz-line); }
-.phone .seg, .phone .vtog { background: #E8EAE1; }
+.phone .seg, .phone .vtog { background: var(--fz-seg); }
 .phone .seg button.on, .phone .vtog button.on { background: #fff; color: var(--fz-tint-ink); }
 .phone .toggle.on, .phone.th-c .toggle.on, .phone.th-c .tg.on { background: var(--fz-mid); }
 .phone .sec-t h3 { font-weight: 800; letter-spacing: -0.03em; }
@@ -79,7 +81,7 @@ html[data-skin="pink"] .phone, html[data-skin="pink"] .phone.th-c, html[data-ski
 
 /* ── 5. 탭 화면 머리: 초록 그라데이션 + 둥근 아래 모서리 ── */
 .phone .apphdr { height: calc(72px + var(--st)); padding: var(--st) 14px 0 18px; margin-bottom: 6px; background: var(--fz-hd); color: #fff; border-radius: 0 0 26px 26px; box-shadow: 0 8px 22px rgba(40, 60, 10, 0.14); }
-html[data-skin="pink"] .phone .apphdr { box-shadow: 0 8px 22px rgba(120, 20, 50, 0.14); }
+.phone.th-c .apphdr { box-shadow: 0 8px 22px rgba(120, 20, 50, 0.14); }
 .phone .apphdr h1 { color: #fff; font-size: 24px; font-weight: 800; letter-spacing: -0.04em; }
 .phone .apphdr .ib, .phone .apphdr .bell { background: rgba(255, 255, 255, 0.2); color: #fff; box-shadow: none; border-radius: 50%; }
 .phone .apphdr .homebtn img { background: #fff; box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.55); }
@@ -90,14 +92,14 @@ html[data-skin="pink"] .phone .apphdr { box-shadow: 0 8px 22px rgba(120, 20, 50,
 .phone .hdr .ib { background: #fff; box-shadow: var(--fz-sh); }
 .phone .hdr h1 { font-weight: 800; }
 /* 화면 안 탭 묶음 */
-.phone .utabs { background: #E8EAE1; }
+.phone .utabs { background: var(--fz-seg); }
 .phone .utabs button.on { color: var(--fz-tint-ink); font-weight: 800; }
 
 /* ── 6. 지도 홈 ── */
 .phone .maphome .mtop { padding: 0; }
 .phone .maphome .mtop::before { display: none; }
 .fz-hd { position: relative; overflow: hidden; padding: calc(10px + var(--st)) 16px 16px; background: var(--fz-hd); border-radius: 0 0 28px 28px; box-shadow: 0 8px 24px rgba(40, 60, 10, 0.18); }
-html[data-skin="pink"] .fz-hd { box-shadow: 0 8px 24px rgba(120, 20, 50, 0.18); }
+.phone.th-c .fz-hd { box-shadow: 0 8px 24px rgba(120, 20, 50, 0.18); }
 .fz-hd::before, .fz-hd::after { content: ''; position: absolute; border-radius: 50%; background: rgba(255, 255, 255, 0.08); pointer-events: none; }
 .fz-hd::before { width: 190px; height: 190px; right: -50px; top: -80px; }
 .fz-hd::after { width: 120px; height: 120px; left: 38%; bottom: -70px; background: rgba(255, 255, 255, 0.06); }
@@ -301,4 +303,15 @@ html[data-skin="pink"] .fz-hd { box-shadow: 0 8px 24px rgba(120, 20, 50, 0.18); 
 .phone .dcard.on .im.up { border-color: var(--fz-mid); background: var(--fz-tint); }
 .phone .dcard .im.up .pl { color: var(--fz-mid); }
 /* 내 계정 프로필 카드: 분홍 체크무늬 대신 흰 카드 */
-.phone .myprof { background-image: none; }
+.phone .myprof { background-image: none; }/* 손님(분홍) 화면에서는 초록빛 그림자 대신 분홍빛 */
+.phone.th-c .fz-promo { box-shadow: 0 8px 20px rgba(120, 20, 50, 0.16); }
+.phone.th-c .pin2.v2.sel .pb { box-shadow: 0 0 0 2px #fff, 0 4px 12px rgba(120, 20, 50, 0.3); }
+/* 사장님 탭 화면 큰 제목(.hdr.big: 주문·대화 · 매출·장부 · 내 가게)도 손님 탭 화면처럼 그라데이션 머리 */
+.phone .hdr.big { height: calc(72px + var(--st)); margin-bottom: 6px; background: var(--fz-hd); border-radius: 0 0 26px 26px; box-shadow: 0 8px 22px rgba(40, 60, 10, 0.14); }
+.phone .hdr.big h1 { color: #fff; font-size: 24px; font-weight: 800; letter-spacing: -0.04em; }
+.phone .hdr.big:has(.addord) h1 { font-size: 21px; }
+.phone .hdr.big .more { color: #fff; font-weight: 700; }
+.phone .hdr.big .addord { background: rgba(255, 255, 255, 0.22); color: #fff; box-shadow: none; }
+.phone .hdr.big .seg { background: rgba(255, 255, 255, 0.2); }
+.phone .hdr.big .seg button { color: rgba(255, 255, 255, 0.92); }
+.phone .hdr.big .seg button.on { background: #fff; color: var(--fz-tint-ink); }
