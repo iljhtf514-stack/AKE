@@ -70,4 +70,12 @@ export const MAKE_CATS = [
     cake: '', styles: ['lettering'], design: 'simple',
   },
 ];
+// 자유롭게 만들기: 카테고리를 고르지 않고 바로 (만들기 홈 '지금 만들어 보기'). hide: 카테고리 칸·둘러보기에는 안 보인다
+MAKE_CATS.push({
+  id: 'free', hide: true, name: '원하는 케이크 만들기', sub: '사진 한 장이나 원하는 모습만 적어도 돼요', badge: 'AI 케이크', photo: 'opt',
+  photoHint: '참고할 케이크나 그림이 있으면 올려 주세요. 없어도 돼요.', textPh: '예: 생일 축하해', reqPh: '예: 분홍 크림에 하트 테두리, 위에 작은 곰돌이',
+  en: 'a design closely following the attached reference photo — the same main decorations, colors and piping style — adjusted by the customer request.',
+  enNoImg: 'a design exactly as described in the customer request (its decorations, colors, characters or flowers), neatly hand-piped in buttercream in the popular Korean custom-cake style.',
+  styles: ['lettering'], design: 'simple',
+});
 export const makeCatOf = (id) => MAKE_CATS.find((c) => c.id === id);

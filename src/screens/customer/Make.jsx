@@ -3,15 +3,15 @@
 //  → [그림 꾸미기](그림판) 또는 [이대로 주문하기] → 이 케이크를 만들 수 있는 가게(1km 이내 · 1km 밖, 가까운 순)
 //  → 가게 → 주문서(만든 이미지가 가운데에 들어가 있음) → 사장님께
 // 만든 이미지는 st.aiDraft 에 담아 두고 가게·주문서로 넘긴다 (이 기기에만 저장).
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { Header, PhotoPick, Portal, CakeView, Empty, toast } from '../../components/ui.jsx';
 import Sketch from '../../components/Sketch.jsx';
-import { useApp, setState } from '../../lib/state.js';
+import { useApp, setState, getState } from '../../lib/state.js';
 import { nav } from '../../lib/router.js';
 import { makeCakeImage, saveEdited, MAKE_DEFAULT, LAYOUTS, OCCASIONS } from '../../lib/imagegen.js';
 import { SHAPES, SIZES, CREAMS, TEXT_COLORS, TOPPINGS, creamOf, sizeOf, optName, textColorOf } from '../../data/catalog.js';
-import { loadImage, toDataURL } from '../../lib/image.js';
+import { loadImage, loadDataURL, toDataURL } from '../../lib/image.js';
 import { getStores, rankStores } from '../../lib/stores.js';
 import { MAKE_CATS, makeCatOf } from '../../data/makeCats.js';
 import { StoreCard, usePlaces } from './Home.jsx';
@@ -40,7 +40,6 @@ export function MakeHubBody() {
   const st = useApp();
   const reqs = (st.quoteReqs || []).filter((r) => r.status !== 'chosen' && Date.now() - Date.parse(r.at) < 7 * 864e5).slice(0, 3);
   const pics = (st.aiPics || []).slice(0, 8);
-  const toCats = () => document.getElementById('mk-cats')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   const quotePic = (p) => { setState({ aiDraft: { id: p.id, cat: p.cat || null, src: p.src, text: p.text || '', request: '', opts: p.opts, at: Date.now() } }); nav('/c/quote/new'); };
   return (<>
     <section className="hub-hero">
@@ -54,7 +53,7 @@ export function MakeHubBody() {
         <Icon n="right" size="sm" />
         <div><span className="ph price"><i>45,000원~</i></span><b>골라서 주문</b><small>비교하고 결정</small></div>
       </div>
-      <button className="btn pri block" onClick={toCats}><Icon n="sparkle" size="sm" />지금 만들어 보기</button>
+      <button className="btn pri block" onClick={() => nav('/c/make/free')}><Icon n="sparkle" size="sm" />지금 만들어 보기</button>
     </section>
     {reqs.length > 0 && (<>
       <div className="mk-sec"><b>진행 중인 견적</b><span>{reqs.length}개</span></div>
@@ -76,7 +75,7 @@ export function MakeHubBody() {
     </>)}
     <div className="mk-sec" id="mk-cats"><b>무엇을 케이크로 만들까요?</b><span>10가지</span></div>
     <div className="mk-grid">
-      {MAKE_CATS.map((c) => (
+      {MAKE_CATS.filter((c) => !c.hide).map((c) => (
         <button key={c.id} className="mk-card" onClick={() => nav(`/c/make/${c.id}`)}>
           <div className="im"><CatImg c={c} /></div>
           <small>{c.badge}</small>
@@ -113,10 +112,22 @@ export function MakeForm({ params }) {
   const [op, setOp] = useState(() => ({ ...MAKE_DEFAULT, textColor: params.cat === 'letter' ? 'berry' : 'choco', layout: params.cat === 'letter' ? 'center' : 'below' }));
   const setO = (p) => setOp((x) => ({ ...x, ...p }));
   const togTop = (id) => setOp((x) => ({ ...x, toppings: x.toppings.includes(id) ? x.toppings.filter((y) => y !== id) : [...x.toppings, id] }));
+  // 피드에서 'AI로 비슷하게'를 누르고 왔으면 그 사진을 참고 이미지로 넣어 둔다 (10분 안)
+  const [refNote, setRefNote] = useState('');
+  useEffect(() => {
+    const r = getState().makeRef;
+    if (!r || r.cat !== params.cat || Date.now() - r.at > 10 * 60e3) return;
+    setState({ makeRef: null });
+    loadDataURL(r.src).then((el) => { setImg(toDataURL(el, 1024, 0.9)); setRefNote(`피드에서 고른 ${r.shop ? `${r.shop} ` : ''}사진을 넣었어요. 바꾸고 싶은 점만 적어 주세요.`); }).catch(() => toast('사진을 불러오지 못했어요'));
+  }, [params.cat]);
   if (!cat) return <div className="screen"><Header title="AI로 케이크 만들기" fallback="/c/make" /><Empty icon="search">카테고리를 찾을 수 없어요.</Empty></div>;
   const hasKey = !!st.settings?.geminiKey;
-  const missing = !hasKey ? '구글 제미나이 키를 연결해 주세요' : cat.photo === 'need' && !img ? '이미지를 먼저 올려 주세요' : cat.textNeed && !text.trim() ? '레터링 문구를 적어 주세요' : '';
-  const onPick = async (f) => { try { const el = await loadImage(f); setImg(toDataURL(el, 1024, 0.9)); } catch (e) { toast(e.message || '사진을 읽지 못했어요'); } };
+  const missing = !hasKey ? '구글 제미나이 키를 연결해 주세요' : cat.photo === 'need' && !img ? '이미지를 먼저 올려 주세요' : cat.textNeed && !text.trim() ? '레터링 문구를 적어 주세요' : cat.id === 'free' && !img && !text.trim() && !req.trim() ? '사진이나 원하는 모습을 적어 주세요' : '';
+  const onPick = async (f) => { try { const el = await loadImage(f); setImg(toDataURL(el, 1024, 0.9)); setRefNote(''); } catch (e) { toast(e.message || '사진을 읽지 못했어요'); } };
+  const descBox = (<>
+    <div className="mk-lbl row"><span className="grow">{cat.id === 'free' ? <>어떤 케이크를 원하세요?{img && <span> (선택)</span>}</> : <>추가 요청 사항 <span>(선택)</span></>}</span><small>{req.length}/{REQ_MAX}</small></div>
+    <textarea className="inp mk-inp" rows={3} value={req} maxLength={REQ_MAX} onChange={(e) => setReq(e.target.value)} placeholder={cat.reqPh} />
+  </>);
   const make = async () => {
     if (missing) { toast(missing); return; }
     setBusy('준비하는 중…');
@@ -144,8 +155,10 @@ export function MakeForm({ params }) {
           ) : (
             <PhotoPick onPick={onPick} className="mk-up"><span className="ic"><Icon n="upload" /></span><b>탭하여 사진 올리기</b><small>{cat.photo === 'need' ? '사진을 올려 주세요' : '없으면 비워 둬도 돼요'}</small></PhotoPick>
           )}
-          {cat.photoHint && <div className="mk-hint">{cat.photoHint}</div>}
+          {refNote ? <div className="mk-hint mk-ref">{refNote}</div> : cat.photoHint && <div className="mk-hint">{cat.photoHint}</div>}
         </>)}
+
+        {cat.id === 'free' && descBox}
 
         <div className="mk-lbl row"><span className="grow">레터링 문구{!cat.textNeed && <span> (선택)</span>}</span><small>{text.length}/{TEXT_MAX}</small></div>
         <input className="inp mk-inp" value={text} maxLength={TEXT_MAX} onChange={(e) => setText(e.target.value)} placeholder={cat.textPh} />
@@ -195,8 +208,7 @@ export function MakeForm({ params }) {
           <div className="mk-chips">{TOPPINGS.map((t) => <button key={t.id} className={op.toppings.includes(t.id) ? 'on' : ''} onClick={() => togTop(t.id)}>{t.name}</button>)}<button className={op.candle ? 'on' : ''} onClick={() => setO({ candle: !op.candle })}>파티 초</button></div>
         </div>
 
-        <div className="mk-lbl row"><span className="grow">추가 요청 사항 <span>(선택)</span></span><small>{req.length}/{REQ_MAX}</small></div>
-        <textarea className="inp mk-inp" rows={3} value={req} maxLength={REQ_MAX} onChange={(e) => setReq(e.target.value)} placeholder={cat.reqPh} />
+        {cat.id !== 'free' && descBox}
 
         {hasKey ? (<>
           <div className="mk-lbl">만들기 품질</div>

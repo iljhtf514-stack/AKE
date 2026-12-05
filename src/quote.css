@@ -313,3 +313,7 @@
 .qr-list { grid-template-columns: minmax(0, 1fr); }
 .qa-top .grow, .qw .grow, .hub-req .grow, .qn-cake .grow, .qh .grow { min-width: 0; }
 .qw small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* 만들기 창: 피드에서 가져온 사진 안내 */
+.mk-hint.mk-ref { color: var(--pri); font-weight: 600; }
+.spv-btns .btn { flex: 1; }

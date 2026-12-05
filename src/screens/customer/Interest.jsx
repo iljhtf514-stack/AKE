@@ -200,7 +200,9 @@ export function Interest({ path }) {
 }
 
 // 케이크 둘러보기: 수원 가게들의 실제 케이크 사진을 AI 찾기와 같은 카테고리로 나눠서 (핀터레스트처럼)
-const BROWSE_CATS = [['all', '전체'], ['liked', '저장한 케이크'], ...MAKE_CATS.filter((c) => c.id !== 'remake').map((c) => [c.id, c.name])];
+const BROWSE_CATS = [['all', '전체'], ['liked', '저장한 케이크'], ...MAKE_CATS.filter((c) => !c.hide && c.id !== 'remake').map((c) => [c.id, c.name])];
+// 피드 사진으로 AI 케이크 만들기: '내 사진처럼'(remake) 만들기 창에 그 사진을 넣어 둔다 (Make.jsx MakeForm 이 받음)
+const aiRef = (src, shop) => setState({ makeRef: { cat: 'remake', src, shop: shop || '', at: Date.now() } });
 function CakeFeed({ cat0 = 'all' }) {
   const st = useApp();
   usePlaces();
@@ -399,7 +401,7 @@ function ShopFeed() {
       {info && (
         <Portal>
           <Sheet open onClose={() => { setPick(false); setInfo(null); }} title={info.g.s ? <button type="button" className="kmdrop" onClick={() => openStore(info.g.s.id)}><span>{info.g.name}</span><Icon n="down" size="sm" /></button> : info.g.name}
-            footer={info.g.s ? <button className="btn pri block" onClick={() => setPick(true)}>주문하기</button> : null}>
+            footer={<div className="btns"><button className="btn line" onClick={() => { aiRef(info.url || info.thumb, info.g.name); try { sessionStorage.setItem(FEED_KEEP, '1'); } catch { /* 순서만 놓칠 수 있음 */ } setPick(false); setInfo(null); navAfterSheet('/c/make/remake', {}); }}><Icon n="sparkle" size="sm" />AI로 비슷하게</button>{info.g.s && <button className="btn pri" onClick={() => setPick(true)}>주문하기</button>}</div>}>
             {info.thumb && <img loading="lazy" decoding="async" className="fsheet-photo" src={info.url || info.thumb} alt="" />}
             {priceOf(info.g.s) && <div className="sg-pr fsheet-pr">{priceOf(info.g.s)}</div>}
             <div className="fsheet-meta">{[info.g.gu, info.g.d < 999 ? fmtKm(info.g.d) : null, `사진 ${info.g.photos.length}장`].filter(Boolean).join(' · ')}</div>
@@ -550,7 +552,8 @@ function ShopPhotoViewer({ group, index, onClose }) {
         </div>
         <div className="spv-info">{gs ? <button type="button" className="kmdrop" onClick={() => go(`/store/${gs.id}`)}><span>{gname}</span><Icon n="down" size="sm" /></button> : <b>{gname}</b>}<a href={p.src} target="_blank" rel="noreferrer">사진 출처: {p.credit} ›</a></div>
         <div className="spv-btns">
-          {gs ? <button className="btn pri block" onClick={() => setPick(true)}>주문하기</button> : <div className="xs muted center" style={{ width: '100%' }}>이 가게는 지도에서 아직 찾지 못했어요.</div>}
+          <button className="btn line" onClick={() => { aiRef(p.url, gname); go('/c/make/remake'); }}><Icon n="sparkle" size="sm" />AI로 비슷하게</button>
+          {gs ? <button className="btn pri" onClick={() => setPick(true)}>주문하기</button> : <div className="xs muted center" style={{ flex: 1, alignSelf: 'center' }}>가게를 지도에서 아직 찾지 못했어요</div>}
         </div>
         {pick && gs && <OrderChoice store={gs} photo={p} onClose={() => setPick(false)} onGo={(mode) => { setPick(false); go(`/order/${gs.id}?pick=sp${p.n}&mode=${mode}`); }} />}
       </div>
