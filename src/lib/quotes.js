@@ -66,7 +66,8 @@ function lookSim(A, B) {
 export function cakeWant(draft) {
   const cat = makeCatOf(draft?.cat);
   const o = draft?.opts || {};
-  const styles = [...new Set((cat?.styles || o.styles || ['lettering']).filter((x) => STYLE_KW[x]))];
+  // draft.styles: 피드에서 여러 장 골라 견적을 받을 때 나머지 사진 종류의 스타일도 함께
+  const styles = [...new Set([...(cat?.styles || o.styles || ['lettering']), ...(draft?.styles || [])].filter((x) => STYLE_KW[x]))];
   const kw = new Set(styles.flatMap((x) => STYLE_KW[x]));
   if (draft?.text?.trim()) kw.add('레터링');
   if (o.size === 'mini') { kw.add('미니'); kw.add('도시락'); }
@@ -134,7 +135,7 @@ function orderOpts(draft, a, thumb) {
     text: draft.text || '', noText: !draft.text, font: ['jua', 'pen', 'gaegu', 'gowun'].includes(ao.font) ? ao.font : 'jua', textColor: ao.textColor || 'berry',
     toppings: ao.toppings || [], extras: [ao.candle && 'candle', ao.plateText?.trim() && 'plate'].filter(Boolean), plateText: (ao.plateText || '').trim(),
     date: a.date, time: a.time, request: [draft.request, a.memo].map((x) => (x || '').trim()).filter(Boolean).join(' / '), allergy: '',
-    refPhoto: thumb, variant: 0, pickId: null, pickName: 'AI로 만든 케이크',
+    refPhoto: thumb, variant: 0, pickId: null, pickName: draft.kind === 'pick' ? `고른 사진 ${draft.refs?.length || 1}장` : 'AI로 만든 케이크',
   };
 }
 
@@ -177,7 +178,8 @@ export async function newQuoteReq(draft, a) {
       kind: own ? 'owner' : 'est', state: 'wait', arriveAt: at, decline, ...p, partner: canOrderInApp(r.s),
     };
   });
-  const req = { id, at: new Date(t0).toISOString(), src: thumb, cat: draft.cat, catName: want.catName, text: draft.text || '', area, budget: a.budget, budgetName: BUDGETS_Q.find((b) => b[0] === a.budget)?.[1] || '상관없어요', memo: a.memo || '', o, shops, status: 'open' };
+  // kind 'pick': AI 사진 없이 피드에서 고른 사진(refs) 그대로 보낸 요청
+  const req = { id, at: new Date(t0).toISOString(), src: thumb, kind: draft.kind || 'ai', refs: draft.refs || null, cat: draft.cat, catName: want.catName, text: draft.text || '', area, budget: a.budget, budgetName: BUDGETS_Q.find((b) => b[0] === a.budget)?.[1] || '상관없어요', memo: a.memo || '', o, shops, status: 'open' };
   setState((s) => ({ ...s, quoteReqs: [req, ...(s.quoteReqs || [])].slice(0, 6) }));
   return req;
 }

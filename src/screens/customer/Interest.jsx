@@ -13,13 +13,13 @@ import { Empty, toast, PhotoPick, Header, Loading, Portal, Sheet, useBackClose }
 import { AiOrb } from '../../components/AiOrb.jsx';
 import AIStudio from '../../components/AIStudio.jsx';
 import Sketch from '../../components/Sketch.jsx';
-import { removePic, saveEdited } from '../../lib/imagegen.js';
+import { removePic, saveEdited, makeCakeImage, MAKE_DEFAULT } from '../../lib/imagegen.js';
 import { useApp, setState } from '../../lib/state.js';
 import { nav, back, queryOf, navAfterSheet } from '../../lib/router.js';
 import { getStores, rankStores, distKm, fmtKm, headlinePrice, keywordsOf, GUS, BUDGETS } from '../../lib/stores.js';
 import { SHOP_PHOTO_GROUPS, photoName } from '../../lib/shopPhotos.js';
 import CAKE_CATS from '../../data/cakeCats.json';
-import { MAKE_CATS } from '../../data/makeCats.js';
+import { MAKE_CATS, makeCatOf } from '../../data/makeCats.js';
 import { PICKS } from '../../data/picks.js';
 import { loadImage, toDataURL, analyzeImage, loadDataURL } from '../../lib/image.js';
 import { shareText, ago, hash, range } from '../../lib/util.js';
@@ -304,6 +304,82 @@ function ScrollMore({ onMore }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <div ref={ref} aria-hidden="true" style={{ height: 1 }} />;
 }
+// 꾹 눌러 고르기 → 케이크 만들기 시트 (design/orbit 에서 기능만 가져옴): AI 이미지 생성 · 견적 요청
+const SEL_MAX = 4; // 한 번에 섞는 사진 수 (AI에 보내는 참고 사진 수와 같다)
+const catOfPhoto = (p) => CAKE_CATS[p.id] || 'letter';
+// 견적 요청에 붙일 사진 한 장: 고른 사진이 여러 장이면 정사각 한 장에 나란히 모은다 (사장님 · 받은 견적 화면이 사진 한 장을 쓰므로)
+async function photoCollage(urls) {
+  const imgs = await Promise.all(urls.map((u) => loadDataURL(u)));
+  if (imgs.length === 1) return toDataURL(imgs[0], 720, 0.86);
+  const S = 720, gap = 6, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
+  const h = (S - gap) / 2;
+  // 2장: 왼쪽 · 오른쪽 반 / 3장: 왼쪽 반 + 오른쪽 위아래 / 4장: 2×2
+  const cells = imgs.length === 2 ? [[0, 0, h, S], [h + gap, 0, h, S]]
+    : imgs.length === 3 ? [[0, 0, h, S], [h + gap, 0, h, h], [h + gap, h + gap, h, h]]
+    : [[0, 0, h, h], [h + gap, 0, h, h], [0, h + gap, h, h], [h + gap, h + gap, h, h]];
+  imgs.slice(0, 4).forEach((im, i) => {
+    const [x, y, w, hh] = cells[i];
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+    const s = Math.max(w / iw, hh / ih), sw = w / s, sh = hh / s; // 가운데를 꽉 차게 자른다
+    g.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, hh);
+  });
+  return c.toDataURL('image/jpeg', 0.86);
+}
+// 고른 사진으로 바로 케이크 만들기 (피드 안에서). 사진이 여러 장이면 모양·색·장식을 섞어 한 케이크로 만든다.
+//  버튼 두 개: AI 이미지 생성(제미나이 키 필요) · 견적 요청(AI 사진 없이 고른 사진 그대로 기존 견적 받기 흐름으로)
+function MixSheet({ photos, onClose }) {
+  const st = useApp();
+  const [text, setText] = useState('');
+  const [req, setReq] = useState('');
+  const [busy, setBusy] = useState('');
+  const hasKey = !!st.settings?.geminiKey;
+  const askQuote = async () => {
+    setBusy('견적 요청서를 준비하는 중…');
+    try {
+      let src = photos[0].url;
+      try { src = await photoCollage(photos.map((p) => p.url)); } catch { /* 모으기 실패 → 1번 사진 그대로 */ }
+      const cats = photos.map(catOfPhoto);
+      // 가게 고르기: 1번 사진 종류를 기준으로, 나머지 사진 종류의 가게 스타일도 함께 본다
+      const styles = [...new Set(cats.flatMap((c) => makeCatOf(c)?.styles || []))];
+      setState({ aiDraft: { id: `pick-${photos.map((p) => p.id).join('_')}`, kind: 'pick', cat: cats[0], src, refs: photos.map((p) => p.thumb || p.url), text: text.trim(), request: req.trim(), opts: { ...MAKE_DEFAULT }, styles, from: photos.map((p) => p.id), at: Date.now() } });
+      onClose();
+      navAfterSheet('/c/quote/new', {});
+    } catch (e) { toast(e.message || '견적 요청서를 만들지 못했어요', 4500); setBusy(''); }
+  };
+  const make = async () => {
+    setBusy('준비하는 중…');
+    try {
+      const cat = makeCatOf('remake');
+      const op = { ...MAKE_DEFAULT, layout: 'center' };
+      const r = await makeCakeImage({ cat, images: photos.map((p) => p.url), text, request: req, opts: op, onStatus: setBusy });
+      setState({ aiDraft: { id: r.pic.id, cat: cat.id, src: r.pic.src, text: text.trim(), request: req.trim(), opts: op, engine: r.engine, from: photos.map((p) => p.id), at: Date.now() } });
+      onClose();
+      navAfterSheet('/c/make/result', {});
+    } catch (e) { toast(e.message || '이미지를 만들지 못했어요', 4500); setBusy(''); }
+  };
+  return (
+    <Sheet open onClose={() => { if (!busy) onClose(); }} title={photos.length > 1 ? `사진 ${photos.length}장을 섞어 케이크 만들기` : '이 사진으로 케이크 만들기'}
+      footer={(
+        <div className="mix-acts">
+          <button className="btn pri mix-act" disabled={!!busy} onClick={hasKey ? make : () => { onClose(); navAfterSheet('/settings', {}); }}>
+            <Icon n="sparkle" /><span className="grow"><b>AI 이미지 생성</b><small>{hasKey ? '요청사항을 반영한 AI 이미지 제작' : '구글 제미나이 키를 연결하면 만들 수 있어요 · 눌러서 연결'}</small></span>
+          </button>
+          <button className="btn sec mix-act" disabled={!!busy} onClick={askQuote}>
+            <Icon n="receipt" /><span className="grow"><b>견적 요청</b><small>비슷한 포트폴리오의 사장님들이 가격을 제안해요</small></span>
+          </button>
+        </div>
+      )}>
+      <div className="mix-th">{photos.map((p, i) => <div key={p.id}><img src={p.url} alt="" /><span>{i + 1}</span><small>{p.g.name}</small></div>)}</div>
+      <p className="mix-note">{photos.length > 1 ? '1번 사진의 모양을 바탕으로, 나머지 사진의 색 · 짜는 모양 · 장식을 섞어 새 케이크 사진 한 장을 만들어요.' : '이 사진과 같은 모양 · 색 · 장식으로 새 케이크 사진을 만들어요.'} 사진 속 글씨는 빼고, 아래에 적은 문구만 넣어요.</p>
+      <div className="field"><label htmlFor="mix-text">레터링 문구 <span className="hint">(선택)</span></label><input id="mix-text" className="inp" value={text} maxLength={28} onChange={(e) => setText(e.target.value)} placeholder="예: 다희야 생일 축하해" disabled={!!busy} /></div>
+      <div className="field"><label htmlFor="mix-req">바꾸고 싶은 점 <span className="hint">(선택)</span></label><input id="mix-req" className="inp" value={req} maxLength={100} onChange={(e) => setReq(e.target.value)} placeholder="예: 색은 연보라로, 체리는 빼기" disabled={!!busy} /></div>
+      {busy && <div className="mix-busy"><AiOrb state="shaping" size={20} /><span>{busy}</span></div>}
+    </Sheet>
+  );
+}
 function ShopFeed() {
   const st = useApp();
   usePlaces();
@@ -322,6 +398,29 @@ function ShopFeed() {
   const [n, setN] = useState(24);
   const [info, setInfo] = useState(null); // 사진 탭 → 가게 정보 시트
   const [pick, setPick] = useState(false);
+  // 꾹 눌러 고르기: 여러 장을 골라 섞어서 케이크를 만들거나 견적을 받는다
+  const [sel, setSel] = useState([]); // 고른 사진 id (고른 순서)
+  const [mix, setMix] = useState(false);
+  const lp = useRef({ t: null, fired: false, x: 0, y: 0 });
+  const toggleSel = (id) => setSel((a) => (a.includes(id) ? a.filter((x) => x !== id) : a.length >= SEL_MAX ? (toast(`사진은 ${SEL_MAX}장까지 고를 수 있어요`), a) : [...a, id]));
+  const press = (p) => ({
+    onPointerDown: (e) => {
+      if (e.button) return;
+      const s = lp.current; s.fired = false; s.x = e.clientX; s.y = e.clientY; clearTimeout(s.t);
+      s.t = setTimeout(() => { s.fired = true; try { navigator.vibrate?.(12); } catch { /* 진동 없는 기기 */ } setSel((a) => (a.includes(p.id) || a.length >= SEL_MAX ? a : [...a, p.id])); }, 460);
+    },
+    onPointerMove: (e) => { const s = lp.current; if (Math.abs(e.clientX - s.x) > 9 || Math.abs(e.clientY - s.y) > 9) clearTimeout(s.t); },
+    onPointerUp: () => clearTimeout(lp.current.t),
+    onPointerCancel: () => clearTimeout(lp.current.t),
+    onPointerLeave: () => clearTimeout(lp.current.t),
+    onContextMenu: (e) => e.preventDefault(),
+  });
+  const tapTile = (p) => {
+    if (lp.current.fired) { lp.current.fired = false; return; } // 꾹 누른 뒤 손을 뗄 때 나오는 클릭은 무시
+    if (sel.length) { toggleSel(p.id); return; }
+    setPick(false); setInfo(p);
+  };
+  useEffect(() => () => clearTimeout(lp.current.t), []);
   const orderRef = useRef(undefined); // undefined = 아직, null = 새로 섞기, array = 복원
   if (orderRef.current === undefined) {
     let saved = null;
@@ -371,8 +470,10 @@ function ShopFeed() {
     navAfterSheet(`/store/${id}`, {}); // 시트를 닫는 '뒤로가기'가 끝난 뒤 이동
   };
   const priceOf = (s) => { const hp = s ? headlinePrice(s) : null; return hp ? range(hp.lo, hp.hi, true) : ''; };
+  const picked = sel.map((id) => photos.find((p) => p.id === id)).filter(Boolean);
+  const selMode = sel.length > 0;
   return (
-    <div className="scroll with-tab">
+    <div className={`scroll with-tab ${selMode ? 'selmode' : ''}`}>
       <div className="feedtop">
         <div className="feedfind">
           <div className="qbox">
@@ -383,19 +484,35 @@ function ShopFeed() {
           <button type="button" className={`feedfilter ${filterN(filter) ? 'on' : ''}`} aria-haspopup="dialog" onClick={() => setFilterOpen(true)}><Icon n="sliders" size="sm" />필터{filterN(filter) > 0 && <i>{filterN(filter)}</i>}</button>
         </div>
         <div className="chips" role="group" aria-label="태그로 보기">{tagRow.map((t) => <button key={t} aria-pressed={tag === t} className={`chip sm ${tag === t ? 'on' : ''}`} onClick={() => { setTag(tag === t ? '' : t); setN(24); }}>{t}</button>)}</div>
+        <div className="feedhint">사진을 <b>꾹 누르면</b> 여러 장을 골라 케이크 사진을 만들거나 견적을 받을 수 있어요.</div>
       </div>
       {shown.length === 0 && <Empty icon="search">찾는 가게 사진이 없어요.</Empty>}
       {shown.length === 0 && filterN(filter) > 0 && <div style={{ padding: '0 16px 20px' }}><button className="btn line block" onClick={() => applyFilter(NO_FILTER)}>필터 초기화</button></div>}
       <div className="masonry">
         {shown.slice(0, n).map((p) => (
-          <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => { setPick(false); setInfo(p); }}>
-            <div className="im"><img src={p.thumb} alt={`${p.g.name} ${photoName(p)}`} loading="lazy" decoding="async" />{p.main && <span className="own">대표</span>}</div>
+          <div key={p.id} className={`mi ${sel.includes(p.id) ? 'selon' : ''}`} role="button" tabIndex={0} aria-pressed={selMode ? sel.includes(p.id) : undefined} {...press(p)} onClick={() => tapTile(p)}>
+            <div className="im"><img src={p.thumb} alt={`${p.g.name} ${photoName(p)}`} loading="lazy" decoding="async" draggable={false} />{p.main && <span className="own">대표</span>}{selMode && <span className="selck">{sel.includes(p.id) ? sel.indexOf(p.id) + 1 : ''}</span>}</div>
           </div>
         ))}
       </div>
       {shown.length > n && <ScrollMore key={n} onMore={() => setN((x) => x + 24)} />}
       <div className="xs muted" style={{ padding: '0 16px 16px' }}>사진은 카카오맵 · 네이버 블로그에 올라온 사진이에요.</div>
       {filterOpen && <Portal><FeedFilter base={base} value={filter} onApply={applyFilter} onClose={() => setFilterOpen(false)} /></Portal>}
+      {selMode && (
+        <Portal>
+          <div className="selbar" role="region" aria-label="고른 사진">
+            <div className="sb-h">
+              <div className="sb-th">{picked.map((p) => <button key={p.id} onClick={() => toggleSel(p.id)} aria-label={`${p.g.name} 사진 빼기`}><img src={p.thumb} alt="" /><i><Icon n="close" size="sm" /></i></button>)}</div>
+              <div className="grow"><b>{picked.length}장 골랐어요</b><small>{picked.length > 1 ? '섞어서 하나로 만들 수 있어요' : `최대 ${SEL_MAX}장까지 더 고를 수 있어요`}</small></div>
+              <button className="sb-x" onClick={() => setSel([])}>취소</button>
+            </div>
+            <div className="sb-b">
+              <button className="btn pri block" onClick={() => setMix(true)}><Icon n="sparkle" size="sm" />케이크 만들기</button>
+            </div>
+          </div>
+          {mix && <MixSheet photos={picked} onClose={() => setMix(false)} />}
+        </Portal>
+      )}
       {info && (
         <Portal>
           <Sheet open onClose={() => { setPick(false); setInfo(null); }} title={info.g.s ? <button type="button" className="kmdrop" onClick={() => openStore(info.g.s.id)}><span>{info.g.name}</span><Icon n="down" size="sm" /></button> : info.g.name}

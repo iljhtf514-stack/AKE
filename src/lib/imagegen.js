@@ -296,7 +296,8 @@ function splitLines(t) {
 }
 const spellOut = (s) => [...s].filter((c) => c !== ' ').join(' ');
 
-export function cakePrompt(cat, { text = '', request = '', hasImage = false, opts = {}, refCount = 0 } = {}) {
+// imgCount: 손님 참고 사진 수 (피드에서 여러 장을 골라 섞을 때 2장 이상)
+export function cakePrompt(cat, { text = '', request = '', hasImage = false, opts = {}, refCount = 0, imgCount = hasImage ? 1 : 0 } = {}) {
   const o = { ...MAKE_DEFAULT, ...opts };
   const t = text.trim(), rq = request.trim();
   const ink = INK_EN[o.textColor] || INK_EN.choco;
@@ -311,15 +312,16 @@ export function cakePrompt(cat, { text = '', request = '', hasImage = false, opt
     : 'A photorealistic photo of a Korean custom cake from a small boutique bakery, with no writing on it.');
   // 같이 보낸 사진들의 역할
   if (refCount) {
-    out.push(`Attached images: ${hasImage ? `image 1 is the customer's reference photo for the design; images 2-${refCount + 1}` : `images 1-${refCount}`} are STYLE REFERENCES — real photos of Korean lettering cakes from small bakeries. Match their real-life look: thin, glossy hand-piped buttercream lines, cute rounded hand-written Korean letters piped directly on the cream, simple flat-colored piped drawings with dark outlines, clean minimal layout and soft natural light. Do NOT copy their words, characters, drawings, colors, boxes or layout — only the piping style and realism.`);
+    out.push(`Attached images: ${imgCount > 1 ? `images 1-${imgCount} are the customer's reference cake photos for the design; images ${imgCount + 1}-${imgCount + refCount}` : hasImage ? `image 1 is the customer's reference photo for the design; images 2-${refCount + 1}` : `images 1-${refCount}`} are STYLE REFERENCES — real photos of Korean lettering cakes from small bakeries. Match their real-life look: thin, glossy hand-piped buttercream lines, cute rounded hand-written Korean letters piped directly on the cream, simple flat-colored piped drawings with dark outlines, clean minimal layout and soft natural light. Do NOT copy their words, characters, drawings, colors, boxes or layout — only the piping style and realism.`);
   }
   // 케이크
-  const cake = cat.cake === '' ? 'The cake has the same shape and size as the cake in the attached photo.'
+  const cake = cat.cake === '' ? (imgCount > 1 ? 'The cake has the same shape and size as the cake in reference photo 1.' : 'The cake has the same shape and size as the cake in the attached photo.')
     : cat.id === 'shape' ? `The cake is a sculpted specially-shaped cake covered in smooth ${CREAM_EN2[o.cream] || CREAM_EN2.white} buttercream with a small piped pearl border.`
     : `The cake is a ${SHAPE_EN2[o.shape] || 'round'} ${SIZE_EN[o.size] || SIZE_EN.h1} two-layer cake covered in smooth matte ${CREAM_EN2[o.cream] || CREAM_EN2.white} buttercream, with a neat border of small piped buttercream pearls.`;
   out.push(cake);
   // 윗면: 그림 + 글귀
-  const design = cat.id === 'letter' ? 'a plain smooth top where the lettering is the main design, with a few tiny piped hearts as accents'
+  const design = imgCount > 1 ? `ONE brand-new cake design that blends the customer's ${imgCount} reference cake photos: keep the overall shape and layout of reference photo 1, and mix in the cream colors, piping style and decorations of the other reference photo${imgCount > 2 ? 's' : ''} so it reads as a single harmonious cake (not a collage, not several cakes); remove any existing text from the references and use only the lettering specified below`
+    : cat.id === 'letter' ? 'a plain smooth top where the lettering is the main design, with a few tiny piped hearts as accents'
     : (hasImage ? cat.en : cat.enNoImg || cat.en).replace(/,? ?(large and )?centered on the upper two-thirds of the top\.?$/, '').replace(/\.$/, '');
   out.push(`On the top: ${design}${hasImage && !['photo', 'remake'].includes(cat.id) ? ' (use the attached photo only as the reference — make a brand-new photo of a real cake, do not paste the photo)' : ''}.`);
   if (t) {
@@ -344,18 +346,20 @@ export function cakePrompt(cat, { text = '', request = '', hasImage = false, opt
 
 const PRO = ['gemini-3-pro-image', 'gemini-3.1-flash-image'];
 const STD = ['gemini-3.1-flash-image', 'gemini-3-pro-image'];
-export async function makeCakeImage({ cat, image = null, text = '', request = '', opts = {}, onStatus }) {
+// images: 참고 사진 여러 장(피드에서 고른 가게 사진 주소 등). image 한 장만 줘도 된다.
+export async function makeCakeImage({ cat, image = null, images = [], text = '', request = '', opts = {}, onStatus }) {
   // 구글 제미나이(나노바나나)로만 — 키가 없으면 연결하라고 알려 준다
   const { geminiKey } = getState().settings || {};
   if (!geminiKey) throw new Error('구글 제미나이 키를 먼저 연결해 주세요 (마이 › 지도·AI 연결)');
   const o = { ...MAKE_DEFAULT, ...opts };
-  const input = image ? await fitImage(image, { max: 1024, q: 0.9 }) : null;
+  const inputs = (await Promise.all([image, ...images].filter(Boolean).slice(0, 4).map((x) => fitImage(x, { max: 1024, q: 0.9 }).catch(() => null)))).filter(Boolean);
+  if ((image || images.length) && !inputs.length) throw new Error('고른 사진을 읽지 못했어요');
   const meta = { mode: 'make', cat: cat.id, opts: { design: cat.design || 'simple', styles: cat.styles || [], shape: o.shape, size: o.size, cream: o.cream, toppings: o.toppings } };
   const pro = o.quality === 'pro';
   // 실물 레터링 케이크 스타일 참고 사진 (public/style-refs · 못 읽으면 빼고 진행)
   const refs = (await Promise.all(refsFor(cat.id).map((r) => fitImage(`${import.meta.env.BASE_URL}style-refs/${r.file}`, { max: 640, q: 0.85 }).catch(() => null)))).filter(Boolean);
   onStatus?.(pro ? '나노바나나 Pro가 글귀까지 넣어 그리는 중… (20~40초)' : '나노바나나가 글귀까지 넣어 그리는 중… (10~30초)');
-  const src = await fitImage(await gemini(geminiKey, cakePrompt(cat, { text, request, hasImage: !!input, opts: o, refCount: refs.length }), [input, ...refs].filter(Boolean), '1:1', pro ? PRO : STD), { max: 900 });
+  const src = await fitImage(await gemini(geminiKey, cakePrompt(cat, { text, request, hasImage: inputs.length > 0, imgCount: inputs.length, opts: o, refCount: refs.length }), [...inputs, ...refs], '1:1', pro ? PRO : STD), { max: 900 });
   return { pic: savePic({ id: 'my-' + uid(), src, at: Date.now(), ...meta, engine: 'gemini' }), engine: 'gemini' };
 }
 // 지금 쓸 수 있는 엔진 설명
