@@ -317,7 +317,9 @@ async function photoCollage(urls) {
   g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
   const h = (S - gap) / 2;
   // 2장: 왼쪽 · 오른쪽 반 / 3장: 왼쪽 반 + 오른쪽 위아래 / 4장: 2×2
-  const cells = imgs.length === 2 ? [[0, 0, h, S], [h + gap, 0, h, S]]
+  // 2장: 가로로 긴 사진이면 위·아래로, 세로로 긴 사진이면 왼쪽·오른쪽으로 (사진 전체를 담을 때 덜 작아지게)
+  const wide = imgs.slice(0, 2).reduce((a, im) => a + (im.naturalWidth || im.width) / (im.naturalHeight || im.height), 0) / 2 > 1;
+  const cells = imgs.length === 2 ? (wide ? [[0, 0, S, h], [0, h + gap, S, h]] : [[0, 0, h, S], [h + gap, 0, h, S]])
     : imgs.length === 3 ? [[0, 0, h, S], [h + gap, 0, h, h], [h + gap, h + gap, h, h]]
     : [[0, 0, h, h], [h + gap, 0, h, h], [0, h + gap, h, h], [h + gap, h + gap, h, h]];
   imgs.slice(0, 4).forEach((im, i) => {

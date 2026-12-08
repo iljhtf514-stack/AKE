@@ -2109,3 +2109,5 @@ details > summary { min-height: 32px; display: list-item; padding: 6px 0; }
 @media (max-width: 385px) { .hdr.big:has(.addord) .addord { padding-left: 10px; padding-right: 10px; } .hdr.big:has(.addord) .seg button { padding-left: 10px; padding-right: 10px; } }
 /* R11: 알림(토스트)을 화면 아래쪽(하단 바 위)으로 — 위에 뜨면 화면 제목·입력칸 이름을 가렸음 */
 .toast-wrap { top: auto; bottom: calc(var(--sb, 0px) + 118px); }
+/* R12: 결제 확인 칸을 결제 버튼 위(하단 바 안)로 */
+.paybar .agree { margin: 0 0 10px; width: 100%; }

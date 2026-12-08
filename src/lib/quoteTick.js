@@ -35,7 +35,7 @@ function tick() {
     if (first && left > 0) notify('c', 'status', '예상 견적이 도착하고 있어요', `${got[0].name} ${won(got[0].price)}`, link);
     if (left === 0 && !r.notifiedAll) {
       const low = got.length ? Math.min(...got.map((q) => q.price)) : null;
-      notify('c', 'status', `예상 견적 ${got.length}개가 모두 도착했어요`, low ? `가장 낮은 금액 ${won(low)}` : '', link);
+      notify('c', 'status', `예상 견적 ${got.length}개가 도착했어요`, low ? `가장 낮은 금액 ${won(low)}` : '', link);
     }
     if (first || left === 0) setState((x) => ({ ...x, quoteReqs: x.quoteReqs.map((y) => (y.id === r.id ? { ...y, notified1: y.notified1 || first, notifiedAll: y.notifiedAll || left === 0 } : y)) }));
   }

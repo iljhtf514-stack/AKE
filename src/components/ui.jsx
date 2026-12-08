@@ -18,6 +18,8 @@ export function toast(msg, ms = 2400) {
 }
 export function Toasts() {
   const list = useSyncExternalStore((f) => { tsubs.add(f); return () => tsubs.delete(f); }, tget);
+  // 화면을 옮기면 앞 화면의 알림은 지운다 (다른 화면 제목 위에 계속 떠 있지 않게)
+  useEffect(() => { const f = () => { if (toasts.length) { toasts = []; tsubs.forEach((g) => g()); } }; window.addEventListener('hashchange', f); return () => window.removeEventListener('hashchange', f); }, []);
   return <div className="toast-wrap">{list.map((t) => <div key={t.id} className="toast">{t.msg}</div>)}</div>;
 }
 

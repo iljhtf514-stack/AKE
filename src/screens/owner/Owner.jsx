@@ -511,7 +511,7 @@ function BookTab({ shop, list }) {
                 <td>{sizeOf(o.o.size).name} {designOf(o.o.design).name}<small>{o.o.noText ? '문구 없음' : `“${o.o.text}”`}</small></td>
                 <td>{maskName(o.customer?.name)}</td>
                 <td className="r"><b>{amount(o).toLocaleString()}</b></td>
-                <td>{o.paid ? <span className="tag ok">완료</span> : <span className="tag warn">전</span>}</td>
+                <td>{o.paid ? <span className="tag ok">완료</span> : <span className="tag warn">입금 전</span>}</td>
               </tr>))}
               <tr className="sum"><td colSpan={3}>합계 {rows.length}건</td><td className="r"><b>{rows.reduce((a, o) => a + amount(o), 0).toLocaleString()}</b></td><td /></tr>
             </tbody>

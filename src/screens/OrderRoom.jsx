@@ -296,7 +296,7 @@ export function PayScreen({ params }) {
     );
   }
   const pay = () => {
-    if (!agree) { toast('확인 항목에 체크해 주세요'); document.querySelector('.payscr .agree')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
+    if (!agree) { toast('확인 항목에 체크해 주세요'); return; }
     const method = PAY_METHODS.find((y) => y[0] === m)[1];
     act(order.id, 'c', 'paid', { paid: true, amount: amt, method, rest: total - amt, mock: true });
     setDone({ amt, method, rest: total - amt });
@@ -327,10 +327,10 @@ export function PayScreen({ params }) {
         </div>
         <div className="flbl">결제 수단</div>
         <div className="g2">{PAY_METHODS.map(([id, nm, ic]) => <button key={id} className={`payopt row ${m === id ? 'on' : ''}`} onClick={() => setM(id)}><i className={`pm ${id}`}>{ic}</i><b>{nm}</b></button>)}</div>
-        <button className={`agree ${agree ? 'on' : ''}`} onClick={() => setAgree(!agree)}><i>{agree ? '✓' : ''}</i>제작 시작 후에는 취소가 어려운 점을 확인했어요</button>
         <div className="xs muted" style={{ margin: '8px 4px 0' }}>체험용 가상 결제예요. 실제로 돈이 나가지 않아요.{store?.ops?.account ? ` 실제 입금 계좌: ${store.ops.account}` : ''}</div>
       </div>
-      <div className="paybar"><button className={`btn block ${agree ? 'paygo' : 'payoff'}`} onClick={pay}>{agree ? `${won(amt)} 결제하기` : '확인 항목에 체크해 주세요'}</button></div>
+      {/* 꼭 눌러야 하는 확인 칸은 결제 버튼 바로 위에 (스크롤 아래에 숨어 있지 않게) */}
+      <div className="paybar"><button className={`agree ${agree ? 'on' : ''}`} aria-pressed={agree} onClick={() => setAgree(!agree)}><i>{agree ? '✓' : ''}</i>제작 시작 후에는 취소가 어려운 점을 확인했어요</button><button className={`btn block ${agree ? 'paygo' : 'payoff'}`} onClick={pay}>{agree ? `${won(amt)} 결제하기` : '확인 항목에 체크해 주세요'}</button></div>
     </div>
   );
 }

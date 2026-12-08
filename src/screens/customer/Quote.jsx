@@ -222,7 +222,7 @@ export function QuoteResults({ params }) {
         </div>
         <div className="qh-prog">
           <div className="seg">{r.shops.map((q) => <i key={q.id} className={q.state} />)}</div>
-          <span>{wait.length ? `가게 ${total}곳 중 ${done}곳 답함` : `가게 ${total}곳 모두 답했어요`}</span>
+          <span>{wait.length ? `가게 ${total}곳 중 ${done}곳이 답했어요` : `가게 ${total}곳 모두 답했어요`}</span>
         </div>
         {r.status === 'chosen' && (
           <button className="qchosen" onClick={() => nav(`/c/order/${r.orderId}`)}><Icon n="check" size="sm" /><span className="grow">{r.shops.find((q) => q.id === r.chosen)?.name}에 주문했어요</span><b>주문 보기 ›</b></button>

@@ -132,7 +132,7 @@ export function MyOrders({ path = '' }) {
               <div className="grow" style={{ minWidth: 0 }}>
                 <div className="t1"><span className="grow">{r.text ? `“${r.text}”` : `${r.catName} 케이크`}</span><span className="tag pink">견적 요청</span></div>
                 <div className="t2">{got.length ? <>견적 {got.length}개 도착 · 가장 낮은 <b style={{ color: 'var(--ink)' }}>{won(low)}</b></> : '가게에 견적을 물어보는 중'}</div>
-                <div className="lastmsg"><span>{wait ? `${r.shops.length}곳 중 ${r.shops.length - wait}곳 답함` : '모두 답했어요 · 눌러서 비교하고 골라요'}</span></div>
+                <div className="lastmsg"><span>{wait ? `${r.shops.length}곳 중 ${r.shops.length - wait}곳이 답했어요` : '모두 답했어요 · 눌러서 비교하고 골라요'}</span></div>
               </div>
             </div>
           );
@@ -183,7 +183,7 @@ export function My() {
       <div className="scroll pad with-tab" style={{ paddingTop: 4 }}>
         <div className="myprof">
           <span className="av"><img loading="lazy" decoding="async" src={`${import.meta.env.BASE_URL}brand/candle.webp`} alt="" /></span>
-          <div className="grow"><b>{st.me?.name ? 'OOO님' : '에이크 고객님'}</b><small>{st.me?.phone ? maskPhone(st.me.phone) : '주문하면 이름이 저장돼요'}</small></div>
+          <div className="grow"><b>{st.me?.name ? 'OOO님' : '에이크 손님'}</b><small>{st.me?.phone ? maskPhone(st.me.phone) : '주문하면 이름이 저장돼요'}</small></div>
         </div>
         <div className="kpis light" style={{ marginTop: 10 }}>
           <button onClick={() => nav('/c/orders', { replace: true })}><small>마이 케이크</small><b>{mine.length}</b></button>
