@@ -47,7 +47,7 @@ export default function Setup() {
           <div className="card pad">
             <div className="row"><Icon n="search" /><b className="grow">우리 가게 찾아서 시작</b><span className="tag ok">추천</span></div>
             <div className="small muted" style={{ margin: '4px 0 10px' }}>수원 가게 {pool.length}곳 중에서 골라요. 주소·가격·휴무를 미리 채워 드려요. 틀린 부분만 고치면 돼요.</div>
-            <input className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder="가게 이름 검색 (예: 미도리, 홀리데이)" />
+            <input aria-label="가게 이름 검색" className="inp" value={q} onChange={(e) => setQ(e.target.value)} placeholder="가게 이름 검색 (예: 미도리, 홀리데이)" />
             <div className={!q && more ? 'pickscroll' : ''}>{found.map((s) => (
               <button key={s.id} className="list-row" onClick={() => { setDraft(fromSeed(s)); setStep(1); toast('공개 정보로 미리 채웠어요. 확인해 주세요'); }}>
                 <Icon n="store" /><div className="grow"><div className="t">{s.name}</div><div className="s">{s.gu} {s.dong} · {(s.styles || []).map(styleName).join(', ')}</div></div><Icon n="right" size="sm" />

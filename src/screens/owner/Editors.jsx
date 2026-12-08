@@ -29,7 +29,7 @@ function AddFlavor({ onAdd }) {
   const go = () => { const n = v.trim(); if (!n) return; onAdd(n.slice(0, 12)); setV(''); };
   return (
     <div className="pricerow">
-      <input className="inp grow" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && go()} placeholder="맛 이름 (예: 말차, 흑임자)" maxLength={12} />
+      <input aria-label="맛 이름" className="inp grow" value={v} onChange={(e) => setV(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && go()} placeholder="맛 이름 (예: 말차, 흑임자)" maxLength={12} />
       <button className="btn xs sec" onClick={go} disabled={!v.trim()}><Icon n="plus" size="sm" />추가</button>
     </div>
   );
@@ -43,9 +43,9 @@ export function InfoEditor({ shop, set }) {
     <div>
       <Field label="가게 이름"><input className="inp" value={shop.name} onChange={(e) => set({ name: e.target.value })} placeholder="예) 봄날케이크 공방" maxLength={24} /></Field>
       <Field label="주소" hint="손님 지도에 핀으로 표시돼요. 검색해서 고르면 위치가 맞춰져요.">
-        <input className="inp" value={shop.addr} onChange={(e) => set({ addr: e.target.value })} placeholder="예) 수원시 영통구 월드컵로 206" />
+        <input aria-label="가게 주소" className="inp" value={shop.addr} onChange={(e) => set({ addr: e.target.value })} placeholder="예) 수원시 영통구 월드컵로 206" />
         <div className="row" style={{ marginTop: 6 }}>
-          <input className="inp grow" value={q} onChange={(e) => setQ(e.target.value)} placeholder="위치 검색 (가게 주변 역·건물)" onKeyDown={async (e) => { if (e.key === 'Enter') setRes(await searchPlace(q).catch(() => [])); }} />
+          <input aria-label="지도 위치 검색" className="inp grow" value={q} onChange={(e) => setQ(e.target.value)} placeholder="위치 검색 (가게 주변 역·건물)" onKeyDown={async (e) => { if (e.key === 'Enter') setRes(await searchPlace(q).catch(() => [])); }} />
           <button className="btn dark sm" style={{ minHeight: 48 }} onClick={async () => setRes(await searchPlace(q || shop.addr).catch(() => []))}>찾기</button>
           <button className="btn line sm" style={{ minHeight: 48 }} onClick={async () => { try { const p = await getGPS(); const label = await reverseLabel(p.lat, p.lng); pickLoc({ ...p, label: label || '현재 위치' }); } catch (e) { toast(e.message); } }} aria-label="현재 위치"><Icon n="gps" size="sm" /></button>
         </div>
@@ -181,7 +181,7 @@ export function OpsEditor({ shop, set }) {
       {o.holidays.length > 0 && <div className="chips wrap" style={{ marginTop: 6 }}>{o.holidays.map((h) => <button key={h} className="chip sm soft on" onClick={() => setO({ holidays: o.holidays.filter((x) => x !== h) })}>{h} <Icon n="close" /></button>)}</div>}
       <div className="lbl">주문 마감</div>
       <div className="card pad">
-        <div className="row"><span className="grow b small">당일 주문 받기</span><Toggle on={o.sameDay} onChange={(v) => setO({ sameDay: v })} /></div>
+        <div className="row"><span className="grow b small">당일 주문 받기</span><Toggle label="당일 주문 받기" on={o.sameDay} onChange={(v) => setO({ sameDay: v })} /></div>
         {o.sameDay ? (
           <div className="row" style={{ marginTop: 10 }}><span className="grow small">당일 주문 마감 시각</span><select className="inp" style={{ width: 120 }} value={o.cutoff} onChange={(e) => setO({ cutoff: e.target.value })}>{hours.map((h) => <option key={h}>{h}</option>)}</select></div>
         ) : (
@@ -199,7 +199,7 @@ export function OpsEditor({ shop, set }) {
       <div style={{ marginTop: 8 }}><Seg value={o.slotMin} onChange={(v) => setO({ slotMin: v })} items={[[30, '30분 단위'], [60, '1시간 단위']]} /></div>
       <div className="lbl">예약금</div>
       <Seg value={o.deposit} onChange={(v) => setO({ deposit: v })} items={[[0, '없음'], [30, '30%'], [50, '50%'], [100, '전액']]} />
-      {o.deposit > 0 && <input className="inp" style={{ marginTop: 8 }} value={o.account || ''} onChange={(e) => setO({ account: e.target.value })} placeholder="입금 계좌 (예: 국민 000-00-0000 홍길동) — 확정 안내 메시지에 들어가요" maxLength={60} />}
+      {o.deposit > 0 && <input aria-label="입금 계좌" className="inp" style={{ marginTop: 8 }} value={o.account || ''} onChange={(e) => setO({ account: e.target.value })} placeholder="입금 계좌 (예: 국민 000-00-0000 홍길동) — 확정 안내 메시지에 들어가요" maxLength={60} />}
       <div className="lbl">성수기 날짜 <span className="tag pink" style={{ marginLeft: 4 }}>노쇼 막기</span></div>
       <div className="card pad">
         <div className="xs muted">고른 날은 <b>예약금 100%</b> · <b>주문 변경 불가</b> · 아래 주문 수만 받아요. 손님 주문서에 ‘성수기’ 표시가 나와요.</div>
@@ -212,7 +212,7 @@ export function OpsEditor({ shop, set }) {
       </div>
       <div className="lbl">자동 확정 (선택)</div>
       <div className="card pad">
-        <div className="row"><span className="grow b small">가격표 안 주문은 자동 확정</span><Toggle on={!!o.autoConfirm} onChange={(v) => setO({ autoConfirm: v })} /></div>
+        <div className="row"><span className="grow b small">가격표 안 주문은 자동 확정</span><Toggle label="가격표 안 주문은 자동 확정" on={!!o.autoConfirm} onChange={(v) => setO({ autoConfirm: v })} /></div>
         <div className="xs muted" style={{ marginTop: 6 }}>기본은 꺼져 있어요. 손님에게는 ‘예상가’만 보이고, <b>최종 금액은 사장님이 주문을 받을 때 정해요.</b> 켜 두면 가격표에 있는 옵션만 고르고 날짜·문구 길이가 규칙 안이며 요청사항이 없는 주문은 바로 확정돼요.</div>
       </div>
     </div>
@@ -236,14 +236,14 @@ export function LookEditor({ shop, set }) {
   return (
     <div>
       <div className="lbl">대표 색</div>
-      <div className="swatches">{THEMES.map((c) => <button key={c} className={`sw ${shop.theme.color === c ? 'on' : ''}`} onClick={() => set({ theme: { ...shop.theme, color: c } })}><i style={{ background: c }} /></button>)}</div>
+      <div className="swatches">{THEMES.map((c) => <button key={c} className={`sw ${shop.theme.color === c ? 'on' : ''}`} aria-label={`가게 색 ${c}`} aria-pressed={shop.theme.color === c} onClick={() => set({ theme: { ...shop.theme, color: c } })}><i style={{ background: c }} /></button>)}</div>
       <div className="lbl">배경 무늬</div>
       <Seg value={shop.theme.banner} onChange={(v) => set({ theme: { ...shop.theme, banner: v } })} items={[['dots', '도트'], ['stripe', '스트라이프'], ['plain', '단색']]} />
       <div className="lbl">대표 케이크 (가게 첫 화면)</div>
       <div className="card" style={{ overflow: 'hidden' }}>
         <CakeView o={h} fancy style={{ height: 170, background: `${shop.theme.color}22` }} />
         <div className="pad" style={{ paddingTop: 10 }}>
-          <input className="inp" value={h.text} onChange={(e) => setH({ text: e.target.value })} placeholder="케이크 문구" maxLength={14} />
+          <input aria-label="케이크 문구" className="inp" value={h.text} onChange={(e) => setH({ text: e.target.value })} placeholder="케이크 문구" maxLength={14} />
           <div className="chips" style={{ marginTop: 8 }}>{QUICK_TEXTS.slice(0, 5).map((t) => <button key={t} className="chip sm" onClick={() => setH({ text: t })}>{t}</button>)}</div>
           <div className="chips" style={{ marginTop: 8 }}>{SHAPES.map((s) => <button key={s.id} className={`chip sm soft ${h.shape === s.id ? 'on' : ''}`} onClick={() => setH({ shape: s.id })}>{s.name}</button>)}{DESIGNS.map((d) => <button key={d.id} className={`chip sm soft ${h.design === d.id ? 'on' : ''}`} onClick={() => setH({ design: d.id })}>{d.name}</button>)}</div>
           <div className="swatches" style={{ marginTop: 10 }}>{CREAMS.map((c) => <button key={c.id} className={`sw ${h.cream === c.id ? 'on' : ''}`} style={{ width: 44 }} onClick={() => setH({ cream: c.id })}><i style={{ background: c.hex, width: 28, height: 28 }} /></button>)}</div>
@@ -251,7 +251,7 @@ export function LookEditor({ shop, set }) {
         </div>
       </div>
       <div className="lbl">가게 소개 <button className="btn xs sec" onClick={writeIntro} disabled={busy}>{busy ? <><AiOrb state="composing" size={20} />쓰는 중</> : <><Icon n="sparkle" size="sm" />{st.settings.claudeKey ? 'AI로 쓰기' : '예시 넣기'}</>}</button></div>
-      <textarea className="inp" value={shop.intro} onChange={(e) => set({ intro: e.target.value })} maxLength={120} placeholder="손님에게 보여 줄 한두 문장 소개" />
+      <textarea aria-label="작품 설명" className="inp" value={shop.intro} onChange={(e) => set({ intro: e.target.value })} maxLength={120} placeholder="손님에게 보여 줄 한두 문장 소개" />
     </div>
   );
 }
@@ -313,7 +313,7 @@ export function FormEditor({ shop, set }) {
     <div>
       <div className="small muted" style={{ marginBottom: 8 }}>주문서 순서는 모든 가게가 같아요(디자인 → 크기 → 날짜 → 맛 → 문구 → 장식 → 요청). 받을 항목만 켜고 끄세요.</div>
       <div className="card" style={{ padding: '0 14px' }}>
-        {items.map(([k, t, s]) => <div key={k} className="list-row"><div className="grow"><div className="t">{t}</div><div className="s">{s}</div></div><Toggle on={f[k] !== false} onChange={(v) => setF({ [k]: v })} /></div>)}
+        {items.map(([k, t, s]) => <div key={k} className="list-row"><div className="grow"><div className="t">{t}</div><div className="s">{s}</div></div><Toggle label={t} on={f[k] !== false} onChange={(v) => setF({ [k]: v })} /></div>)}
       </div>
       <div className="lbl">사이즈별 문구 글자 수 (권장)</div>
       <div className="card pad small">{SIZES.map((z) => <div key={z.id} className="kv"><span>{z.name}</span><b>{z.limit}자</b></div>)}</div>

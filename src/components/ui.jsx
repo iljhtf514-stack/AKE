@@ -12,7 +12,7 @@ const tsubs = new Set();
 const tget = () => toasts;
 export function toast(msg, ms = 2400) {
   const id = Math.random();
-  toasts = [...toasts, { id, msg }].slice(-3);
+  toasts = [{ id, msg }]; // 한 번에 하나만 (여러 개가 쌓여 화면을 가리지 않게) — 새 알림이 앞의 것을 바꾼다
   tsubs.forEach((f) => f());
   setTimeout(() => { toasts = toasts.filter((t) => t.id !== id); tsubs.forEach((f) => f()); }, ms);
 }

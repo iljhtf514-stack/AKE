@@ -63,7 +63,7 @@ export function Settings() {
               setBusy('');
             }}>{busy === 'ai' ? <><AiOrb state="connecting" size={20} dark color="#ffffff" />확인 중</> : '저장하고 연결 확인'}</button>
           </div>
-          <div className="xs muted" style={{ marginTop: 8 }}>키는 이 기기 안에만 저장돼요. 사용료는 키 주인 계정에 청구돼요. 모델: Claude Opus 5.5</div>
+          <div className="xs muted" style={{ marginTop: 8 }}>키는 이 기기 안에만 저장돼요. 사용료는 키 주인 계정에 청구돼요.</div>
         </div>
         <ImageAICard save={save} />
         <div className="card pad" style={{ marginTop: 12 }}>
@@ -112,7 +112,7 @@ function ImageAICard({ save }) {
   return (
     <div className="card pad" style={{ marginTop: 12 }}>
       <div className="row"><Icon n="image" /><b className="grow">AI 실사 사진 (선택)</b>{st.settings.geminiKey ? <span className="tag ok">제미나이</span> : st.settings.hfToken ? <span className="tag ok">허깅페이스</span> : <span className="tag mute">무료로 사용 중</span>}</div>
-      <div className="small muted" style={{ margin: '6px 0 10px' }}>넣은 사진을 실사 케이크 사진으로 바꾸는 AI예요. <b>키가 없어도 무료 AI(FLUX)로 동작</b>해요. 무료는 인터넷 주소마다 하루 몇 번이라, 다 쓰면 무료 대기열(10~20분)로 만들어요.</div>
+      <div className="small muted" style={{ margin: '6px 0 10px' }}>넣은 사진을 실사 케이크 사진으로 바꾸는 AI예요. <b>키가 없어도 무료 AI로 동작</b>해요. 무료는 인터넷 주소마다 하루 몇 번이라, 다 쓰면 무료 대기열(10~20분)로 만들어요.</div>
       <div className="lbl" style={{ marginTop: 4 }}>구글 제미나이 키 <span className="xs muted">가장 정확 · 유료(1장 약 50~100원)</span></div>
       <input aria-label="구글 제미나이 키" className="inp" type="password" value={gk} onChange={(e) => setGk(e.target.value.trim())} placeholder="AIza… (Google AI Studio에서 발급)" autoComplete="off" />
       <div className="btns" style={{ marginTop: 8 }}>

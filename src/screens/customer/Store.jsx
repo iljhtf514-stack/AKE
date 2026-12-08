@@ -220,7 +220,7 @@ export default function StoreDetail({ params, path }) {
       </div>
       {ai && <div className="aibar"><img loading="lazy" decoding="async" src={ai.src} alt="" /><span className="grow"><b>만든 케이크로 주문해요</b><small>주문서 쓰기를 누르면 이 이미지가 주문서에 들어가요</small></span></div>}
       <div className="stickybar">
-        <button className={`favbtn ${fav ? 'on' : ''}`} onClick={toggleFav} aria-label="찜"><Icon n="heart" />찜</button>
+        <button className={`favbtn ${fav ? 'on' : ''}`} onClick={toggleFav} aria-label={fav ? '저장됨' : '저장'} aria-pressed={fav}><Icon n="heart" />저장</button>
         <button className="btn line" style={{ flex: 1 }} onClick={() => nav(`/c/ai/${s.id}`)}>물어보기</button>
         <button className="btn pri" style={{ flex: 1.6 }} onClick={() => nav(`/order/${s.id}${ai ? '?ai=1' : ''}`)}>주문서 쓰기</button>
       </div>

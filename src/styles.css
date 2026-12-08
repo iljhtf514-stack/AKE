@@ -880,9 +880,9 @@ textarea.inp { resize: none; min-height: 76px; line-height: 1.45; }
 .th-c .pin2.dimmed .pb { border-color: #DCD2CE; color: var(--ink2); }
 .th-c .pin2.dimmed .pb i { background: #CDBFB9; }
 .th-c .pin2.dimmed .tip { border-color: #DCD2CE; }
-.th-c .pin2.sel .pb { background: #E07A8E; border-color: #E07A8E; color: #fff; }
+.th-c .pin2.sel .pb { background: #B03444; border-color: #B03444; color: #fff; }
 .th-c .pin2.sel .pb i { background: #fff; color: #E07A8E; }
-.th-c .pin2.sel .tip { background: #E07A8E; border-color: #E07A8E; }
+.th-c .pin2.sel .tip { background: #B03444; border-color: #B03444; }
 .th-c .legendrow .l1 { background: #E8889A; }
 .th-c .legendrow .l2 { border-color: #F0C2CA; }
 .th-c .mchip.on { background: var(--acc-bg); border-color: #F0C2CA; color: var(--acc-ink); }
@@ -1148,7 +1148,7 @@ textarea.inp { resize: none; min-height: 76px; line-height: 1.45; }
 /* 가게 화면 */
 .hero { height: 380px; background: #F6F1EB; }
 .hero::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 110px; background: linear-gradient(rgba(0, 0, 0, 0.18), transparent); pointer-events: none; z-index: 2; }
-.hero .cnt { right: 14px; bottom: 34px; padding: 4px 10px; border-radius: 999px; background: rgba(43, 35, 33, 0.5); font-weight: 700; }
+.hero .cnt { right: 14px; bottom: 34px; padding: 4px 10px; border-radius: 999px; background: rgba(43, 35, 33, 0.72); font-weight: 700; }
 .hero .hb button { box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08); background: #fff; }
 .shead { padding: 22px 20px 24px; margin-top: -20px; border-radius: 24px 24px 0 0; }
 .shead h2 { font-size: 26px; font-weight: 800; letter-spacing: -0.04em; margin: 12px 0 0; }
@@ -2082,3 +2082,7 @@ details > summary { min-height: 32px; display: list-item; padding: 6px 0; }
 .aibtn > i[role=button] { min-width: 32px; min-height: 32px; margin: -8px -10px -8px -2px; }
 .sortbtn { min-height: 32px; }
 .apphdr .homebtn + .ib { margin-right: 4px; }
+.cal.book .d.hv2, .cal.book .d.hv2 * { color: #263815; }
+/* R3: 색 고르기 터치 영역 · 없는 주소 화면도 역할 색 */
+.sw { min-width: 32px; min-height: 32px; }
+.screen.notfound { background: var(--tone, #FCECEE); }

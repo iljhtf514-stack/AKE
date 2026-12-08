@@ -148,7 +148,7 @@ export function MakeForm({ params }) {
         </>)}
 
         <div className="mk-lbl row"><span className="grow">레터링 문구{!cat.textNeed && <span> (선택)</span>}</span><small>{text.length}/{TEXT_MAX}</small></div>
-        <input className="inp mk-inp" value={text} maxLength={TEXT_MAX} onChange={(e) => setText(e.target.value)} placeholder={cat.textPh} />
+        <input aria-label="케이크 문구" className="inp mk-inp" value={text} maxLength={TEXT_MAX} onChange={(e) => setText(e.target.value)} placeholder={cat.textPh} />
 
         {text.trim() && (
           <div className="mk-opts">
@@ -163,7 +163,7 @@ export function MakeForm({ params }) {
 
         {/* 판 문구: 케이크 아래 흰 판에 쓰는 글씨 (예: 우리 예진공주의 축생일 from. 친구들) */}
         <div className="mk-lbl row"><span className="grow">판 문구 <span>(선택 · 케이크 아래 판에 써요)</span></span><small>{op.plateText.length}/{PLATE_MAX}</small></div>
-        <input className="inp mk-inp" value={op.plateText} maxLength={PLATE_MAX} onChange={(e) => setO({ plateText: e.target.value })} placeholder="예: 우리 예진공주의 생일 from. 친구들" />
+        <input aria-label="판 문구" className="inp mk-inp" value={op.plateText} maxLength={PLATE_MAX} onChange={(e) => setO({ plateText: e.target.value })} placeholder="예: 우리 예진공주의 생일 from. 친구들" />
         {op.plateText.trim() && (
           <div className="mk-opts">
             <div className="mk-olbl">판 문구 자리</div>
@@ -196,7 +196,7 @@ export function MakeForm({ params }) {
         </div>
 
         <div className="mk-lbl row"><span className="grow">추가 요청 사항 <span>(선택)</span></span><small>{req.length}/{REQ_MAX}</small></div>
-        <textarea className="inp mk-inp" rows={3} value={req} maxLength={REQ_MAX} onChange={(e) => setReq(e.target.value)} placeholder={cat.reqPh} />
+        <textarea aria-label="바꾸고 싶은 점" className="inp mk-inp" rows={3} value={req} maxLength={REQ_MAX} onChange={(e) => setReq(e.target.value)} placeholder={cat.reqPh} />
 
         {hasKey ? (<>
           <div className="mk-lbl">만들기 품질</div>
@@ -207,7 +207,7 @@ export function MakeForm({ params }) {
           <div className="xs muted" style={{ marginTop: 6 }}>한글 레터링은 ‘글씨 정확하게’가 훨씬 잘 써요.</div>
         </>) : (
           <div className="mk-engine">
-            <b>구글 제미나이 키를 먼저 연결해 주세요</b><br />이 기기에 키가 아직 없어요. 마이 › 지도·AI 연결 › AI 실사 사진에 키를 넣으면 바로 만들 수 있어요.
+            <b>구글 제미나이 키를 먼저 연결해 주세요</b><br />이 기기에 키가 아직 없어요. 내 계정 › 지도·AI 연결 › AI 실사 사진에 키를 넣으면 바로 만들 수 있어요.
             <button className="btn sm sec" style={{ marginTop: 10, width: '100%' }} onClick={() => nav('/settings')}>키 연결하러 가기</button>
           </div>
         )}

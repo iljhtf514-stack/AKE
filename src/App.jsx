@@ -106,7 +106,7 @@ function Router() {
     }
   }
   return (
-    <div className="screen" style={{ alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center', gap: 12 }}>
+    <div className="screen notfound" style={{ alignItems: 'center', justifyContent: 'center', padding: 24, textAlign: 'center', gap: 12 }}>
       <Candle h={56} />
       <h2 style={{ margin: 0, fontSize: 20 }}>찾는 화면이 없어요</h2>
       <p className="small muted" style={{ margin: 0 }}>주소가 바뀌었거나 잘못 입력됐을 수 있어요. 처음 화면으로 돌아가 주세요.</p>

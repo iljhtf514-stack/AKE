@@ -283,7 +283,7 @@ function AskRoom({ params, role }) {
         <div className="aifoot">
           {role === 'o' && <div className="chips" style={{ marginBottom: 8 }}>{OWNER_QUICK.map((x) => <button key={x} className="chip sm" onClick={() => send(x)}>{x}</button>)}</div>}
           <div className="row sendrow">
-            <input className="inp grow" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) send(); }} placeholder={role === 'o' ? '손님에게 답장' : '사장님께 물어볼 내용을 적어주세요'} maxLength={300} />
+            <input aria-label="사장님께 물어볼 내용" className="inp grow" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) send(); }} placeholder={role === 'o' ? '손님에게 답장' : '사장님께 물어볼 내용을 적어주세요'} maxLength={300} />
             <button className={`sendbtn ${q.trim() ? 'on' : ''}`} onClick={() => send()} aria-label="보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg></button>
           </div>
         </div>
