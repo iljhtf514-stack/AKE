@@ -107,7 +107,7 @@ export default function StoreDetail({ params, path }) {
 
         <div className="shead">
           <div className="row" style={{ gap: 6 }}>{kindTag}{s.sameDay && <span className="tag pink">당일 픽업</span>}</div>
-          <h2>{s.name}</h2>
+          <h2 role="heading" aria-level={1}>{s.name}</h2>
           {/* 가게마다 같은 틀: 1호 기본 가격 / [거리] [키워드] [영업시간 · 휴무] */}
           <div className="pricehead">
             <b>{hp ? manwon(hp.e.lo) : '가격 정보 없음'}</b>

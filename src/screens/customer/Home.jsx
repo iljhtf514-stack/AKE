@@ -309,6 +309,7 @@ export default function CustomerHome() {
   return (
     <div className="screen fade" ref={wrap}>
       <div className="maphome">
+        <h1 className="sr-only">내 주변 케이크 가게 지도</h1>
         <MapView center={st.loc} zoom={st.radius > 6 ? 12 : 14} pins={pins} selected={sel} onSelect={select} me={st.loc} meKind={st.loc.src === 'gps' ? 'gps' : 'place'} radiusKm={find?.gu ? 0 : st.radius} fit={fit}
           padBottom={Math.min(Math.round(avail * 0.5), lower)} onMapClick={() => setSel(null)} onUserMove={(c) => setMoved(c)}
           googleKey={gKey} kakaoKey={kKey} prefer="kakao" onMapFail={(w) => { setMapBad(w); toast(`${w === 'google' ? '구글' : '카카오'} 지도 키를 확인해 주세요. 기본 지도로 보여 드려요`, 3500); }} />

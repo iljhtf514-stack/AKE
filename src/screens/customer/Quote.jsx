@@ -66,7 +66,7 @@ export function QuoteNew() {
         <CakeChip src={d.src} title={title} label={d.kind === 'pick' ? `피드에서 고른 사진 ${d.refs?.length || 1}장` : undefined} sub={`${want.catName} · 비슷한 가게에 견적을 받아요`} />
         <div key={step} className={`qn-step ${dir > 0 ? 'fwd' : 'bwd'}`}>
           {STEPS[step] === 'size' && (<>
-            <h2 className="qn-q">어떤 크기로 만들까요?</h2>
+            <h2 className="qn-q" role="heading" aria-level={1}>어떤 크기로 만들까요?</h2>
             <p className="qn-sub">{d.kind === 'pick' ? '많이 찾는 1호를 먼저 골라 뒀어요.' : 'AI로 만들 때 고른 크기를 먼저 골라 뒀어요.'}</p>
             <div className="qn-opts">
               {SIZES.map((z) => (
@@ -77,7 +77,7 @@ export function QuoteNew() {
             </div>
           </>)}
           {STEPS[step] === 'when' && (<>
-            <h2 className="qn-q">언제 받으실 건가요?</h2>
+            <h2 className="qn-q" role="heading" aria-level={1}>언제 받으실 건가요?</h2>
             <p className="qn-sub">대부분의 가게는 2~3일 전에 주문을 받아요.</p>
             <div className="qn-days">
               {days.map((x) => { const k = ymd(x); return (
@@ -90,7 +90,7 @@ export function QuoteNew() {
             <div className="qn-times">{TIMES_Q.map((t) => <button key={t} className={`chip ${a.time === t ? 'on' : ''}`} onClick={() => set({ time: t })}>{t}</button>)}</div>
           </>)}
           {STEPS[step] === 'where' && (<>
-            <h2 className="qn-q">어디서 받으실 건가요?</h2>
+            <h2 className="qn-q" role="heading" aria-level={1}>어디서 받으실 건가요?</h2>
             <p className="qn-sub">고른 범위 안에서 내 케이크와 작품 사진이 가장 닮은 가게에 보내요.</p>
             <div className="qn-loc"><span className="ic"><Icon n="pin" /></span><span className="grow"><b>{st.loc.label}</b><small>지금 위치 기준 · 지도 홈에서 바꿀 수 있어요</small></span></div>
             <div className="qn-opts">
@@ -102,7 +102,7 @@ export function QuoteNew() {
             </div>
           </>)}
           {STEPS[step] === 'taste' && (<>
-            <h2 className="qn-q">맛과 예산을 알려 주세요</h2>
+            <h2 className="qn-q" role="heading" aria-level={1}>맛과 예산을 알려 주세요</h2>
             <p className="qn-sub">가게마다 고를 수 있는 맛은 조금씩 달라요.</p>
             <div className="qn-lbl">시트 맛</div>
             <div className="chips wrap">{FLAVORS.map((f) => <button key={f.id} className={`chip ${a.flavor === f.id ? 'on' : ''}`} onClick={() => set({ flavor: f.id })}>{f.name}</button>)}</div>
@@ -110,7 +110,7 @@ export function QuoteNew() {
             <div className="chips wrap">{BUDGETS_Q.map(([b, nm]) => <button key={nm} className={`chip ${String(a.budget) === String(b) ? 'on' : ''}`} onClick={() => set({ budget: b })}>{nm}</button>)}</div>
           </>)}
           {STEPS[step] === 'memo' && (<>
-            <h2 className="qn-q">사장님께 더 전할 말이 있나요?</h2>
+            <h2 className="qn-q" role="heading" aria-level={1}>사장님께 더 전할 말이 있나요?</h2>
             <p className="qn-sub">없으면 비워 둬도 돼요.</p>
             <div className="chips wrap" style={{ marginBottom: 10 }}>{MEMO_CHIPS.map((c) => <button key={c} className="chip sm" onClick={() => set({ memo: a.memo.includes(c) ? a.memo : (a.memo ? `${a.memo}, ${c}` : c) })}>+ {c}</button>)}</div>
             <textarea aria-label="사장님께 전할 말" className="inp" rows={3} maxLength={120} value={a.memo} onChange={(e) => set({ memo: e.target.value })} placeholder="예: 글씨는 진한 초코색으로 해 주세요" />

@@ -797,7 +797,7 @@ export function CakeDetail({ params }) {
           </div>
         </div>
         <div className="chead">
-          <h2>{it ? it.t : mine.edited ? '그림판으로 고친 사진' : 'AI 실사 사진'}</h2>
+          <h2 role="heading" aria-level={1}>{it ? it.t : mine.edited ? '그림판으로 고친 사진' : 'AI 실사 사진'}</h2>
           <div className="spec"><span><i style={{ background: cream.hex }} />{cream.name}</span><span>{optName(SHAPES, o.sh)}</span><span>{designOf(o.d).name}</span>{it && <span>{sizeOf(it.sz).name} 크기</span>}{mine && <span>{ago(new Date(mine.at).toISOString())}</span>}</div>
           {it && <div className="hashes">{it.tags.slice(0, 6).map((t) => <button key={t} onClick={() => nav(`/c/saved?q=${encodeURIComponent(t)}`)}>#{t}</button>)}</div>}
         </div>

@@ -63,7 +63,7 @@ export function OrderDone({ params }) {
           <DoneRing />
           <div className="pic"><OrderThumb order={order} /></div>
         </div>
-        <h2 className="donet">{ext ? '주문서가 완성됐어요' : auto ? '주문이 바로 확정됐어요!' : <>{order.storeName} 사장님께<br />주문서를 전송했어요!</>}</h2>
+        <h2 className="donet" role="heading" aria-level={1}>{ext ? '주문서가 완성됐어요' : auto ? '주문이 바로 확정됐어요!' : <>{order.storeName} 사장님께<br />주문서를 전송했어요!</>}</h2>
         <p className="dones">
           {!ext && <>{DONE_LINES[(st.orders.length || 0) % DONE_LINES.length]}<br /></>}
           {ext ? <>이 가게는 아직 iAKE 입점 전이에요.<br />완성된 주문서를 가게 카톡·인스타로 그대로 보내 주세요.</>

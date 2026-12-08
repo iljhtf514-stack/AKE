@@ -41,7 +41,7 @@ export default function Setup() {
       <div className="screen fade">
         <div className="scroll pad">
           <div className="row" style={{ marginTop: 'calc(10px + var(--st))' }}><Logo h={26} /><span className="tag dark">사장님</span></div>
-          <h2 style={{ fontSize: 24, margin: '22px 0 6px', letterSpacing: -0.5 }}>3분이면 가게 등록 끝!</h2>
+          <h2 role="heading" aria-level={1} style={{ fontSize: 24, margin: '22px 0 6px', letterSpacing: -0.5 }}>3분이면 가게 등록 끝!</h2>
           <p className="muted" style={{ margin: '0 0 18px' }}>가격표만 한 번 넣으면 손님은 가격을 먼저 보고 주문하고, 사장님은 <b>승인</b>만 누르면 돼요.</p>
 
           <div className="card pad">

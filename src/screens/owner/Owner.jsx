@@ -37,7 +37,8 @@ function useShopOrders() {
   return { st, shop: st.shop, list };
 }
 function NoShop() {
-  return <div className="screen"><Empty icon="store">아직 등록한 가게가 없어요.<div style={{ marginTop: 14 }}><button className="btn pri" onClick={() => nav('/o/setup', { replace: true })}>가게 등록하기</button></div></Empty></div>;
+  // 사장님 화면인 걸 알 수 있게 제목 · 할 일 설명 · 손님 화면으로 돌아가는 길 (주문·홈 어디서 열어도 같은 안내)
+  return <div className="screen"><div className="hdr big"><h1 style={{ paddingLeft: 12 }}>사장님 화면</h1></div><Empty icon="store">아직 등록한 가게가 없어요.<br />가게를 등록하면 주문·대화·매출을 여기서 관리해요.<div style={{ marginTop: 14 }}><button className="btn pri" onClick={() => nav('/o/setup', { replace: true })}>가게 등록하기</button></div><div style={{ marginTop: 8 }}><button className="btn line sm" onClick={() => { setState({ role: 'customer' }); nav('/c', { replace: true }); }}>손님 화면으로 가기</button></div></Empty></div>;
 }
 
 export function OCard({ o, quick = true, list = false }) {
@@ -155,7 +156,7 @@ export function OwnerHome() {
             <button className={`openpill ${shop.ops.paused ? 'off' : ''}`} onClick={() => { patchShop((s) => ({ ops: { ...s.ops, paused: !s.ops.paused } })); toast(shop.ops.paused ? '주문을 다시 받아요' : '새 주문을 잠시 멈췄어요'); }}><i />{shop.ops.paused ? '잠시 쉬는 중' : '주문 받는 중'}</button>
             <NotiBell role="o" dark />
           </div>
-          <h2 className="greet" onClick={() => setGi((g) => g + 1)} title="누르면 다른 인사말">{greeting(new Date(), gi)}</h2>
+          <h2 className="greet" role="heading" aria-level={1} onClick={() => setGi((g) => g + 1)} title="누르면 다른 인사말">{greeting(new Date(), gi)}</h2>
           <div className="kpis">
             <button onClick={() => nav('/o/orders', { replace: true })}><small>새 요청</small><b>{reqs.length}</b></button>
             <div><small>오늘 픽업</small><b>{todays.filter((o) => o.status !== 'done').length}</b></div>

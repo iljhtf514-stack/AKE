@@ -62,7 +62,7 @@ export function RoleSelect() {
   const Li = ({ children }) => <li><i>✓</i>{children}</li>;
   return (
     <div className="role screen fade">
-      <h2>어떻게 사용하실 건가요?</h2>
+      <h2 role="heading" aria-level={1}>어떻게 사용하실 건가요?</h2>
       <p className="lead">사장님과 고객이 한 앱에서 주문을 끝내요.</p>
       <div className="split">
         <button className="pick cust" onClick={() => choose('customer')}>
