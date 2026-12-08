@@ -49,7 +49,7 @@ export function NotiSettings({ role }) {
     : [['status', '주문 상태 알림', '확정 · 제작 · 픽업 준비'], ['proof', '시안 도착 알림', '사장님이 보낸 제작 전 시안'], ['chat', '메시지 알림', '사장님이 보낸 메시지']];
   return (
     <div>
-      <div className="b small" style={{ marginBottom: 4 }}>알림 설정 <span className="xs muted">({role === 'o' ? '사장님' : '고객'})</span></div>
+      <div className="b small" style={{ marginBottom: 4 }}>알림 설정 <span className="xs muted">({role === 'o' ? '사장님' : '손님'})</span></div>
       <div className="card" style={{ padding: '0 14px' }}>
         {rows.map(([k, t, s]) => <div key={k} className="list-row"><div className="grow"><div className="t">{t}</div><div className="s">{s}</div></div><Toggle on={set[k] !== false} onChange={(v) => upd(k, v)} label={t} /></div>)}
         <div className="list-row"><div className="grow"><div className="t">소리 · 진동</div><div className="s">알림 올 때 소리와 진동</div></div><Toggle on={set.sound !== false} onChange={(v) => upd('sound', v)} label="소리" /></div>

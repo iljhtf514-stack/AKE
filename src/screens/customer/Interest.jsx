@@ -323,8 +323,9 @@ async function photoCollage(urls) {
   imgs.slice(0, 4).forEach((im, i) => {
     const [x, y, w, hh] = cells[i];
     const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
-    const s = Math.max(w / iw, hh / ih), sw = w / s, sh = hh / s; // 가운데를 꽉 차게 자른다
-    g.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, hh);
+    // 케이크가 잘리지 않게 사진 전체를 칸 안에 넣는다 (남는 곳은 흰 바탕) — 사장님이 케이크 전체 모양·글씨를 보고 견적을 낼 수 있게
+    const s = Math.min(w / iw, hh / ih), dw = iw * s, dh = ih * s;
+    g.drawImage(im, 0, 0, iw, ih, x + (w - dw) / 2, y + (hh - dh) / 2, dw, dh);
   });
   return c.toDataURL('image/jpeg', 0.86);
 }
@@ -335,6 +336,7 @@ function MixSheet({ photos, onClose }) {
   const [text, setText] = useState('');
   const [req, setReq] = useState('');
   const [busy, setBusy] = useState('');
+  const [err, setErr] = useState(''); // AI 실패 안내 — 토스트가 사라져도 시트 안에 남긴다
   const hasKey = !!st.settings?.geminiKey;
   const askQuote = async () => {
     setBusy('견적 요청서를 준비하는 중…');
@@ -350,6 +352,7 @@ function MixSheet({ photos, onClose }) {
     } catch (e) { toast(e.message || '견적 요청서를 만들지 못했어요', 4500); setBusy(''); }
   };
   const make = async () => {
+    setErr('');
     setBusy('준비하는 중…');
     try {
       const cat = makeCatOf('remake');
@@ -358,7 +361,7 @@ function MixSheet({ photos, onClose }) {
       setState({ aiDraft: { id: r.pic.id, cat: cat.id, src: r.pic.src, text: text.trim(), request: req.trim(), opts: op, engine: r.engine, from: photos.map((p) => p.id), at: Date.now() } });
       onClose();
       navAfterSheet('/c/make/result', {});
-    } catch (e) { toast(/fetch|network/i.test(e.message || '') ? '인터넷 연결을 확인하고 다시 눌러 주세요' : (e.message || '이미지를 만들지 못했어요. 다시 눌러 주세요'), 4500); setBusy(''); }
+    } catch (e) { const m = /fetch|network/i.test(e.message || '') ? '인터넷 연결을 확인하고 다시 눌러 주세요' : (e.message || '이미지를 만들지 못했어요. 다시 눌러 주세요'); toast(m, 4500); setErr(m); setBusy(''); }
   };
   return (
     <Sheet open onClose={() => { if (!busy) onClose(); }} title={photos.length > 1 ? `사진 ${photos.length}장을 섞어 케이크 만들기` : '이 사진으로 케이크 만들기'}
@@ -377,6 +380,7 @@ function MixSheet({ photos, onClose }) {
       <div className="field"><label htmlFor="mix-text">레터링 문구 <span className="hint">(선택)</span></label><input id="mix-text" className="inp" value={text} maxLength={28} onChange={(e) => setText(e.target.value)} placeholder="예: 다희야 생일 축하해" disabled={!!busy} /></div>
       <div className="field"><label htmlFor="mix-req">바꾸고 싶은 점 <span className="hint">(선택)</span></label><input id="mix-req" className="inp" value={req} maxLength={100} onChange={(e) => setReq(e.target.value)} placeholder="예: 색은 연보라로, 체리는 빼기" disabled={!!busy} /></div>
       {busy && <div className="mix-busy"><AiOrb state="shaping" size={20} /><span>{busy}</span></div>}
+      {!busy && err && <div className="note warn" role="alert" style={{ marginTop: 10 }}>{err} <b>‘AI 이미지 생성’을 다시 누르면 돼요.</b> 바로 가격이 궁금하면 ‘견적 요청’도 할 수 있어요.</div>}
     </Sheet>
   );
 }

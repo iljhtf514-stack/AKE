@@ -304,7 +304,7 @@ export function PayScreen({ params }) {
   return (
     <div className="screen payscr">
       <Header title="결제하기" fallback="/c/orders" />
-      <div className="scroll pad" style={{ background: '#FAF8F5' }}>
+      <div className="scroll pad" style={{ background: 'var(--page, #F6F2F4)' }}>
         <div className="paysum">
           <div className="th"><OrderThumb order={order} /></div>
           <div className="grow" style={{ minWidth: 0 }}>

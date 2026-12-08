@@ -63,12 +63,12 @@ export function RoleSelect() {
   return (
     <div className="role screen fade">
       <h2 role="heading" aria-level={1}>어떻게 사용하실 건가요?</h2>
-      <p className="lead">사장님과 고객이 한 앱에서 주문을 끝내요.</p>
+      <p className="lead">사장님과 손님이 한 앱에서 주문을 끝내요.</p>
       <div className="split">
         <button className="pick cust" onClick={() => choose('customer')}>
           <span className="go">›</span>
-          <span className="lbl">고객{st.role === 'customer' && <em className="last">지난번 선택</em>}</span>
-          <h3>고객용</h3>
+          <span className="lbl">손님{st.role === 'customer' && <em className="last">지난번 선택</em>}</span>
+          <h3>손님용</h3>
           <p>내 주변 케이크<br />찾고 주문하기</p>
           <ul><Li>지도에서 바로 찾기</Li><Li>가격 먼저 확인</Li><Li>사장님과 바로 대화</Li></ul>
           <img className="art" src={`${BASE}brand/role-customer.png`} alt="" />

@@ -2101,3 +2101,6 @@ details > summary { min-height: 32px; display: list-item; padding: 6px 0; }
 .th-c .payscr { background: var(--page, #F6F2F4); }
 .donehero2 { margin-top: 52px; }
 .donet { color: var(--ink); }
+/* R10: 한 글자씩 확인 — 글자 줄을 따로 두어 좁은 폭(375px)에서 확인 버튼과 겹치지 않게 */
+.spell b { display: block; margin-top: 2px; word-break: break-all; }
+.spellok { display: flex; width: max-content; max-width: 100%; }
