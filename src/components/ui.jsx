@@ -68,8 +68,12 @@ export function Sheet({ open, onClose, title, children, footer, height }) {
   const start = useRef(null);
   const closing = useRef(false);
   const closeRef = useRef(null);
+  const box = useRef(null);
   useEffect(() => {
     if (!open) return;
+    // 키보드·화면 읽기: 창이 열리면 포커스를 창 안으로, 닫히면 원래 자리로
+    const prevFocus = document.activeElement;
+    const ft = setTimeout(() => { if (box.current && !box.current.contains(document.activeElement)) box.current.focus({ preventScroll: true }); }, 40);
     closing.current = false;
     hid.current = openSheetHistory();
     // 뒤로가기로 '이 창'의 기록이 빠졌을 때만 닫는다 (창이 겹쳐 열려도 위에 있는 것부터 닫힘)
@@ -81,6 +85,8 @@ export function Sheet({ open, onClose, title, children, footer, height }) {
     return () => {
       window.removeEventListener('popstate', onPop);
       window.removeEventListener('keydown', onKey);
+      clearTimeout(ft);
+      if (prevFocus && prevFocus.isConnected && prevFocus !== document.body) { try { prevFocus.focus({ preventScroll: true }); } catch { /* */ } }
       // 바깥에서 닫았을 때(버튼으로 고르고 닫힘 등) 남은 기록을 정리해 '헛도는 뒤로가기'를 없앤다
       if (!closing.current && history.state?.sheet === hid.current) { closing.current = true; history.back(); }
     };
@@ -91,7 +97,7 @@ export function Sheet({ open, onClose, title, children, footer, height }) {
   return (
     <>
       <div className="backdrop" onClick={close} />
-      <div className="sheet" style={{ transform: dy ? `translateY(${dy}px)` : undefined, height }} role="dialog" aria-modal="true" aria-label={title}>
+      <div className="sheet" ref={box} tabIndex={-1} style={{ transform: dy ? `translateY(${dy}px)` : undefined, height }} role="dialog" aria-modal="true" aria-label={title}>
         <div className="grab"
           onPointerDown={(e) => { start.current = e.clientY; e.currentTarget.setPointerCapture(e.pointerId); }}
           onPointerMove={(e) => { if (start.current != null) setDy(Math.max(0, e.clientY - start.current)); }}

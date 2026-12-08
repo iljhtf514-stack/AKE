@@ -2091,3 +2091,4 @@ details > summary { min-height: 32px; display: list-item; padding: 6px 0; }
 .seg.seg-sub button { flex: none; min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: #fff; border: 1px solid var(--line2); box-shadow: none; }
 .seg.seg-sub button.on { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: none; }
 .starbtn { min-width: 40px; min-height: 40px; display: grid; place-items: center; }
+.sheet:focus { outline: none; }

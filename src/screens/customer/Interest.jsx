@@ -365,7 +365,7 @@ function MixSheet({ photos, onClose }) {
       footer={(
         <div className="mix-acts">
           <button className="btn pri mix-act" disabled={!!busy} onClick={hasKey ? make : () => { onClose(); navAfterSheet('/settings', {}); }}>
-            <Icon n="sparkle" /><span className="grow"><b>AI 이미지 생성</b><small>{hasKey ? '요청사항을 반영한 AI 이미지 제작' : '구글 제미나이 키를 연결하면 만들 수 있어요 · 눌러서 연결'}</small></span>
+            <Icon n="sparkle" /><span className="grow"><b>AI 이미지 생성</b><small>{hasKey ? '요청사항을 반영한 AI 이미지 제작' : 'AI를 연결하면 쓸 수 있어요 · 눌러서 연결하기'}</small></span>
           </button>
           <button className="btn sec mix-act" disabled={!!busy} onClick={askQuote}>
             <Icon n="receipt" /><span className="grow"><b>견적 요청</b><small>비슷한 포트폴리오의 사장님들이 가격을 제안해요</small></span>
