@@ -230,7 +230,8 @@ export const SORTS = [
 // 리뷰 수: 구글 리뷰(키 연결 시) + 앱 후기 / 입점 날짜: 이 기기 가게는 등록일, 링크로 받은 가게는 받은 날
 const reviewN = (s, rv) => (s.g?.n || 0) + (rv?.[s.id] || 0);
 const joinedAt = (s) => (s.kind !== 'partner' ? 0 : Date.parse(s.createdAt || '') || s.joinedAt || 1);
-export function rankStores(list, { loc, radius = 5, find = null, filter = 'all', sort = 'rec', q = '', reviews = null }) {
+// taste: 취향 고르기에서 고른 가게 스타일(data/taste.js tasteStyles). 추천순에서만 살짝 앞으로 올리고, 가게를 빼지는 않는다.
+export function rankStores(list, { loc, radius = 5, find = null, filter = 'all', sort = 'rec', q = '', reviews = null, taste = null }) {
   const fobj = FILTERS.find((f) => f.id === filter);
   const ql = (q || find?.q || '').trim().toLowerCase();
   const want = find?.styles || [];
@@ -254,9 +255,10 @@ export function rankStores(list, { loc, radius = 5, find = null, filter = 'all',
     const info = s.kind === 'partner' ? 1 : s.kind === 'public' ? (s.verified ? 0.75 : s.level === 'detail' ? 0.6 : s.k ? 0.5 : 0.35) : s.kind === 'kakao' && s.k ? 0.4 : 0.2;
     const conds = (hit != null ? 1 : 0) + (budgetFit != null ? 1 : 0);
     const fit = conds ? ((hit ?? 0) + (budgetFit ?? 0) * ((s.menu || s.price?.h1) ? 1 : 0.6)) / conds : null;
-    const score = fit == null ? 0.62 * near + 0.38 * info : 0.55 * fit + 0.28 * near + 0.17 * info;
+    const liked = taste?.length ? taste.filter((w) => s.styles?.includes(w)).length : 0;
+    const score = (fit == null ? 0.62 * near + 0.38 * info : 0.55 * fit + 0.28 * near + 0.17 * info) + (liked ? 0.1 + 0.03 * Math.min(liked, 3) : 0);
     const match = fit == null ? null : Math.round(100 * (0.74 * fit + 0.26 * near));
-    rows.push({ s, d, score: partial ? score - 1 : score, match, hit, budgetFit, partial });
+    rows.push({ s, d, score: partial ? score - 1 : score, match, hit, budgetFit, partial, liked });
   }
   const by = {
     rec: (a, b) => b.score - a.score,

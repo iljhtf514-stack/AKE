@@ -11,7 +11,8 @@ import Icon from './components/Icon.jsx';
 import ErrorBoundary from './components/ErrorBoundary.jsx';
 import InstallBanner from './components/InstallBanner.jsx';
 import Tour from './components/Tour.jsx';
-import { Splash, SPLASH_MS, RoleSelect, Guide } from './screens/Start.jsx';
+import { Splash, SPLASH_MS, Guide } from './screens/Start.jsx';
+import { Login, Taste } from './screens/Onboard.jsx';
 
 // 사장님·설정·데이터 화면은 필요할 때 불러와서 첫 화면을 빠르게
 const owner = () => import('./screens/owner/Owner.jsx');
@@ -72,7 +73,7 @@ const Terms = pick(settings, 'Terms');
 const Insight = lazy(() => import('./screens/Insight.jsx'));
 
 const ROUTES = [
-  ['/role', RoleSelect], ['/guide', Guide],
+  ['/login', Login], ['/role', Login], ['/taste', Taste], ['/guide', Guide], // design/orbit: 역할 고르기 대신 로그인 → 취향 고르기 ('/role'은 예전 주소라 로그인으로 연다)
   ['/c', CustomerHome], ['/c/near', Nearby], ['/c/feed', FeedPage], ['/c/posts', PostsPage], ['/c/browse', BrowsePage], ['/c/saved', Interest], ['/c/cake/:id', CakeDetail], ['/c/orders', MyOrders], ['/c/order/:id', CustomerOrder], ['/c/pay/:id', PayScreen],['/c/my', My],
   ['/c/make', MakeHome], ['/c/make/result', MakeResult], ['/c/make/shops', MakeShops], ['/c/make/:cat', MakeForm],
   ['/c/quote/new', QuoteNew], ['/c/quote/:id/:shop', QuoteShop], ['/c/quote/:id', QuoteResults], ['/o/quotes', OwnerQuotes], ['/o/quote/:id', OwnerQuoteReply],
@@ -82,18 +83,19 @@ const ROUTES = [
   ['/settings', Settings], ['/about', About], ['/s/:code', SharedOrder], ['/g/:code', GiftView], ['/j/:code', JoinShop], ['/insight', Insight], ['/privacy', Privacy], ['/terms', Terms],
 ];
 
-// 앱을 열 때마다 '사장님용 / 고객용' 고르기부터 보여 준다.
+// 앱을 열 때마다 로그인 화면(떠오르는 가게 카드)부터 보여 준다. 이미 로그인했으면 '계속하기' 한 번이면 된다.
 // 가게 주문 링크·QR(#/j), 주문서·선물 링크, 알림으로 여는 주문 화면처럼 특정 화면으로 바로 가는 주소는 그대로 연다.
-const START_PAGES = ['/', '', '/c', '/o', '/role', '/guide', '/c/saved', '/c/near', '/c/feed', '/c/posts', '/c/browse', '/c/orders', '/c/my', '/o/orders', '/o/sales', '/o/shop'];
+const START_PAGES = ['/', '', '/c', '/o', '/role', '/login', '/taste', '/guide', '/c/saved', '/c/near', '/c/feed', '/c/posts', '/c/browse', '/c/orders', '/c/my', '/o/orders', '/o/sales', '/o/shop'];
 const BOOT_PATH = (location.hash.replace(/^#/, '') || '/').split('?')[0];
 let booted = false;
+const SHOW_SPLASH = false;
 
 function Router() {
   const path = usePath();
   const clean = path.split('?')[0];
   useEffect(() => {
-    if (!booted) { booted = true; if (START_PAGES.includes(BOOT_PATH) && clean !== '/role') { nav('/role', { replace: true }); return; } }
-    if (clean === '/' || clean === '') nav('/role', { replace: true });
+    if (!booted) { booted = true; if (START_PAGES.includes(BOOT_PATH) && clean !== '/login') { nav('/login', { replace: true }); return; } }
+    if (clean === '/' || clean === '' || clean === '/role') nav('/login', { replace: true });
   }, [clean]);
   for (const [pat, C] of ROUTES) {
     const p = match(clean, pat);
@@ -111,7 +113,7 @@ function Router() {
       <h2 style={{ margin: 0, fontSize: 20 }}>찾는 화면이 없어요</h2>
       <p className="small muted" style={{ margin: 0 }}>주소가 바뀌었거나 잘못 입력됐을 수 있어요. 처음 화면으로 돌아가 주세요.</p>
       <div className="btns" style={{ width: '100%', maxWidth: 320 }}>
-        <button className="btn pri" onClick={() => nav('/role', { replace: true })}>처음으로</button>
+        <button className="btn pri" onClick={() => nav('/login', { replace: true })}>처음으로</button>
       </div>
     </div>
   );
@@ -123,7 +125,7 @@ function DemoSteps() {
     <details className="card pad" style={{ fontSize: 13.5 }}>
       <summary style={{ cursor: 'pointer', fontWeight: 700 }}>발표 시연 순서 (클릭)</summary>
       <ol style={{ margin: '10px 0 8px', paddingLeft: 18, lineHeight: 1.7, color: 'var(--ink2)' }}>
-        <li>고객 → 지도 → <b>검색</b>(가게 이름·말·사진)으로 가게 고르기</li>
+        <li>로그인 → 취향 고르기 → 지도 → <b>검색</b>(가게 이름·말·사진)으로 가게 고르기</li>
         <li><b>피드</b>에서 가까운 가게 사진 · 한 장씩 · 둘러보기</li>
         <li>가게 → 주문서 → <b>한 줄로 채우기</b> → 시안 → <b>사장님께 보내기</b></li>
         <li><b>(체험) 사장님 화면에서 받아 보기</b> → 승인·대화·시안 → 매출·장부</li>
@@ -134,7 +136,7 @@ function DemoSteps() {
         <button className="btn xs sec" onClick={go(() => { setState({ role: 'customer', seenGuide: true }); nav('/c/feed'); })}>피드</button>
         <button className="btn xs sec" onClick={go(() => { setState({ role: 'customer', seenGuide: true }); nav('/order/holiday-cake'); })}>주문서 예시</button>
         <button className="btn xs sec" onClick={go(() => { setState({ role: 'owner' }); nav(getState().shop ? '/o' : '/o/setup'); })}>사장님 화면</button>
-        <button className="btn xs ghost" onClick={go(() => { resetAll(); nav('/role', { replace: true }); toast('처음 상태로 돌렸어요'); })}>처음부터</button>
+        <button className="btn xs ghost" onClick={go(() => { resetAll(); nav('/login', { replace: true }); toast('처음 상태로 돌렸어요'); })}>처음부터</button>
       </div>
     </details>
   );
@@ -151,9 +153,11 @@ function themeOf(path) {
 
 export default function App() {
   const path = usePath();
-  const [splash, setSplash] = useState(true);
-  const [gone, setGone] = useState(false);
+  // design/orbit: 로그인 화면이 곧 첫인사라서 손그림 오프닝은 건너뛴다 (SHOW_SPLASH 를 true 로 바꾸면 다시 나온다)
+  const [splash, setSplash] = useState(SHOW_SPLASH);
+  const [gone, setGone] = useState(!SHOW_SPLASH);
   useEffect(() => {
+    if (!SHOW_SPLASH) return undefined;
     const a = setTimeout(() => setSplash(false), SPLASH_MS);
     const b = setTimeout(() => setGone(true), SPLASH_MS + 500);
     return () => { clearTimeout(a); clearTimeout(b); };

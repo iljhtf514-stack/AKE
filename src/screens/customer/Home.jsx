@@ -11,6 +11,7 @@ import { NotiBell } from '../../components/Noti.jsx';
 import { useApp, setState, getState } from '../../lib/state.js';
 import { nav, navAfterSheet } from '../../lib/router.js';
 import { mainPhoto } from '../../lib/shopPhotos.js';
+import { TASTES, tasteImg, tasteStyles } from '../../data/taste.js';
 import { getStores, rankStores, FILTERS, GUS, BUDGETS, findCount, parseFindText, fmtKm, headlinePrice, pinPrice, canOrderInApp, nextOpenDay, searchStores, strengths, SORTS, keywordsOf } from '../../lib/stores.js';
 import { storeLook, cakeSVG } from '../../lib/cake.js';
 import { range } from '../../lib/util.js';
@@ -76,6 +77,27 @@ export function StoreCard({ r, sel, onClick, fav, onFav, picked, className = '' 
 const STAMP = <span className="stamp" title="iAKE 입점 · 앱 주문"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M4 20h16M5.5 20v-6a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v6M5.5 15.6c1.4.9 2.8.9 4.2 0s2.8-.9 4.2 0 2.8.9 4.1 0M12 12V8.6" /><path d="M12 3.6c1 1.1 1 2.2 0 2.8-1-.6-1-1.7 0-2.8z" fill="currentColor" /></svg></span>;
 
 // 사진으로 보기(3칸): [사진 · 찜 · 태그] 이름 / 1호 가격 / 거리 · 키워드
+// 내 취향 줄(design/orbit): 취향 고르기에서 고른 케이크 종류를 동그란 사진으로. 가게 조건이 있는 종류는 누르면 그 조건으로 거르고, 없는 종류는 사진 둘러보기로 간다.
+function TasteRow({ ids, who, filter, onFilter }) {
+  const mine = TASTES.filter((t) => (ids || []).includes(t.id));
+  return (
+    <div className="trow" aria-label="내 취향">
+      <div className="trow-h"><b>{who ? `${who}님 취향` : '내 취향'}</b><button onClick={() => nav('/taste')}>{mine.length ? '바꾸기' : '고르기'}</button></div>
+      <div className="trow-l">
+        {mine.map((t) => (
+          <button key={t.id} className={`tb ${t.filter && filter === t.filter ? 'on' : ''}`} style={{ '--glow': t.glow }} aria-pressed={t.filter ? filter === t.filter : undefined}
+            onClick={() => (t.filter ? onFilter(t.filter) : nav(`/c/browse?cat=${t.cat || 'all'}`))}>
+            <span className="im"><img src={tasteImg(t.pics[0])} alt="" loading="lazy" decoding="async" /></span>
+            <span className="nm">{t.ko}</span>
+            <small>{t.filter ? '가게 보기' : '사진 보기'}</small>
+          </button>
+        ))}
+        {!mine.length && <button className="tb add" onClick={() => nav('/taste')}><span className="im"><Icon n="plus" /></span><span className="nm">취향 고르기</span><small>케이크 종류</small></button>}
+      </div>
+    </div>
+  );
+}
+
 export function StoreTile({ r, sel, onClick, fav, onFav, picked }) {
   const { s, d } = r;
   const hp = headlinePrice(s);
@@ -202,7 +224,7 @@ export default function CustomerHome() {
   const stores = getStores(st);
   const find = st.find;
   const reviews = useMemo(() => { const m = {}; for (const o of st.orders) if (o.review) m[o.storeId] = (m[o.storeId] || 0) + 1; return m; }, [st.orders]);
-  const ranked = useMemo(() => rankStores(stores, { loc: st.loc, radius: st.radius, find, filter, sort, reviews }), [stores.length, st.loc, st.radius, find, filter, sort, st.partners, st.shop, pv, reviews]); // eslint-disable-line react-hooks/exhaustive-deps
+  const ranked = useMemo(() => rankStores(stores, { loc: st.loc, radius: st.radius, find, filter, sort, reviews, taste: tasteStyles(st.taste) }), [stores.length, st.loc, st.radius, find, filter, sort, st.partners, st.shop, pv, reviews, st.taste]); // eslint-disable-line react-hooks/exhaustive-deps
   const pins = useMemo(() => ranked.map((r) => ({
     s: r.s, name: r.s.name.length > 10 ? r.s.name.slice(0, 9) + '…' : r.s.name, price: pinPrice(r.s), match: find && findCount(find) && r.match != null ? r.match : null,
     img: mainPhoto(r.s)?.thumb || r.s.g?.photos?.[0]?.src || r.s.portfolio?.find((p) => p.src)?.src || null, color: creamOf(lookOf(r.s).cream).hex,
@@ -362,6 +384,7 @@ export default function CustomerHome() {
             </div>
             {!gKey && !kKey && <a className="osm-line" href="https://www.openstreetmap.org/copyright" target="_blank" rel="noreferrer">지도 © OpenStreetMap</a>}
             <div className={`bl ${view === 'grid' ? 'grid' : ''}`}>
+              {!cmpMode && <TasteRow ids={st.taste} who={st.auth?.name} filter={filter} onFilter={(f) => { setFilter(filter === f ? 'all' : f); setSel(null); }} />}
               {ranked.length === 0 && (
                 <div className="empty">이 조건에 맞는 가게가 없어요.<br />조건을 줄이거나 범위를 넓혀 보세요.
                   <div className="row" style={{ marginTop: 12, justifyContent: 'center' }}>{(nFind > 0 || find?.text) && <button className="btn sec sm" onClick={clearFind}>조건 지우기</button>}<button className="btn line sm" onClick={() => setLocOpen(true)}>범위 넓히기</button></div></div>

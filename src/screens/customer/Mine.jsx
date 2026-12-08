@@ -8,6 +8,7 @@ import { LogoBadge } from '../../components/Logo.jsx';
 import { useApp, setState } from '../../lib/state.js';
 import { nav, queryOf } from '../../lib/router.js';
 import { MadeCakes } from './Interest.jsx';
+import { tasteNames } from '../../data/taste.js';
 import { getStores, mapLinks, shopToStore } from '../../lib/stores.js';
 import { kakaoKeyOf } from '../../lib/kakao.js';
 import OrderThumb from '../../components/OrderThumb.jsx';
@@ -183,7 +184,8 @@ export function My() {
       <div className="scroll pad with-tab" style={{ paddingTop: 4 }}>
         <div className="myprof">
           <span className="av"><img loading="lazy" decoding="async" src={`${import.meta.env.BASE_URL}brand/candle.webp`} alt="" /></span>
-          <div className="grow"><b>{st.me?.name ? 'OOO님' : '에이크 고객님'}</b><small>{st.me?.phone ? maskPhone(st.me.phone) : '주문하면 이름이 저장돼요'}</small></div>
+          <div className="grow"><b>{st.auth?.name ? `${st.auth.name}님` : st.me?.name ? 'OOO님' : '에이크 고객님'}</b><small>{st.me?.phone ? maskPhone(st.me.phone) : st.auth ? '이 기기에 로그인됨' : '주문하면 이름이 저장돼요'}</small></div>
+          {!st.auth && <button className="btn sec xs" onClick={() => nav('/login', { replace: true })}>로그인</button>}
         </div>
         <div className="kpis light" style={{ marginTop: 10 }}>
           <button onClick={() => nav('/c/orders', { replace: true })}><small>마이 케이크</small><b>{mine.length}</b></button>
@@ -194,12 +196,14 @@ export function My() {
         <div className="my-noti"><NotiSettings role="c" /></div>
         <div className="sec-t"><h3>설정</h3></div>
         <div className="card" style={{ padding: '0 14px' }}>
+          <button className="list-row" onClick={() => nav('/taste')}><Icon n="heart" /><div className="grow"><div className="t">내 취향 다시 고르기</div><div className="s">{tasteNames(st.taste).join(' · ') || '아직 고르지 않았어요'}</div></div><Icon n="right" size="sm" /></button>
           <button className="list-row" onClick={() => { setState({ role: 'owner' }); nav(st.shop ? '/o' : '/o/setup', { replace: true }); }}><Icon n="swap" /><div className="grow"><div className="t">사장님 모드로 바꾸기</div><div className="s">가게 등록·주문 관리</div></div><Icon n="right" size="sm" /></button>
           <button className="list-row" onClick={() => nav('/settings')}><Icon n="map" /><div className="grow"><div className="t">지도 · AI 연결</div><div className="s">{kakaoKeyOf(st.settings) ? '카카오 지도' : st.settings.googleKey ? '구글 지도' : '기본 지도'} · {st.settings.claudeKey ? 'AI 연결됨' : 'AI 키 없음'}</div></div><Icon n="right" size="sm" /></button>
           <button className="list-row" onClick={() => { setState({ seenTour: false }); nav('/c', { replace: true }); }}><Icon n="info" /><div className="grow"><div className="t">사용법 다시 보기</div><div className="s">지도 화면에서 하나씩 짚어 드려요</div></div><Icon n="right" size="sm" /></button>
           <button className="list-row" onClick={() => nav('/insight')}><Icon n="chart" /><div className="grow"><div className="t">시장 데이터 · 인사이트</div><div className="s">수원 가게 분석 · 가격 분포 · 시장 근거</div></div><Icon n="right" size="sm" /></button>
           <button className="list-row" onClick={() => nav('/about')}><Icon n="receipt" /><div className="grow"><div className="t">앱 정보 · 데이터 출처</div><div className="s">가게 정보와 가격 추정 방법</div></div><Icon n="right" size="sm" /></button>
         </div>
+        {st.auth && <button className="btn ghost block sm" style={{ marginTop: 12 }} onClick={() => { setState({ auth: null }); nav('/login', { replace: true }); toast('로그아웃했어요'); }}>로그아웃</button>}
         <div className="xs muted center" style={{ margin: '14px 0 6px' }}><a href="#/privacy" className="tapl" style={{ color: 'inherit' }}>개인정보처리방침</a> · <a href="#/terms" className="tapl" style={{ color: 'inherit' }}>이용약관</a></div>
       </div>
       <CustomerTabBar current="/c/my" />

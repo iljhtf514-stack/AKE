@@ -1,0 +1,127 @@
+/* ═════ design/orbit ═════ styles.css · design.css · quote.css 다음에 읽는다. 기능과 데이터는 그대로.
+   참고: 인스타 릴 zain_dev_ (저장한 것을 동그란 사진 묶음으로 보여 주는 앱).
+   - 처음 화면: 위로 떠오르는 가게 카드 + 로그인
+   - 취향 고르기: 케이크 종류마다 빛이 번지는 동그란 사진 세 장 묶음
+   - 앱 안: 같은 연보라 · 분홍 · 크림 그라데이션 바탕, 유리 카드, 동그란 가게 사진
+   손님 화면은 분홍 계열, 사장님 화면은 초록 계열을 그대로 지킨다. */
+
+/* ───────── 1. 로그인 ───────── */
+.ob { overflow: hidden; }
+.ob.login { background: linear-gradient(180deg, #FFFDFB 0%, #FFF0EF 24%, #FCC3CF 46%, #F38BA6 66%, #E4587F 100%); color: #fff; transition: opacity 0.32s ease, transform 0.32s ease; }
+.ob.login.leaving { opacity: 0; transform: scale(1.04); }
+.ob .sheet, .ob .backdrop { color: var(--ink); }
+.ob-rise { --dur: 15s; position: absolute; left: 0; right: 0; top: 0; height: 50%; pointer-events: none; -webkit-mask-image: linear-gradient(180deg, #000 0, #000 80%, transparent 100%); mask-image: linear-gradient(180deg, #000 0, #000 80%, transparent 100%); }
+.ob-card { position: absolute; top: 100%; width: 124px; padding: 13px 8px 12px; border-radius: 26px; background: rgba(255, 255, 255, 0.66); box-shadow: inset 0 0 0 0.5px rgba(255, 255, 255, 0.95), 0 10px 26px rgba(214, 90, 124, 0.16); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  display: flex; flex-direction: column; align-items: center; text-align: center; color: #2B2321; animation: obRise var(--dur) linear infinite both; animation-delay: calc(var(--dur) * var(--f) * -1); will-change: transform, opacity; }
+.ob-card .ph { width: 84px; height: 84px; border-radius: 50%; overflow: hidden; background: #F6ECE8; box-shadow: 0 0 0 3px #fff, 0 0 22px 6px rgba(246, 150, 176, 0.45); }
+.ob-card .ph img { width: 100%; height: 100%; object-fit: cover; }
+.ob-card b { margin-top: 9px; max-width: 100%; font-size: 13px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ob-card small { font-size: 11.5px; color: #8A7F7A; font-weight: 500; white-space: nowrap; }
+@keyframes obRise {
+  0% { transform: translateY(20px) rotate(var(--r)) scale(calc(var(--k) * 0.84)); opacity: 0; }
+  9% { opacity: 1; }
+  74% { opacity: 1; }
+  100% { transform: translateY(-600px) rotate(calc(var(--r) * -0.5)) scale(var(--k)); opacity: 0; }
+}
+.ob-mark { position: absolute; left: 50%; top: 49%; width: 92px; height: 92px; margin: -46px 0 0 -46px; display: grid; place-items: center; background: #fff; border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; box-shadow: 0 14px 36px rgba(200, 60, 100, 0.28), inset 0 -6px 14px rgba(246, 170, 190, 0.28); animation: obBlob 9s ease-in-out infinite; }
+@keyframes obBlob { 0%, 100% { border-radius: 58% 42% 55% 45% / 48% 56% 44% 52%; transform: rotate(0deg); } 50% { border-radius: 44% 56% 46% 54% / 56% 44% 56% 44%; transform: rotate(6deg); } }
+.ob-copy { position: absolute; left: 24px; right: 24px; bottom: calc(236px + var(--sb)); }
+.ob-copy .logo-img { height: 26px !important; padding: 7px 11px; box-sizing: content-box; background: #fff; border-radius: 14px; box-shadow: 0 6px 16px rgba(200, 60, 100, 0.18); }
+.ob-copy h1 { margin: 16px 0 8px; font-size: 32px; line-height: 1.22; font-weight: 800; letter-spacing: -0.035em; color: #fff; text-shadow: 0 1px 14px rgba(190, 50, 90, 0.28); }
+.ob-copy p { margin: 0; font-size: 15px; font-weight: 500; color: rgba(255, 255, 255, 0.95); text-shadow: 0 1px 10px rgba(190, 50, 90, 0.3); }
+.ob-btns { position: absolute; left: 20px; right: 20px; bottom: calc(18px + var(--sb)); display: flex; flex-direction: column; gap: 10px; }
+.ob-btn { height: 56px; border-radius: 999px; display: flex; align-items: center; justify-content: center; gap: 8px; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; transition: transform 0.18s ease; }
+.ob-btn:active { transform: scale(0.98); }
+.ob-btn.white { background: #fff; color: #1C1A1B; box-shadow: 0 10px 26px rgba(160, 30, 70, 0.22); }
+.ob-btn.white .ico { width: 19px; height: 19px; }
+.ob-btn.glass { background: rgba(255, 255, 255, 0.2); color: #fff; box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.5); }
+.ob-link { min-height: 36px; margin-top: 2px; font-size: 13.5px; color: rgba(255, 255, 255, 0.95); text-align: center; }
+.ob-link b { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+.ob-legal { text-align: center; font-size: 12px; color: rgba(255, 255, 255, 0.85); }
+.ob-legal a { color: inherit; }
+.ob-form { padding: 4px 2px 6px; }
+.ob-note { margin: -4px 0 16px; font-size: 13px; line-height: 1.5; color: var(--mute); }
+
+/* ───────── 2. 취향 고르기 ───────── */
+.ob.taste { background: linear-gradient(180deg, #E5DFFB 0%, #F0E1F6 32%, #FBE5EC 66%, #FFF1E8 100%); color: var(--ink); }
+.tz-head { flex: none; padding: calc(28px + var(--st)) 24px 4px; position: relative; z-index: 2; }
+.tz-step { display: inline-block; padding: 5px 12px; border-radius: 999px; background: rgba(255, 255, 255, 0.72); color: var(--pri); font-size: 12.5px; font-weight: 700; }
+.tz-head h1 { margin: 14px 0 6px; font-size: 28px; line-height: 1.25; font-weight: 800; letter-spacing: -0.035em; }
+.tz-head p { margin: 0; font-size: 15px; color: var(--ink2); }
+.tz-scroll { flex: 1; overflow-y: auto; overflow-x: hidden; padding: 10px 12px 0; scrollbar-width: none; -webkit-mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 100%); mask-image: linear-gradient(180deg, transparent 0, #000 22px, #000 100%); }
+.tz-scroll::-webkit-scrollbar { display: none; }
+.tz-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 0; padding-bottom: 210px; }
+.tz { position: relative; display: flex; flex-direction: column; align-items: center; padding: 12px 0 10px; color: var(--ink); }
+.tz:nth-child(even) { top: 58px; }
+.tz .tri { position: relative; display: block; width: 164px; height: 150px; animation: tzBob 6.5s ease-in-out infinite; animation-delay: var(--d); transition: scale 0.28s cubic-bezier(0.2, 0.9, 0.3, 1.3); }
+.tz .tri img { position: absolute; width: 82px; height: 82px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 22px 9px color-mix(in srgb, var(--glow) 62%, transparent); transition: box-shadow 0.25s ease; }
+.tz .tri .c0 { left: 41px; top: 0; }
+.tz .tri .c1 { left: 1px; top: 67px; }
+.tz .tri .c2 { left: 81px; top: 67px; }
+.tz b { margin-top: 12px; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.tz small { font-size: 12px; color: var(--mute); font-weight: 500; }
+.tz .ck { position: absolute; right: 22px; top: -4px; width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--pri); color: #fff; box-shadow: 0 0 0 3px #fff, 0 4px 12px rgba(194, 58, 85, 0.35); transform: scale(0); transition: transform 0.25s cubic-bezier(0.2, 0.9, 0.3, 1.4); }
+.tz .ck .ico { width: 16px; height: 16px; stroke-width: 3; }
+.tz.on .tri { scale: 1.06; }
+.tz.on .tri img { box-shadow: 0 0 0 3px #fff, 0 0 30px 14px color-mix(in srgb, var(--glow) 90%, transparent); }
+.tz.on .ck { transform: scale(1); }
+.tz.on b { color: var(--pri); }
+@keyframes tzBob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-7px); } }
+.tz-bar { position: absolute; left: 0; right: 0; bottom: 0; z-index: 3; padding: 44px 20px calc(10px + var(--sb)); display: flex; flex-direction: column; gap: 2px; background: linear-gradient(180deg, rgba(255, 241, 232, 0) 0, #FFF1E8 40px); }
+.tz-skip { min-height: 44px; font-size: 14px; color: var(--mute); font-weight: 500; }
+.tz-done { position: absolute; inset: 0; z-index: 6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: linear-gradient(180deg, #E5DFFB 0%, #F0E1F6 32%, #FBE5EC 66%, #FFF1E8 100%); animation: fadeIn 0.3s ease both; cursor: pointer; }
+.tz-ring { position: relative; width: 270px; height: 270px; animation: tzBreath 5s ease-in-out 1s infinite; }
+.tz-ring img { --a: calc(360deg / var(--n) * var(--i)); position: absolute; left: 50%; top: 50%; width: 66px; height: 66px; margin: -33px 0 0 -33px; border-radius: 50%; object-fit: cover; background: #fff; box-shadow: 0 0 20px 8px rgba(255, 255, 255, 0.75), 0 0 26px 10px rgba(246, 170, 200, 0.4);
+  transform: rotate(var(--a)) translateY(-100px) rotate(calc(var(--a) * -1)); animation: tzIn 0.95s cubic-bezier(0.2, 0.85, 0.25, 1.15) both; animation-delay: calc(var(--i) * 50ms); }
+@keyframes tzIn { from { transform: rotate(calc(var(--a) - 80deg)) translateY(-230px) rotate(calc((var(--a) - 80deg) * -1)) scale(0.4); opacity: 0; } }
+@keyframes tzBreath { 0%, 100% { transform: scale(1) rotate(0deg); } 50% { transform: scale(1.04) rotate(4deg); } }
+.tz-sum { text-align: center; padding: 0 28px; animation: rise 0.6s 0.55s ease both; }
+.tz-sum b { font-size: 22px; font-weight: 800; letter-spacing: -0.03em; }
+.tz-sum p { margin: 8px 0 0; font-size: 15px; line-height: 1.55; color: var(--ink2); }
+@media (prefers-reduced-motion: reduce) { .ob-rise { --dur: 26s; } .tz .tri, .ob-mark, .tz-ring { animation: none; } }
+
+/* ───────── 3. 앱 안: 같은 바탕과 동그란 사진 ───────── */
+/* 바탕: 위쪽 연보라(사장님은 연초록)가 화면 중간쯤에서 크림으로 풀린다. 아래쪽은 단색(--page)이라 하단 바·시트와 이어진다. */
+.phone.th-c { --page: #FDF2EE; --page-grad: linear-gradient(180deg, #E6E0FB 0%, #F0E1F6 20%, #FAE7EE 42%, #FDF2EE 60%); --orb: rgba(240, 150, 190, 0.42); --orb2: rgba(190, 170, 250, 0.42); --orb3: rgba(255, 214, 130, 0.5); --sheet: rgba(254, 246, 247, 0.9); }
+.phone.th-o { --page: #F7F6EC; --page-grad: linear-gradient(180deg, #DCEEDF 0%, #E7F1E0 22%, #F1F4E5 44%, #F7F6EC 60%); --orb: rgba(150, 200, 130, 0.42); --orb2: rgba(170, 220, 200, 0.42); --orb3: rgba(240, 220, 140, 0.5); --sheet: rgba(249, 250, 244, 0.9); }
+.phone { --bar: transparent; --chip-bg: rgba(255, 255, 255, 0.72); --csh: 0 10px 30px rgba(150, 110, 150, 0.09); --otop: transparent; }
+.phone.th-o { --csh: 0 10px 30px rgba(110, 140, 100, 0.1); }
+.phone, .phone .screen, .phone .role { background: var(--page-grad); }
+.phone .mk .scroll, .phone .mkhub .scroll, .phone .mkhub.scroll, .phone .feedtop, .phone .owner-top, .phone .ig-feed { background: transparent; }
+.phone .ob.login { background: linear-gradient(180deg, #FFFDFB 0%, #FFF0EF 24%, #FCC3CF 46%, #F38BA6 66%, #E4587F 100%); }
+.phone .ob.taste { background: linear-gradient(180deg, #E5DFFB 0%, #F0E1F6 32%, #FBE5EC 66%, #FFF1E8 100%); }
+@media (min-width: 760px) { .desk { background: linear-gradient(135deg, #ECE6FB 0%, #FBE9EE 55%, #FFF3E8 100%); } }
+.card { box-shadow: var(--csh); }
+
+/* 내 취향 줄 (지도 홈 목록 맨 위) */
+.trow { margin: 2px 0 14px; }
+.trow-h { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2px; }
+.trow-h b { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.trow-h button { min-height: 36px; padding: 0 4px; font-size: 13px; color: var(--mute); font-weight: 500; }
+.trow-l { display: flex; gap: 6px; overflow-x: auto; margin: 0 calc(var(--g) * -1); padding: 12px var(--g) 6px; scrollbar-width: none; }
+.trow-l::-webkit-scrollbar { display: none; }
+.tb { flex: none; width: 82px; display: flex; flex-direction: column; align-items: center; color: var(--ink); }
+.tb .im { width: 62px; height: 62px; border-radius: 50%; overflow: hidden; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 2.5px #fff, 0 0 18px 6px color-mix(in srgb, var(--glow, #FFC1D2) 70%, transparent); transition: transform 0.2s ease, box-shadow 0.2s ease; }
+.tb .im img { width: 100%; height: 100%; object-fit: cover; }
+.tb .nm { margin-top: 9px; max-width: 100%; font-size: 13px; font-weight: 600; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tb small { font-size: 11px; color: var(--mute); }
+.tb.on .im { box-shadow: 0 0 0 2.5px #fff, 0 0 0 5px var(--pri), 0 0 22px 8px color-mix(in srgb, var(--glow, #FFC1D2) 85%, transparent); transform: scale(1.04); }
+.tb.on .nm { color: var(--pri); font-weight: 700; }
+.tb.add .im { color: var(--pri); box-shadow: 0 0 0 2.5px #fff, 0 0 18px 6px var(--orb); }
+
+/* 가게 사진 칸(지도 홈 3칸): 동그란 사진 + 번지는 빛, 글자는 가운데 */
+.sgrid { gap: 20px 6px; padding-top: 12px; }
+.gcard { text-align: center; }
+.gcard .gth { margin: 0 7px; border-radius: 50%; overflow: visible; background: none; box-shadow: none; }
+.gcard .gth > img, .gcard .gth > svg, .gcard .gth > div:first-child { border-radius: 50%; background: #fff; box-shadow: 0 0 0 3px #fff, 0 0 20px 7px var(--orb); }
+.gcard:nth-child(3n + 2) .gth > img, .gcard:nth-child(3n + 2) .gth > svg, .gcard:nth-child(3n + 2) .gth > div:first-child { box-shadow: 0 0 0 3px #fff, 0 0 20px 7px var(--orb2); }
+.gcard:nth-child(3n) .gth > img, .gcard:nth-child(3n) .gth > svg, .gcard:nth-child(3n) .gth > div:first-child { box-shadow: 0 0 0 3px #fff, 0 0 20px 7px var(--orb3); }
+.gcard.sel .gth { box-shadow: none; }
+.gcard.sel .gth > img, .gcard.sel .gth > svg, .gcard.sel .gth > div:first-child { box-shadow: 0 0 0 3px #fff, 0 0 0 5.5px var(--pri), 0 0 20px 7px var(--orb); }
+.gcard .gfav, .phone .gcard .gfav { right: -5px; top: -3px; width: 30px; height: 30px; background: rgba(255, 255, 255, 0.92); color: #B5ABA5; box-shadow: 0 2px 8px rgba(120, 80, 110, 0.18); }
+.phone .gcard .gfav.on { color: #E5404F; }
+.phone .gcard .gfav.pick.on { background: var(--pri); color: #fff; }
+.gcard .stamp { left: -4px; top: -2px; }
+.gcard .gtag { left: 50%; bottom: -7px; transform: translateX(-50%); max-width: 100%; box-shadow: 0 0 0 2px #fff; }
+.gcard .gnm { margin-top: 14px; }
+.phone .scroll.gingham { background-color: transparent; }

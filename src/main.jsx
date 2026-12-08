@@ -3,6 +3,7 @@ import App from './App.jsx';
 import './styles.css';
 import './design.css';
 import './quote.css';
+import './orbit.css';
 
 createRoot(document.getElementById('root')).render(<App />);
 

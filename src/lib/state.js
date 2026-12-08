@@ -7,6 +7,8 @@ const NOTI_DEFAULT = { status: true, proof: true, chat: true, browser: false, so
 export const initial = {
   v: 2,
   role: null, // 'customer' | 'owner'
+  auth: null, // 로그인(이 기기 전용) { name, phone, at } — 서버 계정은 아직 없다
+  taste: null, // 취향 고르기에서 고른 케이크 종류 id들 (data/taste.js). null = 아직 안 고름
   seenGuide: false,
   seenTour: false, // 지도 첫 화면 안내(코치마크)를 봤는지
   loc: DEFAULT_LOC,
