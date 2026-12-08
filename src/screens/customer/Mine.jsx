@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
-import { CustomerTabBar } from '../../components/TabBar.jsx';
+import { CustomerTabBar, SavedButton } from '../../components/TabBar.jsx';
 import { HomeButton } from '../../components/Logo.jsx';
 import { CakeView, Header, Empty, StatusTag, toast } from '../../components/ui.jsx';
 import { NotiSettings } from '../../components/Noti.jsx';
@@ -120,7 +120,7 @@ export function MyOrders({ path = '' }) {
   const qreqs = tab === 'now' ? (st.quoteReqs || []).filter((r) => r.status !== 'chosen' && Date.now() - Date.parse(r.at) < 7 * 864e5) : [];
   return (
     <div className="screen fade">
-      <div className="apphdr"><HomeButton /><h1>마이 케이크</h1></div>
+      <div className="apphdr"><HomeButton /><h1>마이 케이크</h1><SavedButton /></div>
       <div className="utabs"><button className={tab === 'now' ? 'on' : ''} onClick={() => setTab('now')}>진행 중</button><button className={tab === 'past' ? 'on' : ''} onClick={() => setTab('past')}>지난 주문</button><button className={tab === 'made' ? 'on' : ''} onClick={() => setTab('made')}>만든 사진</button></div>
       {tab === 'made' ? <div className="scroll with-tab"><MadeCakes /></div> : <div className="scroll pad with-tab gingham">
         {qreqs.map((r) => {
@@ -180,7 +180,7 @@ export function My() {
   const mine = st.orders.filter((o) => o.mine);
   return (
     <div className="screen fade">
-      <div className="apphdr"><HomeButton /><h1>내 계정</h1></div>
+      <div className="apphdr"><HomeButton /><h1>내 계정</h1><SavedButton /></div>
       <div className="scroll pad with-tab" style={{ paddingTop: 4 }}>
         <div className="myprof">
           <span className="av"><img loading="lazy" decoding="async" src={`${import.meta.env.BASE_URL}brand/candle.webp`} alt="" /></span>

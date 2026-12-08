@@ -8,18 +8,19 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import Icon from '../../components/Icon.jsx';
 import { HomeButton } from '../../components/Logo.jsx';
-import { CustomerTabBar } from '../../components/TabBar.jsx';
+import { CustomerTabBar, SavedButton } from '../../components/TabBar.jsx';
+import { flyHeart } from '../../lib/fly.js';
 import { Empty, toast, PhotoPick, Header, Loading, Portal, Sheet, useBackClose } from '../../components/ui.jsx';
 import { AiOrb } from '../../components/AiOrb.jsx';
 import AIStudio from '../../components/AIStudio.jsx';
 import Sketch from '../../components/Sketch.jsx';
-import { removePic, saveEdited } from '../../lib/imagegen.js';
+import { removePic, saveEdited, makeCakeImage, MAKE_DEFAULT } from '../../lib/imagegen.js';
 import { useApp, setState } from '../../lib/state.js';
 import { nav, back, queryOf, navAfterSheet } from '../../lib/router.js';
 import { getStores, rankStores, distKm, fmtKm, headlinePrice, keywordsOf, GUS, BUDGETS } from '../../lib/stores.js';
 import { SHOP_PHOTO_GROUPS, photoName } from '../../lib/shopPhotos.js';
 import CAKE_CATS from '../../data/cakeCats.json';
-import { MAKE_CATS } from '../../data/makeCats.js';
+import { MAKE_CATS, makeCatOf } from '../../data/makeCats.js';
 import { PICKS } from '../../data/picks.js';
 import { loadImage, toDataURL, analyzeImage, loadDataURL } from '../../lib/image.js';
 import { shareText, ago, hash, range } from '../../lib/util.js';
@@ -80,10 +81,11 @@ const inCat = (it, c) => it.tags.includes(c) || (c === '플라워' && it.st.incl
 const useLike = () => {
   const st = useApp();
   const likes = st.likes || [];
-  const toggle = (id) => {
+  // el: 누른 하트 버튼. 저장할 때 그 자리에서 오른쪽 위 저장 하트로 하트가 날아간다
+  const toggle = (id, el) => {
     const on = likes.includes(id);
     setState((s) => ({ ...s, likes: on ? (s.likes || []).filter((x) => x !== id) : [id, ...(s.likes || [])] }));
-    if (!on) toast('저장한 사진에 담았어요');
+    if (!on) { if (el) flyHeart(el); else toast('저장한 사진에 담았어요'); }
   };
   return [likes, toggle];
 };
@@ -137,6 +139,7 @@ function Screen({ title, tab, backTo, extra, children }) {
         {backTo && <button className="ib" onClick={() => nav(backTo, { replace: true })} aria-label="뒤로"><Icon n="back" /></button>}
         <h1>{title}</h1>
         {extra}
+        {tab !== '/c/saved' && <SavedButton />}
       </div>
       {children}
       <CustomerTabBar current={tab} />
@@ -150,7 +153,7 @@ export function Nearby() {
 // 피드 탭: 가까운 가게 카드와 정사각 사진.
 export function FeedPage() {
   return (
-    <Screen title="피드" tab="/c/feed" extra={<button className="btn xs line" style={{ marginRight: 10 }} onClick={() => nav('/c/posts')}>한 장씩</button>}>
+    <Screen title="피드" tab="/c/feed" extra={<button className="btn xs line" style={{ marginRight: 8 }} onClick={() => nav('/c/posts')}>한 장씩</button>}>
       <ShopFeed />
     </Screen>
   );
@@ -158,7 +161,7 @@ export function FeedPage() {
 // 예전 인스타 피드(한 장씩). 피드 헤더에서 연다.
 export function PostsPage() {
   return (
-    <Screen title="한 장씩" tab="/c/feed" backTo="/c/feed" extra={<button className="btn xs line" style={{ marginRight: 10 }} onClick={() => nav('/c/browse')}>둘러보기</button>}>
+    <Screen title="한 장씩" tab="/c/feed" backTo="/c/feed" extra={<button className="btn xs line" style={{ marginRight: 8 }} onClick={() => nav('/c/browse')}>둘러보기</button>}>
       <InstaFeed />
     </Screen>
   );
@@ -178,7 +181,7 @@ export function SavedPage({ path = '' }) {
   const photo = qq.get('tab') === 'photo' || qq.get('cat') === 'liked';
   const st = useApp();
   return (
-    <Screen title="저장" tab="/c/saved">
+    <Screen title="저장" tab="/c/saved" backTo="/c/feed">
       <div className="utabs">
         <button className={photo ? '' : 'on'} onClick={() => photo && nav('/c/saved', { replace: true })}>가게{st.favs.length > 0 && <small>{st.favs.length}</small>}</button>
         <button className={photo ? 'on' : ''} onClick={() => !photo && nav('/c/saved?tab=photo', { replace: true })}>사진{(st.likes || []).length > 0 && <small>{(st.likes || []).length}</small>}</button>
@@ -230,8 +233,8 @@ function CakeFeed({ cat0 = 'all' }) {
           {list.slice(0, n).map((p, i) => (
             <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => setView({ items: list, i })}>
               <div className="im">
-                <img src={p.thumb} alt={p.shopName} loading="lazy" decoding="async" />
-                <button className={`heart ${likes.includes(p.id) ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleLike(p.id); }} aria-label="관심"><Icon n="heart" /></button>
+                <img src={p.url} alt={p.shopName} loading="lazy" decoding="async" />
+                <button className={`heart ${likes.includes(p.id) ? 'on' : ''}`} onClick={(e) => { e.stopPropagation(); toggleLike(p.id, e.currentTarget); }} aria-label="관심"><Icon n="heart" fill={likes.includes(p.id)} /></button>
               </div>
               {p.store ? <button className="mk" onClick={(e) => { e.stopPropagation(); nav(`/store/${p.store.id}`); }}>{p.shopName} ›</button> : <div className="t">{p.shopName}</div>}
             </div>
@@ -304,6 +307,68 @@ function ScrollMore({ onMore }) {
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return <div ref={ref} aria-hidden="true" style={{ height: 1 }} />;
 }
+const SEL_MAX = 4; // 한 번에 섞는 사진 수 (AI에 보내는 참고 사진 수와 같다)
+const CAT_KO = { ...Object.fromEntries(MAKE_CATS.map((c) => [c.id, c.name])), letter: '레터링', flower: '꽃', character: '캐릭터', emoji: '그림 · 이모티콘', person: '인물', shape: '하트 · 입체 모양' };
+const catOfPhoto = (p) => CAKE_CATS[p.id] || 'letter';
+// 고른 사진으로 바로 케이크 만들기 (피드 안에서). 사진이 여러 장이면 모양·색·장식을 섞어 한 케이크로 만든다.
+function MixSheet({ photos, onClose }) {
+  const st = useApp();
+  const [text, setText] = useState('');
+  const [req, setReq] = useState('');
+  const [busy, setBusy] = useState('');
+  const hasKey = !!st.settings?.geminiKey;
+  const make = async () => {
+    setBusy('준비하는 중…');
+    try {
+      const cat = makeCatOf('remake');
+      const op = { ...MAKE_DEFAULT, layout: 'center' };
+      const r = await makeCakeImage({ cat, images: photos.map((p) => p.url), text, request: req, opts: op, onStatus: setBusy });
+      setState({ aiDraft: { id: r.pic.id, cat: cat.id, src: r.pic.src, text: text.trim(), request: req.trim(), opts: op, engine: r.engine, from: photos.map((p) => p.id), at: Date.now() } });
+      onClose();
+      navAfterSheet('/c/make/result', {});
+    } catch (e) { toast(e.message || '이미지를 만들지 못했어요', 4500); setBusy(''); }
+  };
+  return (
+    <Sheet open onClose={() => { if (!busy) onClose(); }} title={photos.length > 1 ? `사진 ${photos.length}장을 섞어 케이크 만들기` : '이 사진으로 케이크 만들기'}
+      footer={hasKey ? <button className="btn pri block" disabled={!!busy} onClick={make}>{busy || <><Icon n="sparkle" size="sm" />바로 만들기</>}</button>
+        : <button className="btn pri block" onClick={() => { onClose(); navAfterSheet('/settings', {}); }}>AI 연결하러 가기</button>}>
+      <div className="mix-th">{photos.map((p, i) => <div key={p.id}><img src={p.url} alt="" /><span>{i + 1}</span><small>{p.g.name}</small></div>)}</div>
+      <p className="mix-note">{photos.length > 1 ? '1번 사진의 모양을 바탕으로, 나머지 사진의 색 · 짜는 모양 · 장식을 섞어 새 케이크 사진 한 장을 만들어요.' : '이 사진과 같은 모양 · 색 · 장식으로 새 케이크 사진을 만들어요.'} 사진 속 글씨는 빼고, 아래에 적은 문구만 넣어요.</p>
+      <div className="field"><label htmlFor="mix-text">레터링 문구 <span className="hint">(선택)</span></label><input id="mix-text" className="inp" value={text} maxLength={28} onChange={(e) => setText(e.target.value)} placeholder="예: 다희야 생일 축하해" disabled={!!busy} /></div>
+      <div className="field"><label htmlFor="mix-req">바꾸고 싶은 점 <span className="hint">(선택)</span></label><input id="mix-req" className="inp" value={req} maxLength={100} onChange={(e) => setReq(e.target.value)} placeholder="예: 색은 연보라로, 체리는 빼기" disabled={!!busy} /></div>
+      {!hasKey && <p className="mix-note warn">사진을 만들려면 구글 제미나이 키를 먼저 연결해야 해요. (내 계정 › 지도 · AI 연결)</p>}
+      {busy && <div className="mix-busy"><AiOrb state="shaping" size={20} /><span>{busy}</span></div>}
+    </Sheet>
+  );
+}
+// 고른 사진과 같은 종류(캐릭터 · 꽃 · 레터링 …)의 사진이 많은 가게. 고른 사진의 가게가 맨 앞, 그다음은 같은 종류 사진 수 · 가까운 순.
+function SimilarSheet({ base, photos, onClose, onStore }) {
+  const cats = [...new Set(photos.map(catOfPhoto))];
+  const own = new Set(photos.map((p) => p.g.no));
+  const rows = useMemo(() => base.filter((g) => g.s).map((g) => {
+    const same = g.photos.filter((p) => cats.includes(CAKE_CATS[`${g.no}-${p.n}`] || 'letter'));
+    return { g, same, mine: own.has(g.no) };
+  }).filter((r) => r.same.length > 0).sort((a, b) => (b.mine - a.mine) || b.same.length - a.same.length || a.g.d - b.g.d).slice(0, 12), [base, photos.map((p) => p.id).join()]); // eslint-disable-line react-hooks/exhaustive-deps
+  const priceOf = (s) => { const hp = headlinePrice(s); return hp ? range(hp.lo, hp.hi, true) : ''; };
+  return (
+    <Sheet open onClose={onClose} title="비슷한 케이크를 만드는 가게">
+      <p className="mix-note">고른 사진과 같은 종류({cats.map((c) => CAT_KO[c] || c).join(' · ')}) 사진이 많은 가게 순서예요. 고른 사진의 가게가 맨 앞에 나와요.</p>
+      {rows.length === 0 && <Empty icon="search">비슷한 사진이 있는 가게를 찾지 못했어요.</Empty>}
+      <div className="simlist">
+        {rows.map(({ g, same, mine }) => (
+          <button key={g.no} className="simrow" onClick={() => onStore(g.s.id)}>
+            <span className="st">{same.slice(0, 3).map((p) => <img key={p.n} src={p.thumb} alt="" loading="lazy" decoding="async" />)}</span>
+            <span className="sx">
+              <b>{g.name}{mine && <em>고른 사진의 가게</em>}</b>
+              <small>{[`같은 종류 사진 ${same.length}장`, g.d < 999 ? fmtKm(g.d) : null, priceOf(g.s)].filter(Boolean).join(' · ')}</small>
+            </span>
+            <Icon n="right" size="sm" />
+          </button>
+        ))}
+      </div>
+    </Sheet>
+  );
+}
 function ShopFeed() {
   const st = useApp();
   usePlaces();
@@ -322,6 +387,31 @@ function ShopFeed() {
   const [n, setN] = useState(24);
   const [info, setInfo] = useState(null); // 사진 탭 → 가게 정보 시트
   const [pick, setPick] = useState(false);
+  const [likes, toggleLike] = useLike();
+  // 꾹 눌러 고르기: 여러 장을 골라 섞어서 케이크를 만들거나, 비슷한 사진이 많은 가게를 찾는다
+  const [sel, setSel] = useState([]); // 고른 사진 id (고른 순서)
+  const [mix, setMix] = useState(false);
+  const [sim, setSim] = useState(false);
+  const lp = useRef({ t: null, fired: false, x: 0, y: 0 });
+  const toggleSel = (id) => setSel((a) => (a.includes(id) ? a.filter((x) => x !== id) : a.length >= SEL_MAX ? (toast(`사진은 ${SEL_MAX}장까지 고를 수 있어요`), a) : [...a, id]));
+  const press = (p) => ({
+    onPointerDown: (e) => {
+      if (e.button) return;
+      const s = lp.current; s.fired = false; s.x = e.clientX; s.y = e.clientY; clearTimeout(s.t);
+      s.t = setTimeout(() => { s.fired = true; try { navigator.vibrate?.(12); } catch { /* 진동 없는 기기 */ } setSel((a) => (a.includes(p.id) || a.length >= SEL_MAX ? a : [...a, p.id])); }, 460);
+    },
+    onPointerMove: (e) => { const s = lp.current; if (Math.abs(e.clientX - s.x) > 9 || Math.abs(e.clientY - s.y) > 9) clearTimeout(s.t); },
+    onPointerUp: () => clearTimeout(lp.current.t),
+    onPointerCancel: () => clearTimeout(lp.current.t),
+    onPointerLeave: () => clearTimeout(lp.current.t),
+    onContextMenu: (e) => e.preventDefault(),
+  });
+  const tapTile = (p) => {
+    if (lp.current.fired) { lp.current.fired = false; return; } // 꾹 누른 뒤 손을 뗄 때 나오는 클릭은 무시
+    if (sel.length) { toggleSel(p.id); return; }
+    setPick(false); setInfo(p);
+  };
+  useEffect(() => () => clearTimeout(lp.current.t), []);
   const orderRef = useRef(undefined); // undefined = 아직, null = 새로 섞기, array = 복원
   if (orderRef.current === undefined) {
     let saved = null;
@@ -371,8 +461,10 @@ function ShopFeed() {
     navAfterSheet(`/store/${id}`, {}); // 시트를 닫는 '뒤로가기'가 끝난 뒤 이동
   };
   const priceOf = (s) => { const hp = s ? headlinePrice(s) : null; return hp ? range(hp.lo, hp.hi, true) : ''; };
+  const picked = sel.map((id) => photos.find((p) => p.id === id)).filter(Boolean);
+  const selMode = sel.length > 0;
   return (
-    <div className="scroll with-tab">
+    <div className={`scroll with-tab ${selMode ? 'selmode' : ''}`}>
       <div className="feedtop">
         <div className="feedfind">
           <div className="qbox">
@@ -383,19 +475,43 @@ function ShopFeed() {
           <button type="button" className={`feedfilter ${filterN(filter) ? 'on' : ''}`} aria-haspopup="dialog" onClick={() => setFilterOpen(true)}><Icon n="sliders" size="sm" />필터{filterN(filter) > 0 && <i>{filterN(filter)}</i>}</button>
         </div>
         <div className="chips" role="group" aria-label="태그로 보기">{tagRow.map((t) => <button key={t} aria-pressed={tag === t} className={`chip sm ${tag === t ? 'on' : ''}`} onClick={() => { setTag(tag === t ? '' : t); setN(24); }}>{t}</button>)}</div>
+        <div className="feedhint">사진을 <b>꾹 누르면</b> 여러 장을 골라 케이크를 만들거나 비슷한 가게를 찾을 수 있어요.</div>
       </div>
       {shown.length === 0 && <Empty icon="search">찾는 가게 사진이 없어요.</Empty>}
       {shown.length === 0 && filterN(filter) > 0 && <div style={{ padding: '0 16px 20px' }}><button className="btn line block" onClick={() => applyFilter(NO_FILTER)}>필터 초기화</button></div>}
       <div className="masonry">
         {shown.slice(0, n).map((p) => (
-          <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => { setPick(false); setInfo(p); }}>
-            <div className="im"><img src={p.thumb} alt={`${p.g.name} ${photoName(p)}`} loading="lazy" decoding="async" />{p.main && <span className="own">대표</span>}</div>
+          <div key={p.id} className={`mi ${sel.includes(p.id) ? 'picked' : ''}`} role="button" tabIndex={0} aria-pressed={selMode ? sel.includes(p.id) : undefined} {...press(p)} onClick={() => tapTile(p)}>
+            <div className="im">
+              {/* 큰 사진(540×720)을 쓴다. 작은 사진(240px)은 폰에서 늘어나 흐려 보였다 */}
+              <img src={p.url} alt={`${p.g.name} ${photoName(p)}`} loading="lazy" decoding="async" draggable={false} />
+              {p.main && <span className="own">대표</span>}
+              {selMode ? <span className="selck">{sel.includes(p.id) ? sel.indexOf(p.id) + 1 : ''}</span>
+                : <button className={`heart ${likes.includes(p.id) ? 'on' : ''}`} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => { e.stopPropagation(); toggleLike(p.id, e.currentTarget); }} aria-label={likes.includes(p.id) ? '저장 빼기' : '저장'}><Icon n="heart" fill={likes.includes(p.id)} /></button>}
+            </div>
           </div>
         ))}
       </div>
       {shown.length > n && <ScrollMore key={n} onMore={() => setN((x) => x + 24)} />}
       <div className="xs muted" style={{ padding: '0 16px 16px' }}>사진은 카카오맵 · 네이버 블로그에 올라온 사진이에요.</div>
       {filterOpen && <Portal><FeedFilter base={base} value={filter} onApply={applyFilter} onClose={() => setFilterOpen(false)} /></Portal>}
+      {selMode && (
+        <Portal>
+          <div className="selbar" role="region" aria-label="고른 사진">
+            <div className="sb-h">
+              <div className="sb-th">{picked.map((p) => <button key={p.id} onClick={() => toggleSel(p.id)} aria-label={`${p.g.name} 사진 빼기`}><img src={p.thumb} alt="" /><i><Icon n="close" size="sm" /></i></button>)}</div>
+              <div className="grow"><b>{picked.length}장 골랐어요</b><small>{picked.length > 1 ? '섞어서 하나로 만들 수 있어요' : `최대 ${SEL_MAX}장까지 더 고를 수 있어요`}</small></div>
+              <button className="sb-x" onClick={() => setSel([])}>취소</button>
+            </div>
+            <div className="sb-b">
+              <button className="btn pri" onClick={() => setMix(true)}><Icon n="sparkle" size="sm" />케이크 만들기</button>
+              <button className="btn sec" onClick={() => setSim(true)}><Icon n="search" size="sm" />가게 찾기</button>
+            </div>
+          </div>
+          {mix && <MixSheet photos={picked} onClose={() => setMix(false)} />}
+          {sim && <SimilarSheet base={base} photos={picked} onClose={() => setSim(false)} onStore={(id) => { try { sessionStorage.setItem(FEED_KEEP, '1'); } catch { /* 순서만 놓칠 수 있음 */ } setSim(false); navAfterSheet(`/store/${id}`, {}); }} />}
+        </Portal>
+      )}
       {info && (
         <Portal>
           <Sheet open onClose={() => { setPick(false); setInfo(null); }} title={info.g.s ? <button type="button" className="kmdrop" onClick={() => openStore(info.g.s.id)}><span>{info.g.name}</span><Icon n="down" size="sm" /></button> : info.g.name}
@@ -624,7 +740,7 @@ function SavedPhotos() {
           {photos.map((p, i) => (
             <div key={p.id} className="mi" role="button" tabIndex={0} onClick={() => setView({ items: photos, i })}>
               <div className="im">
-                <img decoding="async" src={p.thumb} alt={p.shopName} loading="lazy" />
+                <img decoding="async" src={p.url} alt={p.shopName} loading="lazy" />
                 <button className="heart on" onClick={(e) => { e.stopPropagation(); toggleLike(p.id); }} aria-label="저장 빼기"><Icon n="heart" /></button>
               </div>
               {p.store ? <button className="mk" onClick={(e) => { e.stopPropagation(); nav(`/store/${p.store.id}`); }}>{p.shopName} ›</button> : <div className="t">{p.shopName}</div>}

@@ -125,3 +125,62 @@
 .gcard .gtag { left: 50%; bottom: -7px; transform: translateX(-50%); max-width: 100%; box-shadow: 0 0 0 2px #fff; }
 .gcard .gnm { margin-top: 14px; }
 .phone .scroll.gingham { background-color: transparent; }
+
+/* ───────── 4. 하단 바 가운데 지도 · 저장 하트 · 피드에서 고르기 (12/09) ───────── */
+.tabbar .tabplus.tabmap .ico { width: 25px; height: 25px; stroke-width: 2.1; }
+.tabbar .tabplus.tabmap.on > span { box-shadow: 0 8px 18px rgba(194, 58, 85, 0.32), 0 0 0 4px rgba(255, 255, 255, 0.95), 0 0 0 6.5px color-mix(in srgb, var(--pri) 30%, transparent); }
+/* 화면 머리 오른쪽 위 저장 하트 */
+.savedbtn { position: relative; flex: none; width: 44px; height: 44px; margin-right: 8px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.82); color: #E5404F; box-shadow: 0 4px 14px rgba(150, 90, 130, 0.16), inset 0 0 0 0.5px rgba(255, 255, 255, 0.9); }
+.savedbtn .ico { width: 22px; height: 22px; }
+.savedbtn i { position: absolute; right: -3px; top: -3px; min-width: 19px; height: 19px; padding: 0 5px; border-radius: 999px; display: grid; place-items: center; background: var(--pri); color: #fff; font-style: normal; font-size: 11px; font-weight: 700; box-shadow: 0 0 0 2px #fff; }
+.savedbtn.bump { animation: savedBump 0.5s cubic-bezier(0.2, 0.9, 0.3, 1.5); }
+@keyframes savedBump { 0% { transform: scale(1); } 35% { transform: scale(1.32); } 100% { transform: scale(1); } }
+.flyheart { position: absolute; z-index: 90; width: 30px; height: 30px; color: #E5404F; pointer-events: none; filter: drop-shadow(0 3px 8px rgba(229, 64, 79, 0.45)); will-change: transform, opacity; }
+/* 사진 위 하트: 누르면 채워지며 톡 튄다 */
+.mi .heart { right: 8px; bottom: 8px; width: 36px; height: 36px; }
+.phone .mi .heart.on { color: #E5404F; background: rgba(255, 255, 255, 0.92); animation: heartPop 0.38s cubic-bezier(0.2, 0.9, 0.3, 1.6); }
+.phone .mi .heart.on .ico { fill: #E5404F; }
+@keyframes heartPop { 0% { transform: scale(0.7); } 60% { transform: scale(1.25); } 100% { transform: scale(1); } }
+/* 피드: 꾹 눌러 고르기 */
+.feedhint { margin: 2px 2px 10px; font-size: 12.5px; color: var(--mute); }
+.feedhint b { color: var(--ink2); font-weight: 600; }
+.mi, .mi img { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
+.mi .im { transition: transform 0.18s ease, box-shadow 0.18s ease; }
+.selmode .mi:not(.picked) .im { opacity: 0.82; }
+.mi.picked .im { transform: scale(0.93); box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--pri); }
+.mi .selck { position: absolute; right: 8px; top: 8px; width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; background: rgba(255, 255, 255, 0.55); box-shadow: inset 0 0 0 2px #fff, 0 2px 6px rgba(0, 0, 0, 0.18); color: #fff; font-size: 14px; font-weight: 700; }
+.mi.picked .selck { background: var(--pri); }
+.selmode.scroll.with-tab { padding-bottom: 250px; }
+.selbar { position: absolute; left: 12px; right: 12px; bottom: calc(88px + var(--sb)); z-index: 40; padding: 12px; border-radius: 26px; background: rgba(255, 255, 255, 0.9); -webkit-backdrop-filter: blur(22px) saturate(180%); backdrop-filter: blur(22px) saturate(180%); box-shadow: 0 14px 40px rgba(120, 70, 110, 0.24), inset 0 0 0 0.5px rgba(255, 255, 255, 0.9); animation: up 0.26s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.selbar .sb-h { display: flex; align-items: center; gap: 10px; }
+.selbar .sb-th { display: flex; }
+.selbar .sb-th button { position: relative; width: 44px; height: 44px; margin-right: -10px; border-radius: 50%; overflow: visible; }
+.selbar .sb-th button:last-child { margin-right: 0; }
+.selbar .sb-th img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2.5px #fff; }
+.selbar .sb-th i { position: absolute; right: -3px; top: -3px; width: 17px; height: 17px; border-radius: 50%; display: grid; place-items: center; background: #3B3438; color: #fff; }
+.selbar .sb-th i .ico { width: 10px; height: 10px; stroke-width: 3; }
+.selbar .sb-h b { display: block; font-size: 15px; font-weight: 700; letter-spacing: -0.02em; }
+.selbar .sb-h small { display: block; font-size: 12px; color: var(--mute); }
+.selbar .sb-x { min-height: 40px; padding: 0 8px; font-size: 14px; color: var(--mute); font-weight: 500; }
+.selbar .sb-b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.selbar .sb-b .btn { min-height: 48px; font-size: 15.5px; gap: 6px; padding: 0 8px; }
+/* 섞어 만들기 · 비슷한 가게 시트 */
+.mix-th { display: flex; gap: 8px; margin-bottom: 12px; }
+.mix-th > div { position: relative; flex: 1; max-width: 120px; min-width: 0; }
+.mix-th img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 18px; display: block; }
+.mix-th span { position: absolute; left: 6px; top: 6px; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: var(--pri); color: #fff; font-size: 12px; font-weight: 700; box-shadow: 0 0 0 2px #fff; }
+.mix-th small { display: block; margin-top: 5px; font-size: 11.5px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.mix-note { margin: 0 0 14px; font-size: 13.5px; line-height: 1.5; color: var(--ink2); }
+.mix-note.warn { margin-top: 4px; padding: 10px 12px; border-radius: 14px; background: var(--warnbg); color: var(--warn); }
+.mix-busy { display: flex; align-items: center; gap: 10px; padding: 6px 0 2px; font-size: 14px; color: var(--ink2); }
+.simlist { display: flex; flex-direction: column; }
+.simrow { display: flex; align-items: center; gap: 12px; padding: 12px 0; text-align: left; border-top: 1px solid var(--line); }
+.simrow:first-child { border-top: 0; }
+.simrow .st { flex: none; display: flex; }
+.simrow .st img { width: 50px; height: 50px; margin-right: -14px; border-radius: 50%; object-fit: cover; box-shadow: 0 0 0 2.5px #fff; background: #f3ecea; }
+.simrow .st img:last-child { margin-right: 0; }
+.simrow .sx { flex: 1; min-width: 0; }
+.simrow .sx b { display: flex; align-items: center; gap: 6px; font-size: 15.5px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.simrow .sx em { flex: none; font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--tonal); color: var(--on-tonal); }
+.simrow .sx small { display: block; margin-top: 2px; font-size: 13px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.simrow > .ico { flex: none; color: var(--mute); }

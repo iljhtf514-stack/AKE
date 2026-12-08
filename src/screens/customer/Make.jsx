@@ -16,7 +16,7 @@ import { getStores, rankStores } from '../../lib/stores.js';
 import { MAKE_CATS, makeCatOf } from '../../data/makeCats.js';
 import { StoreCard, usePlaces } from './Home.jsx';
 import { CakeMotion } from '../../components/CakeMotion.jsx';
-import { CustomerTabBar } from '../../components/TabBar.jsx';
+import { CustomerTabBar, SavedButton } from '../../components/TabBar.jsx';
 import { HomeButton } from '../../components/Logo.jsx';
 import { SHOP_PHOTO_GROUPS } from '../../lib/shopPhotos.js';
 import { won } from '../../lib/util.js';
@@ -92,7 +92,7 @@ export function MakeHubBody() {
 export function MakeHome() {
   return (
     <div className="screen mk mkhub">
-      <div className="apphdr"><HomeButton /><h1>만들기</h1></div>
+      <div className="apphdr"><HomeButton /><h1>만들기</h1><SavedButton /></div>
       <div className="scroll pad with-tab" style={{ paddingTop: 4 }}>
         <MakeHubBody />
       </div>

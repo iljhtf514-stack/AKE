@@ -3,10 +3,11 @@ import { nav } from '../lib/router.js';
 import { useApp } from '../lib/state.js';
 import { unreadTotal } from '../lib/orders.js';
 
-// 'AI로 만들기 + 견적 받기'가 앱의 주요 기능: 손님 하단 바 가운데 큰 + 를 누르면 만들기 홈(/c/make)으로 (12/06 준희 선택: 네 가지 중 1번)
-const goMake = () => nav('/c/make');
+// 손님 하단 바(12/09 준희): 피드 · 만들기 · [가운데 큰 지도] · 마이 케이크 · 내 계정.
+// 지도(/c)가 앱의 홈이라 가운데 큰 동그라미로 올렸고, '저장'은 탭에서 빼서 화면 머리 오른쪽 위 하트(SavedButton)로 옮겼다.
+const goMap = () => { const here = location.hash.replace(/^#/, '').split('?')[0]; if (here !== '/c') nav('/c', { replace: true }); };
 
-export default function TabBar({ tabs, current, plus = false }) {
+export default function TabBar({ tabs, current, center = false }) {
   const btn = (t) => {
     const on = current === t.path;
     return (
@@ -22,17 +23,16 @@ export default function TabBar({ tabs, current, plus = false }) {
     );
   };
   return (
-    <nav className={`tabbar${tabs.length >= 5 ? ' five' : ''}${plus ? ' withplus' : ''}`}>
-      {plus ? [...tabs.slice(0, 2).map(btn), <button key="plus" className={`tabplus${current === '/c/make' ? ' on' : ''}`} onClick={goMake} aria-label="AI로 케이크 만들고 견적 받기"><span><Icon n="plus" /></span>만들기</button>, ...tabs.slice(2).map(btn)] : tabs.map(btn)}
+    <nav className={`tabbar${tabs.length >= 5 ? ' five' : ''}${center ? ' withplus' : ''}`}>
+      {center ? [...tabs.slice(0, 2).map(btn), <button key="map" className={`tabplus tabmap${current === '/c' ? ' on' : ''}`} onClick={goMap} aria-label="지도에서 케이크 가게 찾기"><span><Icon n="map" /></span>지도</button>, ...tabs.slice(2).map(btn)] : tabs.map(btn)}
     </nav>
   );
 }
-// 고객 하단 탭 4개. 사장님 탭(OWNER_TABS)과는 따로다.
-// 지도 홈(/c)은 탭이 아니다. 머리의 케이크(지도 홈) 버튼으로 돌아가고, 고객으로 들어오면 기본 화면이다.
-// 피드 = 가까운 가게 사진, 저장 = 하트, 마이 케이크 = 주문·대화, 내 계정 = 마이
+// 고객 하단 탭 4개 + 가운데 지도. 사장님 탭(OWNER_TABS)과는 따로다.
+// 피드 = 가까운 가게 사진, 만들기 = AI로 케이크 만들고 견적 받기, 마이 케이크 = 주문·대화, 내 계정 = 마이
 export const CUSTOMER_TABS = [
   { path: '/c/feed', icon: 'grid', label: '피드', fillOn: false },
-  { path: '/c/saved', icon: 'heart', label: '저장', coach: 'tab-saved' },
+  { path: '/c/make', icon: 'sparkle', label: '만들기', fillOn: false },
   { path: '/c/orders', icon: 'cake', label: '마이 케이크', fillOn: false },
   { path: '/c/my', icon: 'user', label: '내 계정' },
 ];
@@ -46,10 +46,21 @@ export const OWNER_TABS = [
 export function CustomerTabBar({ current }) {
   const st = useApp();
   const n = unreadTotal(st, 'c');
-  return <TabBar tabs={CUSTOMER_TABS.map((t) => (t.path === '/c/orders' ? { ...t, badge: n } : t))} current={current} plus />;
+  return <TabBar tabs={CUSTOMER_TABS.map((t) => (t.path === '/c/orders' ? { ...t, badge: n } : t))} current={current} center />;
 }
 export function OwnerTabBar({ current }) {
   const st = useApp();
   const n = unreadTotal(st, 'o');
   return <TabBar tabs={OWNER_TABS.map((t) => (t.path === '/o/orders' ? { ...t, badge: n } : t))} current={current} />;
+}
+
+// 저장(관심) 버튼: 화면 머리 오른쪽 위. 사진·가게의 하트를 누르면 하트가 이 버튼으로 날아 들어온다(lib/fly.js).
+export function SavedButton() {
+  const st = useApp();
+  const likes = (st.likes || []).length, n = likes + (st.favs || []).length;
+  return (
+    <button className="savedbtn" data-saved-target="1" onClick={() => nav(likes ? '/c/saved?tab=photo' : '/c/saved')} aria-label={`저장한 사진과 가게${n ? ` ${n}개` : ''}`}>
+      <Icon n="heart" fill={n > 0} />{n > 0 && <i>{n > 99 ? '99+' : n}</i>}
+    </button>
+  );
 }
