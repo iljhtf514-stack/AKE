@@ -296,7 +296,7 @@ export function PayScreen({ params }) {
     );
   }
   const pay = () => {
-    if (!agree) { toast('확인 항목에 체크해 주세요'); return; }
+    if (!agree) { toast('확인 항목에 체크해 주세요'); document.querySelector('.payscr .agree')?.scrollIntoView({ behavior: 'smooth', block: 'center' }); return; }
     const method = PAY_METHODS.find((y) => y[0] === m)[1];
     act(order.id, 'c', 'paid', { paid: true, amount: amt, method, rest: total - amt, mock: true });
     setDone({ amt, method, rest: total - amt });
@@ -403,8 +403,8 @@ export function CustomerOrder({ params, path }) {
         {['confirmed', 'proof', 'making', 'ready'].includes(s) && (
           <button className="talkgo" onClick={goTalk}>
             <span className="ic"><Icon n="chat" /></span>
-            <span className="grow"><b>주문이 확정됐어요! 사장님과 톡방</b><small>시안 · 픽업 이야기는 여기서 바로 해요</small></span>
-            <span className="go">톡방으로 →</span>
+            <span className="grow"><b>주문이 확정됐어요! 사장님과 대화</b><small>시안 · 픽업 이야기는 여기서 바로 해요</small></span>
+            <span className="go">대화하기 →</span>
           </button>
         )}
         {peak && ['requested', 'change', 'confirmed', 'proof'].includes(s) && <div className="note pink" style={{ marginTop: 10 }}>성수기 날짜 주문이라 <b>주문 변경이 어려워요</b>. 꼭 필요하면 사장님께 메시지로 물어봐 주세요.</div>}

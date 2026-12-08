@@ -38,7 +38,7 @@ function useShopOrders() {
 }
 function NoShop() {
   // 사장님 화면인 걸 알 수 있게 제목 · 할 일 설명 · 손님 화면으로 돌아가는 길 (주문·홈 어디서 열어도 같은 안내)
-  return <div className="screen"><div className="hdr big"><h1 style={{ paddingLeft: 12 }}>사장님 화면</h1></div><Empty icon="store">아직 등록한 가게가 없어요.<br />가게를 등록하면 주문·대화·매출을 여기서 관리해요.<div style={{ marginTop: 14 }}><button className="btn pri" onClick={() => nav('/o/setup', { replace: true })}>가게 등록하기</button></div><div style={{ marginTop: 8 }}><button className="btn line sm" onClick={() => { setState({ role: 'customer' }); nav('/c', { replace: true }); }}>손님 화면으로 가기</button></div></Empty></div>;
+  return <div className="screen"><div className="hdr big"><h1 style={{ paddingLeft: 2 }}>사장님 화면</h1></div><Empty icon="store">아직 등록한 가게가 없어요.<br />가게를 등록하면 주문·대화·매출을 여기서 관리해요.<div style={{ marginTop: 14 }}><button className="btn pri" onClick={() => nav('/o/setup', { replace: true })}>가게 등록하기</button></div><div style={{ marginTop: 8 }}><button className="btn line sm" onClick={() => { setState({ role: 'customer' }); nav('/c', { replace: true }); }}>손님 화면으로 가기</button></div></Empty></div>;
 }
 
 export function OCard({ o, quick = true, list = false }) {
@@ -342,7 +342,7 @@ export function Sales() {
   if (!shop) return <NoShop />;
   return (
     <div className="screen fade">
-      <div className="hdr big"><h1 style={{ paddingLeft: 12 }}>매출·장부</h1></div>
+      <div className="hdr big"><h1 style={{ paddingLeft: 2 }}>매출·장부</h1></div>
       <div className="pad" style={{ paddingBottom: 0 }}><Seg value={tab} onChange={setTab} items={[['sales', '매출'], ['book', '월별 장부'], ['work', '근무기록']]} /></div>
       <div className="scroll pad with-tab">
         {list.some((o) => o.sample) && <div className="note" style={{ marginBottom: 10 }}>예시 주문이 포함된 숫자예요.</div>}

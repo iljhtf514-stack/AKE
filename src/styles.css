@@ -2097,3 +2097,7 @@ details > summary { min-height: 32px; display: list-item; padding: 6px 0; }
 .tabbar button { font-size: 11px; }
 .bub .tm, .tsys small, .mi .ai, .mi .own, .osm-line, .legendrow .osm { font-size: 11px; }
 .phone .tabbar button, .phone .tabbar.five button { font-size: 11px; }
+/* R8: 결제 화면도 손님 분홍 바탕 · 주문 완료 그림 위 여백(둘레를 도는 강아지가 위에서 잘리지 않게: 점선 원이 사진보다 40px 밖까지 나옴) · 완료 제목 진하게 */
+.th-c .payscr { background: var(--page, #F6F2F4); }
+.donehero2 { margin-top: 52px; }
+.donet { color: var(--ink); }

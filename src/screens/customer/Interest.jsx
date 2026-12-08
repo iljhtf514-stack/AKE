@@ -637,7 +637,7 @@ function OrderChoice({ store, photo, onGo, onClose }) {
         </button>
         <button className="ordsheet-opt" onClick={() => onGo('custom')}>
           <span className="ic"><Icon n="palette" /></span>
-          <span className="grow"><b>커스텀 주문</b><small>사이즈·맛·크림·디자인까지 다 바꿀 수 있어요 (금액이 달라질 수 있어요)</small></span>
+          <span className="grow"><b>커스텀 주문</b><small>크기·맛·크림·디자인까지 다 바꿀 수 있어요 (금액이 달라질 수 있어요)</small></span>
           <Icon n="right" size="sm" />
         </button>
         <div className="ordsheet-note">최종 금액은 사장님이 주문서를 보고 정해요.</div>

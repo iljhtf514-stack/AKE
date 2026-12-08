@@ -98,7 +98,7 @@ export default function OrderForm({ params, path }) {
   const [to, setTo] = useState('');
   const [gmsg, setGmsg] = useState('');
   const scroller = useRef(null);
-  useEffect(() => { if (o?._fromPhoto) toast('찾을 때 넣은 사진을 주문서에 넣었어요. 가게 디자인으로 바꾸려면 ‘바꾸기’를 눌러 주세요', 3500); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { if (o?._fromPhoto) toast('찾을 때 넣은 사진을 주문서에 넣었어요', 2600); }, []); // eslint-disable-line react-hooks/exhaustive-deps -- 바꾸기 버튼은 주문서 맨 위 사진 칸에 있다 (긴 안내가 입력칸을 가리지 않게 짧게)
   useEffect(() => { scroller.current?.scrollTo({ top: 0 }); }, [step]);
   const est = useMemo(() => (store && o ? estimate(store, o) : null), [store, o]);
   if (!store || !o) return <div className="screen"><Header title="주문서" fallback="/c" /><Empty icon="search">가게를 찾을 수 없어요.</Empty></div>;
@@ -229,7 +229,7 @@ export default function OrderForm({ params, path }) {
           {letter && <div className="letnote"><b>레터링 주문</b><span>사진 속 케이크 그대로 만들고, 문구만 바꿔요.</span><button onClick={() => setLetter(false)}>커스텀으로 바꾸기</button></div>}
 
           {!letter && (<>
-          <div className="flbl">사이즈</div>
+          <div className="flbl">크기</div>
           <div className="g4">
             {sizesOK.map((z) => <button key={z.id} className={`opt2 ${o.size === z.id ? 'on' : ''}`} onClick={() => set({ size: z.id })}>{z.name}<small>{z.cm}cm</small></button>)}
           </div>

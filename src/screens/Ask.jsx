@@ -77,7 +77,7 @@ export function ruleAnswer(s, q) {
     const tail = s.menu ? '' : ' (공개 정보·수원 평균으로 계산한 추정이에요)';
     if (zid) {
       const z = SIZES.find((x) => x.id === zid);
-      if (s.menu && s.menu.sizes?.[zid] == null) return yes(`${z.name} 사이즈는 만들지 않아요.`);
+      if (s.menu && s.menu.sizes?.[zid] == null) return yes(`${z.name} 크기는 만들지 않아요.`);
       const e = base(zid);
       return yes(`${z.name}는 기본 레터링 기준 ${range(e.lo, e.hi, true)}이에요${tail}. 장식·맛을 고르면 주문서에서 바로 계산돼요.`);
     }

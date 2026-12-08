@@ -110,7 +110,7 @@ export function MenuEditor({ shop, set, compact = false }) {
         <button className="btn line sm" onClick={fillAvg}><Icon n="wand" size="sm" /><span>평균 가격으로 채우기</span></button>
       </div>
       <div className="note pink" style={{ marginBottom: 10 }}>한 번만 정해 두면 모든 주문에 자동으로 적용돼요. 손님은 고를 때마다 정확한 가격을 보게 돼요.</div>
-      <div className="lbl">사이즈별 기본가 <span className="xs muted">흰 바탕 기본 레터링 기준</span></div>
+      <div className="lbl">크기별 기본가 <span className="xs muted">흰 바탕 기본 레터링 기준</span></div>
       <div className="card" style={{ padding: '0 12px' }}>
         {SIZES.map((z) => <Row key={z.id} name={z.name} sub={`${z.cm}cm · ${z.serves} · 수원 평균 ${(BENCH[z.id][0] / 10000).toFixed(1)}~${(BENCH[z.id][1] / 10000).toFixed(1)}만`} value={m.sizes[z.id]} on={m.sizes[z.id] !== null} onToggle={(v) => setM('sizes', z.id, v ? mid(BENCH[z.id]) : null)} onChange={(v) => setM('sizes', z.id, v ?? 0)} />)}
       </div>

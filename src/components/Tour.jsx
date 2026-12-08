@@ -93,7 +93,7 @@ const AI = [
     enter: () => { putDemoDraft(); return goto('/c/make/result'); } },
   { n: 3, sel: ['.mk .scard', '.mk-shophead'], pad: 4, radius: 16, title: '이 케이크를 만들 수 있는 가게', body: '비슷한 케이크를 만드는 가게를 1km 이내 · 밖, 가까운 순으로 보여 줘요.',
     enter: () => { putDemoDraft(); return goto('/c/make/shops'); } },
-  { n: 4, sel: '.ordbar', pad: 4, radius: 18, title: '주문서 + 계산서', body: '만든 이미지가 들어간 주문서에서 사이즈 · 맛 · 픽업을 고르면 예상 금액이 바로 나와요.',
+  { n: 4, sel: '.ordbar', pad: 4, radius: 18, title: '주문서 + 계산서', body: '만든 이미지가 들어간 주문서에서 크기 · 맛 · 픽업을 고르면 예상 금액이 바로 나와요.',
     enter: () => { putDemoDraft(); const s = demoStore(); return s ? goto(`/order/${s.id}`, `/order/${s.id}?ai=1`) : 0; } },
   { n: 5, sel: '.donebtns', pad: 6, radius: 20, title: '주문 완료 → 사장님과 대화', body: '사장님이 금액을 확정하면 결제하고, ‘사장님과 대화’에서 시안 · 픽업까지 이야기하면 끝!', doneLabel: '시작하기',
     enter: () => { const o = putDemoOrder(); return o ? goto(`/done/${o.id}`) : 0; } },
