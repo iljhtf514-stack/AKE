@@ -28,6 +28,8 @@ export function Settings() {
     <div className="screen">
       <Header title="지도 · AI 연결" fallback={st.role === 'owner' ? '/o/shop' : '/c/my'} />
       <div className="scroll pad">
+        {/* 처음 보는 사람도 겁먹지 않게: 이 화면은 선택 사항이고, 안 넣어도 앱은 그대로 쓴다 */}
+        <div className="note" style={{ marginBottom: 12 }}><b>넣지 않아도 앱은 그대로 써요.</b><br />지도를 더 자세히 보거나 AI 사진·답변을 쓰고 싶을 때만, 각 서비스에서 받은 ‘키’(비밀번호 같은 연결 코드)를 넣어요. 키는 이 기기에만 저장돼요.</div>
         <div className="card pad">
           <div className="row"><Icon n="map" /><b className="grow">구글 지도 연결</b>{st.settings.googleKey ? <span className="tag ok">사용 중</span> : <span className="tag mute">기본 지도</span>}</div>
           <div className="small muted" style={{ margin: '6px 0 10px' }}>Google Maps API 키를 넣으면 <b>구글 지도</b>로 바뀌고, 가게의 <b>실제 사진·별점·영업시간·정확한 위치</b>를 구글에서 받아 와요. 전국 케이크 가게 검색도 구글로 해요.</div>
