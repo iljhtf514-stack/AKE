@@ -2104,3 +2104,8 @@ details > summary { min-height: 32px; display: list-item; padding: 6px 0; }
 /* R10: 한 글자씩 확인 — 글자 줄을 따로 두어 좁은 폭(375px)에서 확인 버튼과 겹치지 않게 */
 .spell b { display: block; margin-top: 2px; word-break: break-all; }
 .spellok { display: flex; width: max-content; max-width: 100%; }
+/* R11: 사장님 '주문·대화' 제목이 375px에서 '주문·…'으로 잘리던 것 — 제목은 줄이지 않고 옆 버튼들이 양보 */
+.hdr.big:has(.addord) h1 { flex: none; }
+@media (max-width: 385px) { .hdr.big:has(.addord) .addord { padding-left: 10px; padding-right: 10px; } .hdr.big:has(.addord) .seg button { padding-left: 10px; padding-right: 10px; } }
+/* R11: 알림(토스트)을 화면 아래쪽(하단 바 위)으로 — 위에 뜨면 화면 제목·입력칸 이름을 가렸음 */
+.toast-wrap { top: auto; bottom: calc(var(--sb, 0px) + 118px); }

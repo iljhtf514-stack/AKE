@@ -263,7 +263,7 @@ export function OwnerOrders({ path = '' }) {
   const dayList = list.filter((o) => o.o.date === selDay && !['declined', 'canceled'].includes(o.status)).sort((a, b) => a.o.time.localeCompare(b.o.time));
   return (
     <div className="screen fade">
-      <div className="hdr big"><h1 style={{ paddingLeft: 12 }}>주문·대화</h1>
+      <div className="hdr big"><h1 style={{ paddingLeft: 2 }}>주문·대화</h1>
         <button className="btn xs ok addord" onClick={() => setAdd(true)}><Icon n="plus" size="sm" />주문 추가</button>
         <div style={{ width: 140, marginRight: 8 }}><Seg value={view} onChange={setView} items={[['list', '목록'], ['cal', '달력']]} /></div></div>
       {view === 'list' ? (<>
