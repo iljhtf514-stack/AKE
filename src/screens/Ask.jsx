@@ -226,7 +226,7 @@ export function AskAI({ params, path }) {
       <div className="aifoot">
         <div className="pills">
           <button className="pillbtn" onClick={() => (mode === 'owner' ? setMode('ai') : back(`/store/${s.id}`))}>이전으로</button>
-          <button className={`pillbtn pink ${mode === 'owner' ? 'on' : ''}`} onClick={seller}>판매자 문의</button>
+          <button className={`pillbtn pink ${mode === 'owner' ? 'on' : ''}`} onClick={seller}>사장님께 문의</button>
         </div>
         <div className="row sendrow">
           <input aria-label="질문 입력" className="inp grow" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) ask(); }} placeholder={mode === 'owner' ? '사장님께 물어볼 내용을 적어주세요' : '궁금한 걸 물어보세요'} maxLength={200} />

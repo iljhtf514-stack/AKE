@@ -22,7 +22,9 @@ export function NotiBell({ role, dark = false }) {
       </button>
       {/* 지도 위(검색줄 안)에서 열어도 지도 뒤로 숨지 않게 화면 맨 위에 띄운다 */}
       <Portal><Sheet open={open} onClose={() => { setOpen(false); readAll(role); }} title="알림">
-        {list.length === 0 && <div className="empty"><div className="big"><Icon n="bell" /></div>아직 알림이 없어요.<br />주문 소식과 메시지가 오면 여기에 모여요.</div>}
+        {list.length === 0 && <div className="empty"><div className="big"><Icon n="bell" /></div>아직 알림이 없어요.<br />주문 소식과 메시지가 오면 여기에 모여요.<br />{role === 'o'
+          ? <button className="btn sec sm" style={{ marginTop: 12 }} onClick={() => { setOpen(false); navAfterSheet('/o/shop/share', {}); }}>주문 링크·QR 보기</button>
+          : <button className="btn sec sm" style={{ marginTop: 12 }} onClick={() => { setOpen(false); navAfterSheet('/c', {}); }}>케이크 가게 찾기</button>}</div>}
         {list.map((x) => (
           <button key={x.id} className={`list-row notirow ${x.read ? '' : 'unread'}`} onClick={() => { setOpen(false); readAll(role); if (x.link) navAfterSheet(x.link, {}); }}>
             <span className="nic"><Icon n={KIND_ICON[x.kind] || 'bell'} />{!x.read && <i />}</span>

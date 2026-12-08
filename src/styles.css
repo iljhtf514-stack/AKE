@@ -185,7 +185,7 @@ a { color: inherit; }
 .field .hint { font-size: 12px; color: var(--mute); }
 .inp { width: 100%; border: 1px solid var(--line2); border-radius: 12px; padding: 12px 14px; font-size: 16px; background: #fff; outline: none; transition: border-color 0.15s; }
 .inp:focus { border-color: var(--ink); }
-.inp::placeholder { color: #b0a29e; }
+.inp::placeholder { color: #857A74; }
 textarea.inp { resize: none; min-height: 76px; line-height: 1.45; }
 .inp-w { position: relative; }
 .inp-w .cnt { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); font-size: 12.5px; color: var(--mute); font-weight: 600; }
@@ -431,7 +431,7 @@ textarea.inp { resize: none; min-height: 76px; line-height: 1.45; }
 .qbox { display: flex; align-items: center; gap: 8px; height: 46px; padding: 0 6px 0 14px; border-radius: 14px; background: var(--bg2); }
 .qbox > .ico { color: var(--ink2); }
 .qbox input { flex: 1; min-width: 0; border: 0; background: transparent; outline: none; font-size: 16px; padding: 0; }
-.qbox input::placeholder { color: #a99a96; }
+.qbox input::placeholder { color: #857A74; }
 .qbox .x { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; color: var(--faint); }
 .qbox .cam { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--rose2); background: #fff; flex: none; }
 .srow { display: flex; align-items: center; gap: 12px; width: 100%; text-align: left; padding: 10px 0; }

@@ -5,7 +5,7 @@ import { SEED_STORES, SEED_UPDATED } from '../lib/stores.js';
 import { BENCH, SIZES, STYLES, styleName } from '../data/catalog.js';
 import { man } from '../lib/util.js';
 
-const BAR = '#E58A95'; // 에이크 핑크(막대) · 글자는 코코아
+const BAR = 'var(--pink, #E58A95)'; // 막대: 손님 화면은 분홍, 사장님 화면은 연초록(역할 색) · 글자는 코코아
 const INK = '#3D2A2A', MUTE = '#84726F', GRID = '#F0EAE5';
 
 function HBars({ data, unit = '곳', title }) {
@@ -21,7 +21,7 @@ function HBars({ data, unit = '곳', title }) {
             <title>{`${d.k}: ${d.v}${unit}`}</title>
             <rect x="0" y={y - 2} width={w} height={rowH - 2} fill={hover === i ? '#FBF6EF' : 'transparent'} />
             <text x="0" y={y + 15} fontSize="12.5" fill={INK} fontWeight="600">{d.k}</text>
-            <path d={`M${labelW} ${y + 4}h${bw - 4}a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-${bw - 4}z`} fill={BAR} opacity={hover == null || hover === i ? 1 : 0.55} />
+            <path d={`M${labelW} ${y + 4}h${bw - 4}a4 4 0 0 1 4 4v8a4 4 0 0 1-4 4h-${bw - 4}z`} style={{ fill: BAR }} opacity={hover == null || hover === i ? 1 : 0.55} />
             <text x={labelW + bw + 6} y={y + 15} fontSize="12" fill={MUTE} fontWeight="700">{d.v}{unit}</text>
           </g>
         );
@@ -44,7 +44,7 @@ function PriceStrip({ rows }) {
           <g key={r.id}>
             <text x="0" y={y + 4} fontSize="12.5" fill={INK} fontWeight="600">{r.name}</text>
             <rect x={x(b0)} y={y - 9} width={x(b1) - x(b0)} height="18" rx="9" fill="#FDE8EA"><title>{`${r.name} 수원 평균 범위 ${man(b0)}~${man(b1)}원`}</title></rect>
-            {r.pts.map((p, k) => <circle key={k} cx={x(p.v)} cy={y} r="5" fill={BAR} stroke="#fff" strokeWidth="2"><title>{`${p.name} ${r.name} ${p.v.toLocaleString()}원~`}</title></circle>)}
+            {r.pts.map((p, k) => <circle key={k} cx={x(p.v)} cy={y} r="5" style={{ fill: BAR }} stroke="#fff" strokeWidth="2"><title>{`${p.name} ${r.name} ${p.v.toLocaleString()}원~`}</title></circle>)}
           </g>
         );
       })}
