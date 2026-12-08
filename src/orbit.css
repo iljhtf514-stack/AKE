@@ -184,3 +184,10 @@
 .simrow .sx em { flex: none; font-style: normal; font-size: 11px; font-weight: 700; padding: 2px 7px; border-radius: 999px; background: var(--tonal); color: var(--on-tonal); }
 .simrow .sx small { display: block; margin-top: 2px; font-size: 13px; color: var(--mute); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .simrow > .ico { flex: none; color: var(--mute); }
+/* 섞어 만들기 시트 버튼 두 개: AI 이미지 생성 · 견적 요청 (위아래, 버튼마다 보조 문구) */
+.mix-acts { display: flex; flex-direction: column; gap: 8px; }
+.mix-act.btn { justify-content: flex-start; gap: 12px; min-height: 62px; height: auto; padding: 10px 16px; text-align: left; white-space: normal; border-radius: 20px; }
+.mix-act .ico { flex: none; width: 22px; height: 22px; }
+.mix-act .grow { min-width: 0; }
+.mix-act b { display: block; font-size: 16px; font-weight: 700; letter-spacing: -0.02em; }
+.mix-act small { display: block; margin-top: 2px; font-size: 12.5px; font-weight: 500; line-height: 1.35; opacity: 0.82; }

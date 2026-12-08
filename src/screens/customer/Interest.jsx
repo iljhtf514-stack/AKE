@@ -310,13 +310,48 @@ function ScrollMore({ onMore }) {
 const SEL_MAX = 4; // 한 번에 섞는 사진 수 (AI에 보내는 참고 사진 수와 같다)
 const CAT_KO = { ...Object.fromEntries(MAKE_CATS.map((c) => [c.id, c.name])), letter: '레터링', flower: '꽃', character: '캐릭터', emoji: '그림 · 이모티콘', person: '인물', shape: '하트 · 입체 모양' };
 const catOfPhoto = (p) => CAKE_CATS[p.id] || 'letter';
+// 견적 요청에 붙일 사진 한 장: 고른 사진이 여러 장이면 정사각 한 장에 나란히 모은다 (사장님 · 받은 견적 화면이 사진 한 장을 쓰므로)
+async function photoCollage(urls) {
+  const imgs = await Promise.all(urls.map((u) => loadDataURL(u)));
+  if (imgs.length === 1) return toDataURL(imgs[0], 720, 0.86);
+  const S = 720, gap = 6, c = document.createElement('canvas');
+  c.width = c.height = S;
+  const g = c.getContext('2d');
+  g.fillStyle = '#fff'; g.fillRect(0, 0, S, S);
+  const h = (S - gap) / 2;
+  // 2장: 왼쪽 · 오른쪽 반 / 3장: 왼쪽 반 + 오른쪽 위아래 / 4장: 2×2
+  const cells = imgs.length === 2 ? [[0, 0, h, S], [h + gap, 0, h, S]]
+    : imgs.length === 3 ? [[0, 0, h, S], [h + gap, 0, h, h], [h + gap, h + gap, h, h]]
+    : [[0, 0, h, h], [h + gap, 0, h, h], [0, h + gap, h, h], [h + gap, h + gap, h, h]];
+  imgs.slice(0, 4).forEach((im, i) => {
+    const [x, y, w, hh] = cells[i];
+    const iw = im.naturalWidth || im.width, ih = im.naturalHeight || im.height;
+    const s = Math.max(w / iw, hh / ih), sw = w / s, sh = hh / s; // 가운데를 꽉 차게 자른다
+    g.drawImage(im, (iw - sw) / 2, (ih - sh) / 2, sw, sh, x, y, w, hh);
+  });
+  return c.toDataURL('image/jpeg', 0.86);
+}
 // 고른 사진으로 바로 케이크 만들기 (피드 안에서). 사진이 여러 장이면 모양·색·장식을 섞어 한 케이크로 만든다.
+//  버튼 두 개: AI 이미지 생성(제미나이 키 필요) · 견적 요청(AI 사진 없이 고른 사진 그대로 기존 견적 받기 흐름으로)
 function MixSheet({ photos, onClose }) {
   const st = useApp();
   const [text, setText] = useState('');
   const [req, setReq] = useState('');
   const [busy, setBusy] = useState('');
   const hasKey = !!st.settings?.geminiKey;
+  const askQuote = async () => {
+    setBusy('견적 요청서를 준비하는 중…');
+    try {
+      let src = photos[0].url;
+      try { src = await photoCollage(photos.map((p) => p.url)); } catch { /* 모으기 실패 → 1번 사진 그대로 */ }
+      const cats = photos.map(catOfPhoto);
+      // 가게 고르기: 1번 사진 종류를 기준으로, 나머지 사진 종류의 가게 스타일도 함께 본다
+      const styles = [...new Set(cats.flatMap((c) => makeCatOf(c)?.styles || []))];
+      setState({ aiDraft: { id: `pick-${photos.map((p) => p.id).join('_')}`, kind: 'pick', cat: cats[0], src, refs: photos.map((p) => p.thumb || p.url), text: text.trim(), request: req.trim(), opts: { ...MAKE_DEFAULT }, styles, from: photos.map((p) => p.id), at: Date.now() } });
+      onClose();
+      navAfterSheet('/c/quote/new', {});
+    } catch (e) { toast(e.message || '견적 요청서를 만들지 못했어요', 4500); setBusy(''); }
+  };
   const make = async () => {
     setBusy('준비하는 중…');
     try {
@@ -330,13 +365,20 @@ function MixSheet({ photos, onClose }) {
   };
   return (
     <Sheet open onClose={() => { if (!busy) onClose(); }} title={photos.length > 1 ? `사진 ${photos.length}장을 섞어 케이크 만들기` : '이 사진으로 케이크 만들기'}
-      footer={hasKey ? <button className="btn pri block" disabled={!!busy} onClick={make}>{busy || <><Icon n="sparkle" size="sm" />바로 만들기</>}</button>
-        : <button className="btn pri block" onClick={() => { onClose(); navAfterSheet('/settings', {}); }}>AI 연결하러 가기</button>}>
+      footer={(
+        <div className="mix-acts">
+          <button className="btn pri mix-act" disabled={!!busy} onClick={hasKey ? make : () => { onClose(); navAfterSheet('/settings', {}); }}>
+            <Icon n="sparkle" /><span className="grow"><b>AI 이미지 생성</b><small>{hasKey ? '요청사항을 반영한 AI 이미지 제작' : '구글 제미나이 키를 연결하면 만들 수 있어요 · 눌러서 연결'}</small></span>
+          </button>
+          <button className="btn sec mix-act" disabled={!!busy} onClick={askQuote}>
+            <Icon n="receipt" /><span className="grow"><b>견적 요청</b><small>비슷한 포트폴리오의 사장님들이 가격을 제안해요</small></span>
+          </button>
+        </div>
+      )}>
       <div className="mix-th">{photos.map((p, i) => <div key={p.id}><img src={p.url} alt="" /><span>{i + 1}</span><small>{p.g.name}</small></div>)}</div>
       <p className="mix-note">{photos.length > 1 ? '1번 사진의 모양을 바탕으로, 나머지 사진의 색 · 짜는 모양 · 장식을 섞어 새 케이크 사진 한 장을 만들어요.' : '이 사진과 같은 모양 · 색 · 장식으로 새 케이크 사진을 만들어요.'} 사진 속 글씨는 빼고, 아래에 적은 문구만 넣어요.</p>
       <div className="field"><label htmlFor="mix-text">레터링 문구 <span className="hint">(선택)</span></label><input id="mix-text" className="inp" value={text} maxLength={28} onChange={(e) => setText(e.target.value)} placeholder="예: 다희야 생일 축하해" disabled={!!busy} /></div>
       <div className="field"><label htmlFor="mix-req">바꾸고 싶은 점 <span className="hint">(선택)</span></label><input id="mix-req" className="inp" value={req} maxLength={100} onChange={(e) => setReq(e.target.value)} placeholder="예: 색은 연보라로, 체리는 빼기" disabled={!!busy} /></div>
-      {!hasKey && <p className="mix-note warn">사진을 만들려면 구글 제미나이 키를 먼저 연결해야 해요. (내 계정 › 지도 · AI 연결)</p>}
       {busy && <div className="mix-busy"><AiOrb state="shaping" size={20} /><span>{busy}</span></div>}
     </Sheet>
   );

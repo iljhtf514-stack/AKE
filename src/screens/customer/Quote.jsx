@@ -23,11 +23,11 @@ const kindName = (q) => (q.kind === 'owner' ? '사장님 견적' : q.basis === '
 const kindKey = (q) => (q.kind === 'owner' ? 'owner' : q.basis === 'bench' ? 'bench' : 'est');
 
 // 요청서 맨 위에 늘 보이는 '내 케이크'
-function CakeChip({ src, title, sub }) {
+function CakeChip({ src, title, sub, label = 'AI로 만든 케이크' }) {
   return (
     <div className="qn-cake">
-      <img src={src} alt="AI로 만든 케이크" />
-      <div className="grow"><small>AI로 만든 케이크</small><b>{title}</b>{sub && <span>{sub}</span>}</div>
+      <img src={src} alt={label} />
+      <div className="grow"><small>{label}</small><b>{title}</b>{sub && <span>{sub}</span>}</div>
     </div>
   );
 }
@@ -63,11 +63,11 @@ export function QuoteNew() {
         <span className="qn-cnt">{step + 1}/{STEPS.length}</span>
       </div>
       <div className="scroll qn-body">
-        <CakeChip src={d.src} title={title} sub={`${want.catName} · 비슷한 가게에 견적을 받아요`} />
+        <CakeChip src={d.src} title={title} label={d.kind === 'pick' ? `피드에서 고른 사진 ${d.refs?.length || 1}장` : undefined} sub={`${want.catName} · 비슷한 가게에 견적을 받아요`} />
         <div key={step} className={`qn-step ${dir > 0 ? 'fwd' : 'bwd'}`}>
           {STEPS[step] === 'size' && (<>
             <h2 className="qn-q">어떤 크기로 만들까요?</h2>
-            <p className="qn-sub">AI로 만들 때 고른 크기를 먼저 골라 뒀어요.</p>
+            <p className="qn-sub">{d.kind === 'pick' ? '많이 찾는 1호를 먼저 골라 뒀어요.' : 'AI로 만들 때 고른 크기를 먼저 골라 뒀어요.'}</p>
             <div className="qn-opts">
               {SIZES.map((z) => (
                 <button key={z.id} className={`qn-opt ${a.size === z.id ? 'on' : ''}`} onClick={() => set({ size: z.id })}>
@@ -120,6 +120,7 @@ export function QuoteNew() {
                 <button key={k} onClick={() => go(i)}><span>{k}</span><b>{v}</b><Icon n="right" size="sm" /></button>
               ))}
               {d.text && <div><span>레터링</span><b>“{d.text}”</b></div>}
+              {d.request && <div><span>바꿀 점</span><b>{d.request}</b></div>}
             </div>
           </>)}
         </div>
@@ -274,7 +275,7 @@ export function QuoteShop({ params }) {
             {q.photos[0] ? <img src={q.photos[0]} alt={`${q.name} 작품`} /> : <span className="qb-none"><Icon n="store" /></span>}
             <span className="qd-sim"><b>{q.sim}%</b><small>비슷해요</small></span>
           </div>
-          <div className="qd-vscap"><span>내 케이크 · AI</span><span>{q.name} 작품</span></div>
+          <div className="qd-vscap"><span>{r.kind === 'pick' ? '내가 고른 사진' : '내 케이크 · AI'}</span><span>{q.name} 작품</span></div>
         </div>
         <div className="pad">
           <div className="qd-price">

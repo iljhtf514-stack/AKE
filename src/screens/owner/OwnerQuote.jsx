@@ -21,7 +21,7 @@ export function OwnerQuotes() {
     <div className="screen fade">
       <Header title="견적 요청" fallback="/o" />
       <div className="scroll pad with-tab">
-        <p className="small muted" style={{ marginTop: 0 }}>손님이 AI로 만든 케이크 사진으로 견적을 물어봤어요. 금액을 적어 보내면 손님이 골라 주문해요.</p>
+        <p className="small muted" style={{ marginTop: 0 }}>손님이 AI로 만든 케이크 사진이나 피드에서 고른 케이크 사진으로 견적을 물어봤어요. 금액을 적어 보내면 손님이 골라 주문해요.</p>
         {list.length === 0 && <Empty icon="receipt">아직 온 견적 요청이 없어요.</Empty>}
         {list.map((r) => {
           const q = ownerQuoteOf(st, r);
@@ -66,7 +66,7 @@ export function OwnerQuoteReply({ params }) {
     <div className="screen oq">
       <Header title="견적 보내기" fallback="/o/quotes" />
       <div className="scroll pad" style={{ paddingBottom: 130 }}>
-        <div className="oq-pic"><img src={r.src} alt="손님이 AI로 만든 케이크" /><span>손님이 AI로 만든 사진</span></div>
+        <div className="oq-pic"><img src={r.src} alt={r.kind === 'pick' ? '손님이 고른 케이크 사진' : '손님이 AI로 만든 케이크'} /><span>{r.kind === 'pick' ? `손님이 고른 사진 ${r.refs?.length || 1}장` : '손님이 AI로 만든 사진'}</span></div>
         <div className="qsum">
           <div><span>케이크</span><b>{reqTitle(r)}</b></div>
           <div><span>크기</span><b>{sizeOf(o.size).name} · {sizeOf(o.size).cm}cm</b></div>
