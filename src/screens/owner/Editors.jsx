@@ -177,13 +177,13 @@ export function OpsEditor({ shop, set }) {
       <div className="lbl">쉬는 요일</div>
       <div className="chips wrap">{DOW.map((d, i) => <button key={i} className={`chip ${o.closedDays.includes(i) ? 'on' : ''}`} onClick={() => setO({ closedDays: o.closedDays.includes(i) ? o.closedDays.filter((x) => x !== i) : [...o.closedDays, i] })}>{d}</button>)}</div>
       <div className="lbl">임시 휴무일</div>
-      <div className="row"><input type="date" className="inp grow" value={hd} onChange={(e) => setHd(e.target.value)} /><button className="btn dark sm" style={{ minHeight: 48 }} onClick={() => { if (hd && !o.holidays.includes(hd)) { setO({ holidays: [...o.holidays, hd].sort() }); setHd(''); } }}>추가</button></div>
+      <div className="row"><input aria-label="쉬는 날 추가" type="date" className="inp grow" value={hd} onChange={(e) => setHd(e.target.value)} /><button className="btn dark sm" style={{ minHeight: 48 }} onClick={() => { if (hd && !o.holidays.includes(hd)) { setO({ holidays: [...o.holidays, hd].sort() }); setHd(''); } }}>추가</button></div>
       {o.holidays.length > 0 && <div className="chips wrap" style={{ marginTop: 6 }}>{o.holidays.map((h) => <button key={h} className="chip sm soft on" onClick={() => setO({ holidays: o.holidays.filter((x) => x !== h) })}>{h} <Icon n="close" /></button>)}</div>}
       <div className="lbl">주문 마감</div>
       <div className="card pad">
         <div className="row"><span className="grow b small">당일 주문 받기</span><Toggle label="당일 주문 받기" on={o.sameDay} onChange={(v) => setO({ sameDay: v })} /></div>
         {o.sameDay ? (
-          <div className="row" style={{ marginTop: 10 }}><span className="grow small">당일 주문 마감 시각</span><select className="inp" style={{ width: 120 }} value={o.cutoff} onChange={(e) => setO({ cutoff: e.target.value })}>{hours.map((h) => <option key={h}>{h}</option>)}</select></div>
+          <div className="row" style={{ marginTop: 10 }}><span className="grow small">당일 주문 마감 시각</span><select aria-label="당일 주문 마감 시각" className="inp" style={{ width: 120 }} value={o.cutoff} onChange={(e) => setO({ cutoff: e.target.value })}>{hours.map((h) => <option key={h}>{h}</option>)}</select></div>
         ) : (
           <div className="row" style={{ marginTop: 10 }}><span className="grow small">픽업 며칠 전까지 주문받을까요?</span><Stepper value={o.leadDays} min={1} max={14} onChange={(v) => setO({ leadDays: v })} fmt={(v) => `${v}일 전`} /></div>
         )}
@@ -192,9 +192,9 @@ export function OpsEditor({ shop, set }) {
       <div className="card pad row"><span className="grow small">이 수가 차면 그날은 ‘마감’으로 보여요</span><Stepper value={o.dailyMax} min={1} max={50} onChange={(v) => setO({ dailyMax: v })} fmt={(v) => `${v}건`} /></div>
       <div className="lbl">픽업 시간</div>
       <div className="row">
-        <select className="inp grow" value={o.pickupStart} onChange={(e) => setO({ pickupStart: e.target.value })}>{hours.map((h) => <option key={h}>{h}</option>)}</select>
+        <select aria-label="픽업 시작 시각" className="inp grow" value={o.pickupStart} onChange={(e) => setO({ pickupStart: e.target.value })}>{hours.map((h) => <option key={h}>{h}</option>)}</select>
         <span>~</span>
-        <select className="inp grow" value={o.pickupEnd} onChange={(e) => setO({ pickupEnd: e.target.value })}>{hours.map((h) => <option key={h}>{h}</option>)}</select>
+        <select aria-label="픽업 끝 시각" className="inp grow" value={o.pickupEnd} onChange={(e) => setO({ pickupEnd: e.target.value })}>{hours.map((h) => <option key={h}>{h}</option>)}</select>
       </div>
       <div style={{ marginTop: 8 }}><Seg value={o.slotMin} onChange={(v) => setO({ slotMin: v })} items={[[30, '30분 단위'], [60, '1시간 단위']]} /></div>
       <div className="lbl">예약금</div>
@@ -203,7 +203,7 @@ export function OpsEditor({ shop, set }) {
       <div className="lbl">성수기 날짜 <span className="tag pink" style={{ marginLeft: 4 }}>노쇼 막기</span></div>
       <div className="card pad">
         <div className="xs muted">고른 날은 <b>예약금 100%</b> · <b>주문 변경 불가</b> · 아래 주문 수만 받아요. 손님 주문서에 ‘성수기’ 표시가 나와요.</div>
-        <div className="row" style={{ marginTop: 8 }}><input type="date" className="inp grow" value={pk} onChange={(e) => setPk(e.target.value)} /><button className="btn dark sm" style={{ minHeight: 48 }} onClick={() => addPeak([pk])}>추가</button></div>
+        <div className="row" style={{ marginTop: 8 }}><input aria-label="성수기 날짜 추가" type="date" className="inp grow" value={pk} onChange={(e) => setPk(e.target.value)} /><button className="btn dark sm" style={{ minHeight: 48 }} onClick={() => addPeak([pk])}>추가</button></div>
         <div className="chips wrap" style={{ marginTop: 6 }}>
           {PEAK_PRESETS.map(([name, days]) => <button key={name} className="chip sm" onClick={() => addPeak(days())}><Icon n="plus" />{name}</button>)}
         </div>
@@ -246,7 +246,7 @@ export function LookEditor({ shop, set }) {
           <input aria-label="케이크 문구" className="inp" value={h.text} onChange={(e) => setH({ text: e.target.value })} placeholder="케이크 문구" maxLength={14} />
           <div className="chips" style={{ marginTop: 8 }}>{QUICK_TEXTS.slice(0, 5).map((t) => <button key={t} className="chip sm" onClick={() => setH({ text: t })}>{t}</button>)}</div>
           <div className="chips" style={{ marginTop: 8 }}>{SHAPES.map((s) => <button key={s.id} className={`chip sm soft ${h.shape === s.id ? 'on' : ''}`} onClick={() => setH({ shape: s.id })}>{s.name}</button>)}{DESIGNS.map((d) => <button key={d.id} className={`chip sm soft ${h.design === d.id ? 'on' : ''}`} onClick={() => setH({ design: d.id })}>{d.name}</button>)}</div>
-          <div className="swatches" style={{ marginTop: 10 }}>{CREAMS.map((c) => <button key={c.id} className={`sw ${h.cream === c.id ? 'on' : ''}`} style={{ width: 44 }} onClick={() => setH({ cream: c.id })}><i style={{ background: c.hex, width: 28, height: 28 }} /></button>)}</div>
+          <div className="swatches" style={{ marginTop: 10 }}>{CREAMS.map((c) => <button key={c.id} className={`sw ${h.cream === c.id ? 'on' : ''}`} style={{ width: 44 }} aria-label={c.name} aria-pressed={h.cream === c.id} onClick={() => setH({ cream: c.id })}><i style={{ background: c.hex, width: 28, height: 28 }} /></button>)}</div>
           <div className="chips" style={{ marginTop: 8 }}>{FONTS.map((f) => <button key={f.id} className={`chip sm soft ${h.font === f.id ? 'on' : ''}`} style={{ fontFamily: f.css }} onClick={() => setH({ font: f.id })}>{f.name}</button>)}{TEXT_COLORS.map((c) => <button key={c.id} className={`chip sm soft ${h.textColor === c.id ? 'on' : ''}`} onClick={() => setH({ textColor: c.id })}><i style={{ width: 12, height: 12, borderRadius: 6, background: c.hex, border: '1px solid #0002' }} /></button>)}</div>
         </div>
       </div>
@@ -264,11 +264,11 @@ export function NoticeEditor({ shop, set }) {
     <div>
       <div className="small muted" style={{ marginBottom: 8 }}>손님이 주문서를 보내기 전에 꼭 확인하고 체크하는 안내예요. (변경·취소 규정, 저작권, 보관 방법 등)</div>
       {[...new Set([...NOTICE_PRESETS, ...shop.notices])].map((n) => <label key={n} className="check"><input type="checkbox" checked={shop.notices.includes(n)} onChange={() => toggle(n)} />{n}</label>)}
-      <div className="row" style={{ marginTop: 8 }}><input className="inp grow" value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="직접 추가 (예: 주차가 어려워요)" /><button className="btn dark sm" style={{ minHeight: 48 }} onClick={() => { if (txt.trim()) { set({ notices: [...shop.notices, txt.trim()] }); setTxt(''); } }}>추가</button></div>
+      <div className="row" style={{ marginTop: 8 }}><input aria-label="안내사항 직접 추가" className="inp grow" value={txt} onChange={(e) => setTxt(e.target.value)} placeholder="직접 추가 (예: 주차가 어려워요)" /><button className="btn dark sm" style={{ minHeight: 48 }} onClick={() => { if (txt.trim()) { set({ notices: [...shop.notices, txt.trim()] }); setTxt(''); } }}>추가</button></div>
       <div className="lbl" style={{ marginTop: 20 }}>자주 묻는 질문</div>
       {shop.faq.map((f, i) => <div key={i} className="card pad" style={{ marginBottom: 6 }}><div className="row"><b className="grow small">Q. {f.q}</b><button className="btn xs ghost" onClick={() => set({ faq: shop.faq.filter((_, k) => k !== i) })}>삭제</button></div><div className="small muted">A. {f.a}</div></div>)}
-      <input className="inp" value={fq.q} onChange={(e) => setFq({ ...fq, q: e.target.value })} placeholder="질문 (예: 당일 주문 되나요?)" style={{ marginBottom: 6 }} />
-      <div className="row"><input className="inp grow" value={fq.a} onChange={(e) => setFq({ ...fq, a: e.target.value })} placeholder="답변" /><button className="btn dark sm" style={{ minHeight: 48 }} onClick={() => { if (fq.q.trim() && fq.a.trim()) { set({ faq: [...shop.faq, { q: fq.q.trim(), a: fq.a.trim() }] }); setFq({ q: '', a: '' }); } }}>추가</button></div>
+      <input aria-label="자주 묻는 질문" className="inp" value={fq.q} onChange={(e) => setFq({ ...fq, q: e.target.value })} placeholder="질문 (예: 당일 주문 되나요?)" style={{ marginBottom: 6 }} />
+      <div className="row"><input aria-label="답변" className="inp grow" value={fq.a} onChange={(e) => setFq({ ...fq, a: e.target.value })} placeholder="답변" /><button className="btn dark sm" style={{ minHeight: 48 }} onClick={() => { if (fq.q.trim() && fq.a.trim()) { set({ faq: [...shop.faq, { q: fq.q.trim(), a: fq.a.trim() }] }); setFq({ q: '', a: '' }); } }}>추가</button></div>
     </div>
   );
 }
@@ -290,7 +290,7 @@ export function PortfolioEditor({ shop, set }) {
         {shop.portfolio.map((p, i) => (
           <div key={p.id} className="opt" style={{ padding: 6 }}>
             <div className="thumb">{p.src ? <img loading="lazy" decoding="async" src={p.src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : <CakeView o={p.design} />}</div>
-            <input className="inp" style={{ padding: '6px 8px', fontSize: 12.5 }} value={p.caption} onChange={(e) => set({ portfolio: shop.portfolio.map((x, k) => (k === i ? { ...x, caption: e.target.value } : x)) })} />
+            <input aria-label="작품 설명" className="inp" style={{ padding: '6px 8px', fontSize: 12.5 }} value={p.caption} onChange={(e) => set({ portfolio: shop.portfolio.map((x, k) => (k === i ? { ...x, caption: e.target.value } : x)) })} />
             <button className="btn xs ghost block" style={{ marginTop: 4 }} onClick={() => set({ portfolio: shop.portfolio.filter((_, k) => k !== i) })}>삭제</button>
           </div>
         ))}

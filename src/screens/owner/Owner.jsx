@@ -391,7 +391,7 @@ function SalesTab({ st, shop, list }) {
   const decided = list.map((o) => { const req = o.ev?.find((e) => e.t === 'request'); const f = o.ev?.find((e) => ['approve', 'auto', 'change', 'decline'].includes(e.t)); return req && f ? { mins: (new Date(f.at) - new Date(req.at)) / 60000, auto: f.t === 'auto' } : null; }).filter(Boolean);
   return (
     <>
-      <Seg value={period} onChange={(p) => { setPeriod(p); setSel(null); }} items={[['today', '오늘'], ['week', '이번 주'], ['month', '이번 달']]} />
+      <Seg className="seg-sub" value={period} onChange={(p) => { setPeriod(p); setSel(null); }} items={[['today', '오늘'], ['week', '이번 주'], ['month', '이번 달']]} />
       <div className="card pad" style={{ marginTop: 10 }}>
         <div className="small muted">{title} 매출</div>
         <div className="bignum">{won(total)}</div>

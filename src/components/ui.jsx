@@ -34,8 +34,8 @@ export function Header({ title, onBack, fallback = '/', right, clear }) {
 export const Toggle = ({ on, onChange, label }) => (
   <button type="button" role="switch" aria-checked={!!on} aria-label={label} className={`toggle ${on ? 'on' : ''}`} onClick={() => onChange(!on)} />
 );
-export const Seg = ({ value, onChange, items }) => (
-  <div className="seg">{items.map(([v, l]) => <button key={v} type="button" className={value === v ? 'on' : ''} onClick={() => onChange(v)}>{l}</button>)}</div>
+export const Seg = ({ value, onChange, items, className = '' }) => (
+  <div className={`seg ${className}`}>{items.map(([v, l]) => <button key={v} type="button" aria-pressed={value === v} className={value === v ? 'on' : ''} onClick={() => onChange(v)}>{l}</button>)}</div>
 );
 export function Stepper({ value, onChange, min = 0, max = 99, step = 1, fmt = (v) => v }) {
   return (

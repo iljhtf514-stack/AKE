@@ -1294,7 +1294,7 @@ textarea.inp { resize: none; min-height: 76px; line-height: 1.45; }
 .paybar { flex: none; padding: 12px 16px calc(14px + var(--sb)); background: #fff; border-top: 1px solid #F0EBE6; }
 .paybar .btn { height: 56px; border-radius: 16px; font-size: 16.5px; transition: background 0.2s; }
 .btn.paygo { background: #E98DA0; color: #fff; }
-.btn.payoff { background: #F0EBE6; color: #766C67; }
+.btn.payoff { background: #F0EBE6; color: #5E5651; }
 .paidart2 { width: 180px; height: 180px; margin: 30px auto 0; flex: none; }
 .payprompt { display: flex; align-items: center; gap: 10px; width: 100%; margin-top: 10px; padding: 14px; border-radius: 18px; background: #FCECEE; text-align: left; }
 .payprompt .ck { width: 28px; height: 28px; border-radius: 50%; background: #fff; color: #B03444; font-weight: 800; display: grid; place-items: center; flex: none; }
@@ -2086,3 +2086,8 @@ details > summary { min-height: 32px; display: list-item; padding: 6px 0; }
 /* R3: 색 고르기 터치 영역 · 없는 주소 화면도 역할 색 */
 .sw { min-width: 32px; min-height: 32px; }
 .screen.notfound { background: var(--tone, #FCECEE); }
+/* R4: 매출 화면 — 위 큰 탭(매출·장부·근무)과 아래 기간 고르기가 같은 모양이라 위계가 약했음 → 기간은 작은 알약 */
+.seg.seg-sub { background: transparent; padding: 0; gap: 6px; justify-content: flex-start; }
+.seg.seg-sub button { flex: none; min-height: 34px; padding: 0 14px; border-radius: 999px; font-size: 13.5px; font-weight: 600; background: #fff; border: 1px solid var(--line2); box-shadow: none; }
+.seg.seg-sub button.on { background: var(--ink); color: #fff; border-color: var(--ink); box-shadow: none; }
+.starbtn { min-width: 40px; min-height: 40px; display: grid; place-items: center; }

@@ -87,7 +87,7 @@ export function OwnerQuoteReply({ params }) {
         <div className="qn-lbl">픽업</div>
         <div className="chips wrap">{PICKUPS.map((p) => <button key={p} className={`chip ${pickup === p ? 'on' : ''}`} onClick={() => setPickup(p)}>{p}</button>)}</div>
         <div className="qn-lbl">손님에게 한마디</div>
-        <textarea className="inp" rows={3} maxLength={120} value={msg} onChange={(e) => setMsg(e.target.value)} />
+        <textarea aria-label="손님에게 보낼 말" className="inp" rows={3} maxLength={120} value={msg} onChange={(e) => setMsg(e.target.value)} />
         {sent && <p className="xs muted" style={{ marginTop: 8 }}>보낸 견적: {won(q.price)} · 손님 화면에 ‘사장님 견적’으로 떠 있어요.</p>}
       </div>
       <div className="stickybar">
