@@ -47,7 +47,7 @@ export async function makeOrderCard(order) {
   x.fillStyle = '#fff'; x.fillRect(0, 0, CARD_W, CARD_H);
   // 머리
   x.fillStyle = '#B03444'; x.font = `800 30px ${F}`; x.fillText('에이크 주문 카드', 60, 84);
-  x.fillStyle = '#8A7F7A'; x.font = `500 26px ${F}`; x.textAlign = 'right'; x.fillText(`No. ${order.id}`, CARD_W - 60, 84); x.textAlign = 'left';
+  x.fillStyle = '#6B625D'; x.font = `500 26px ${F}`; x.textAlign = 'right'; x.fillText(`No. ${order.id}`, CARD_W - 60, 84); x.textAlign = 'left';
   x.fillStyle = '#2B2321'; x.font = `800 50px ${F}`; x.fillText(fit(x, `${order.storeName} 주문서`, 960), 60, 152);
   // 디자인 사진
   const P = CARD_PHOTO;
@@ -80,8 +80,8 @@ export async function makeOrderCard(order) {
   let y = P.y + P.h + 62;
   for (const [k, v] of rows) {
     if (y > qy - 24) break; // QR 자리와 겹치면 그만 (주문 내용은 QR에 다 들어 있음)
-    x.fillStyle = '#8A7F7A'; x.font = `500 28px ${F}`; x.fillText(k, 60, y);
-    x.fillStyle = k === '알레르기' ? '#B86A12' : '#2B2321'; x.font = `700 31px ${F}`; x.fillText(fit(x, v, 960 - 210), 270, y);
+    x.fillStyle = '#6B625D'; x.font = `500 28px ${F}`; x.fillText(k, 60, y);
+    x.fillStyle = k === '알레르기' ? '#A55E0C' : '#2B2321'; x.font = `700 31px ${F}`; x.fillText(fit(x, v, 960 - 210), 270, y);
     x.strokeStyle = '#F0EBE6'; x.lineWidth = 2; x.beginPath(); x.moveTo(60, y + 22); x.lineTo(CARD_W - 60, y + 22); x.stroke();
     y += 60;
   }

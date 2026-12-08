@@ -358,7 +358,7 @@ function MixSheet({ photos, onClose }) {
       setState({ aiDraft: { id: r.pic.id, cat: cat.id, src: r.pic.src, text: text.trim(), request: req.trim(), opts: op, engine: r.engine, from: photos.map((p) => p.id), at: Date.now() } });
       onClose();
       navAfterSheet('/c/make/result', {});
-    } catch (e) { toast(e.message || '이미지를 만들지 못했어요', 4500); setBusy(''); }
+    } catch (e) { toast(/fetch|network/i.test(e.message || '') ? '인터넷 연결을 확인하고 다시 눌러 주세요' : (e.message || '이미지를 만들지 못했어요. 다시 눌러 주세요'), 4500); setBusy(''); }
   };
   return (
     <Sheet open onClose={() => { if (!busy) onClose(); }} title={photos.length > 1 ? `사진 ${photos.length}장을 섞어 케이크 만들기` : '이 사진으로 케이크 만들기'}

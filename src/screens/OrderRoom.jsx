@@ -180,8 +180,8 @@ function Composer({ order, role, quick = [], seed = null }) {
     <div className="composer">
       {quick.length > 0 && <div className="chips" style={{ padding: '0 0 6px' }}>{quick.map((q) => <button key={q} className="chip sm" onClick={() => setText(q)}>{q.length > 16 ? q.slice(0, 15) + '…' : q}</button>)}</div>}
       <div className="row">
-        <PhotoPick onPick={sendPhoto} className="cbtn"><Icon n="image" /></PhotoPick>
-        <input id="talk-inp" className="inp grow" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && send()} placeholder={role === 'o' ? '손님에게 메시지' : '사장님에게 메시지'} maxLength={500} />
+        <PhotoPick onPick={sendPhoto} className="cbtn" label="사진 보내기"><Icon n="image" /></PhotoPick>
+        <input aria-label="메시지 입력" id="talk-inp" className="inp grow" value={text} onChange={(e) => setText(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && send()} placeholder={role === 'o' ? '손님에게 메시지' : '사장님에게 메시지'} maxLength={500} />
         <button className="cbtn send" onClick={send} aria-label="보내기" disabled={!text.trim()}><Icon n="right" /></button>
       </div>
       {order.chan && live !== 'on' && <div className="xs muted" style={{ marginTop: 4 }}>{live === 'offline' ? '인터넷이 끊겼어요. 연결되면 자동으로 보내요.' : '상대 폰과 연결하는 중…'}</div>}
@@ -230,7 +230,7 @@ function ReviseSheet({ open, onClose, order, store }) {
         <div className="chips" style={{ marginTop: 6 }}>{times.map((t) => <button key={t} className={`chip sm soft ${cur.time === t ? 'on' : ''}`} onClick={() => setP({ ...p, time: t })}>{t}</button>)}</div>
       </>)}
       <div className="lbl">사장님께 한마디</div>
-      <textarea className="inp" value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={200} placeholder="예) 하트를 조금 더 크게 해 주세요" />
+      <textarea aria-label="시안 수정 요청 내용" className="inp" value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={200} placeholder="예) 하트를 조금 더 크게 해 주세요" />
       <div className="xs muted" style={{ marginTop: 6 }}>크기·디자인·맛을 바꾸려면 메시지로 요청해 주세요. 제작이 시작되면 고칠 수 없어요.</div>
     </Sheet>
   );
@@ -244,7 +244,7 @@ function ProofFixSheet({ open, onClose, order }) {
     <Sheet open={open} onClose={onClose} title="시안 수정 요청" footer={<button className="btn pri block" disabled={!tags.length && !msg.trim()} onClick={() => { act(order.id, 'c', 'prooffix', { tags, msg: msg.trim() }); onClose(); toast('수정 요청을 보냈어요. 사장님이 다시 시안을 보내 줄 거예요'); }}>수정 요청 보내기</button>}>
       <div className="small muted">어디를 고치면 좋을지 골라 주세요. 사장님이 반영해서 시안을 다시 보내요.</div>
       <div className="chips wrap" style={{ marginTop: 10 }}>{FIX_TAGS.map((t) => <button key={t} className={`chip ${tags.includes(t) ? 'on' : ''}`} onClick={() => setTags(tags.includes(t) ? tags.filter((x) => x !== t) : [...tags, t])}>{t}</button>)}</div>
-      <textarea className="inp" style={{ marginTop: 10 }} value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={200} placeholder="자세히 적어 주세요 (예: ‘지민아’를 조금 더 크게)" />
+      <textarea aria-label="수정 요청 내용" className="inp" style={{ marginTop: 10 }} value={msg} onChange={(e) => setMsg(e.target.value)} maxLength={200} placeholder="자세히 적어 주세요 (예: ‘지민아’를 조금 더 크게)" />
     </Sheet>
   );
 }
@@ -567,7 +567,7 @@ export function OwnerOrderDetail({ params, path }) {
             {o.needProof && lastFix && <div className="note pink" style={{ marginTop: 6 }}>{evText(lastFix, o)}</div>}
             <div className="row" style={{ marginTop: 8 }}><span className="grow small muted">확정 금액</span><b className="pink" style={{ fontSize: 18 }}>{won(o.finalPrice)}</b></div>
             {dep > 0 && <div className="small" style={{ marginTop: 6, fontWeight: 600 }}>예약금 {depPct}%{isPeak(store, x.date) ? ' (성수기)' : ''} · <b>{won(dep)}</b></div>}
-            <input className="inp" style={{ marginTop: 8 }} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="시안과 함께 보낼 말 (선택)" maxLength={200} />
+            <input aria-label="시안과 함께 보낼 말" className="inp" style={{ marginTop: 8 }} value={msg} onChange={(e) => setMsg(e.target.value)} placeholder="시안과 함께 보낼 말 (선택)" maxLength={200} />
             <div className="btns" style={{ marginTop: 8 }}>
               <PhotoPick className="btn line sm" onPick={sendProof}><Icon n="image" size="sm" />시안 사진 보내기</PhotoPick>
               <button className="btn line sm" onClick={() => sendProof(null)}><Icon n="cake" size="sm" />앱 시안으로 확인받기</button>

@@ -239,7 +239,7 @@ export default function OrderForm({ params, path }) {
           </>)}
 
           <div className="flbl row" id="f-text"><span className="grow">레터링 문구</span><span className={`cnt2 ${tl > lim ? 'over' : ''}`}>{tl}/{lim}</span></div>
-          <input className="inp" maxLength={40} value={o.text} disabled={o.noText} placeholder="예) 다희야 생일 축하해" onChange={(e) => set({ text: e.target.value, noText: false, textOk: null })} />
+          <input aria-label="레터링 문구" className="inp" maxLength={40} value={o.text} disabled={o.noText} placeholder="예) 다희야 생일 축하해" onChange={(e) => set({ text: e.target.value, noText: false, textOk: null })} />
           {!o.noText && tl === 0 && <div className="chips" style={{ marginTop: 8 }}>{QUICK_TEXTS.slice(0, 6).map((t) => <button key={t} className="chip sm" onClick={() => set({ text: t, noText: false })}>{t}</button>)}</div>}
           {tl > 0 && <div className="spell">한 글자씩 확인: <b>{[...o.text].map((c) => (c === ' ' ? '␣' : c)).join(' ')}</b>{tl > lim && <div style={{ color: 'var(--warn)', fontWeight: 700, marginTop: 4 }}>권장 {lim}자를 넘었어요. 글씨가 작아질 수 있어 사장님이 확인해요.</div>}
             {/* 손님이 확인하면 종이 주문서 문구 옆에 '손님 확인' 도장이 찍힌다 */}
@@ -266,7 +266,7 @@ export default function OrderForm({ params, path }) {
             : <div className="xs muted" style={{ marginTop: 6 }}>{store.ops ? (store.ops.sameDay ? `당일은 ${store.ops.cutoff}까지 주문돼요.` : `픽업 ${store.ops.leadDays}일 전까지 주문할 수 있어요.`) : '이 가게 마감 규칙은 공개 정보 기준(보통 2일 전)이라 사장님이 다시 확인해요.'}</div>}
 
           <div className="flbl" id="f-req">요청사항 <span className="xs muted" style={{ fontWeight: 500 }}>(선택)</span></div>
-          <textarea className="inp" maxLength={200} value={o.request} onChange={(e) => set({ request: e.target.value })} placeholder="예) 글씨는 조금 크게, 하트는 왼쪽 위에 작게" />
+          <textarea aria-label="요청사항" className="inp" maxLength={200} value={o.request} onChange={(e) => set({ request: e.target.value })} placeholder="예) 글씨는 조금 크게, 하트는 왼쪽 위에 작게" />
           {!o._ai && (form.refPhoto !== false || designOf(o.design).needPhoto) && (
             <div className="row" style={{ marginTop: 8 }}>
               {o.refPhoto && <img loading="lazy" decoding="async" src={o.refPhoto} alt="" style={{ width: 48, height: 48, borderRadius: 10, objectFit: 'cover' }} />}
@@ -274,7 +274,7 @@ export default function OrderForm({ params, path }) {
               {o.refPhoto && <button className="btn ghost sm" onClick={() => set({ refPhoto: null })}>빼기</button>}
             </div>
           )}
-          {form.allergy !== false && <input className="inp" style={{ marginTop: 8 }} maxLength={60} value={o.allergy} onChange={(e) => set({ allergy: e.target.value })} placeholder="알레르기가 있으면 적어 주세요 (예: 견과류)" />}
+          {form.allergy !== false && <input aria-label="알레르기" className="inp" style={{ marginTop: 8 }} maxLength={60} value={o.allergy} onChange={(e) => set({ allergy: e.target.value })} placeholder="알레르기가 있으면 적어 주세요 (예: 견과류)" />}
 
           {/* 예전 주문서의 세부 항목은 접어 둔다 */}
           <button className="morebtn" style={letter ? { display: 'none' } : undefined} onClick={() => setMore(!more)}>
@@ -294,7 +294,7 @@ export default function OrderForm({ params, path }) {
           )}
 
           <div className="flbl" id="f-me">주문하는 분</div>
-          <div className="row"><input className="inp" style={{ flex: 1 }} value={name} onChange={(e) => setName(e.target.value)} placeholder="이름" maxLength={20} /><input className="inp" style={{ flex: 1.4 }} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={inApp ? '010-0000-0000' : '연락처(선택)'} inputMode="tel" maxLength={13} /></div>
+          <div className="row"><input aria-label="주문하는 분 이름" className="inp" style={{ flex: 1 }} value={name} onChange={(e) => setName(e.target.value)} placeholder="이름" maxLength={20} /><input aria-label="연락처" className="inp" style={{ flex: 1.4 }} value={phone} onChange={(e) => setPhone(e.target.value)} placeholder={inApp ? '010-0000-0000' : '연락처(선택)'} inputMode="tel" maxLength={13} /></div>
           <div className="xs muted" style={{ marginTop: 6 }}>{inApp ? '사장님이 확정·픽업 안내에만 써요. 이 기기와 해당 가게 주문함에만 저장돼요.' : '주문서에 함께 적어 드려요. 서버로 보내지 않아요.'}</div>
 
           {needNotice && (

@@ -114,7 +114,7 @@
 .qsum > *:last-child { border-bottom: 0; }
 .qsum span { flex: none; width: 72px; font-size: 14px; color: var(--mute); }
 .qsum b { flex: 1; min-width: 0; font-weight: 600; word-break: keep-all; }
-.qsum .ico { flex: none; color: var(--faint, #B5ABA5); }
+.qsum .ico { flex: none; color: var(--faint, #766C67); }
 .sheet .qsum { background: var(--fill); }
 
 /* ── ③ 받은 견적 ── */
@@ -151,7 +151,7 @@
 .qa-strip img { width: 100%; aspect-ratio: 1; object-fit: cover; border-radius: 14px; background: var(--fill); display: block; }
 .qa-bot { display: flex; align-items: center; gap: 8px; margin-top: 14px; padding-top: 12px; border-top: 0.5px solid var(--line2); }
 .qa-bot b { margin-left: auto; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
-.qa-bot .ico { color: var(--faint, #B5ABA5); }
+.qa-bot .ico { color: var(--faint, #766C67); }
 
 .qb-none { display: grid; place-items: center; width: 100%; height: 100%; color: var(--mute); }
 
@@ -281,7 +281,7 @@
 .hub-hero p { margin: 0; font-size: 14.5px; line-height: 1.55; color: var(--mute); }
 .hub-flow { display: flex; align-items: flex-start; gap: 4px; margin: 20px 0 18px; }
 .hub-flow > div { flex: 1; min-width: 0; text-align: center; }
-.hub-flow > .ico { flex: none; margin-top: 24px; color: var(--faint, #B5ABA5); }
+.hub-flow > .ico { flex: none; margin-top: 24px; color: var(--faint, #766C67); }
 .hub-flow .ph { position: relative; width: 70px; height: 70px; margin: 0 auto 8px; border-radius: 20px; overflow: hidden; background: var(--fill); display: grid; place-items: center; }
 .hub-flow .ph > img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .hub-flow .ph em { position: absolute; left: 5px; top: 5px; padding: 1px 6px; border-radius: 99px; background: rgba(255, 255, 255, 0.92); font-style: normal; font-size: 10px; font-weight: 800; color: var(--pri); }
@@ -296,7 +296,7 @@
 .hub-req img { flex: none; width: 52px; height: 52px; border-radius: 14px; object-fit: cover; }
 .hub-req b { display: block; font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .hub-req small { display: block; margin-top: 2px; font-size: 12.5px; color: var(--mute); }
-.hub-req .ico { color: var(--faint, #B5ABA5); }
+.hub-req .ico { color: var(--faint, #766C67); }
 .hub-pics { display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none; margin: 0 calc(var(--qg) * -1); padding: 0 var(--qg) 4px; }
 .hub-pics::-webkit-scrollbar { display: none; }
 .hub-pics button { position: relative; flex: none; width: 104px; height: 104px; padding: 0; border-radius: 20px; overflow: hidden; background: var(--fill); }

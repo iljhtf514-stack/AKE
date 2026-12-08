@@ -182,7 +182,10 @@ export default function CustomerHome() {
   useEffect(() => {
     if (tourShownThisLoad && getState().seenTour) return undefined;
     if (tourShownThisLoad) aiTourShownThisLoad = false; // 마이 › '사용법 다시 보기'면 AI 찾기 안내도 다시
-    const t = setTimeout(() => { tourShownThisLoad = true; startTour('main'); }, 900);
+    // 그사이 알림·검색 같은 창을 열었으면 닫힐 때까지 기다렸다가 띄운다 (창 위에 안내가 겹치지 않게)
+    let t;
+    const tryStart = () => { if (document.querySelector('.sheet, .srch')) { t = setTimeout(tryStart, 800); return; } tourShownThisLoad = true; startTour('main'); };
+    t = setTimeout(tryStart, 900);
     return () => clearTimeout(t);
   }, []);
   // 'AI 찾기'를 누르면 창을 열고, 이번 실행에서 처음이면 AI 찾기 5단계 안내
@@ -516,7 +519,7 @@ function SearchView({ stores, onClose, openPhoto }) {
         <button className="ib" onClick={close} aria-label="닫기"><Icon n="back" /></button>
         <div className="qbox grow">
           <Icon n="search" size="sm" />
-          <input ref={inp} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && enter()} placeholder="가게 이름, 동네, 원하는 케이크" enterKeyHint="search" />
+          <input aria-label="가게·동네·케이크 검색" ref={inp} value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && enter()} placeholder="가게 이름, 동네, 원하는 케이크" enterKeyHint="search" />
           {q && <button className="x" onClick={() => setQ('')} aria-label="지우기"><Icon n="close" size="sm" /></button>}
         </div>
       </div>

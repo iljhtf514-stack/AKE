@@ -50,10 +50,10 @@ export function Stepper({ value, onChange, min = 0, max = 99, step = 1, fmt = (v
 export function Field({ label, hint, children }) {
   return <div className="field">{label && <label>{label}</label>}{children}{hint && <div className="hint">{hint}</div>}</div>;
 }
-export function PriceInput({ value, onChange, placeholder = '0' }) {
+export function PriceInput({ value, onChange, placeholder = '0', label = '금액(원)' }) {
   return (
     <span className="w">
-      <input className="inp" inputMode="numeric" value={value == null ? '' : Number(value).toLocaleString('ko-KR')} placeholder={placeholder}
+      <input className="inp" inputMode="numeric" aria-label={label} value={value == null ? '' : Number(value).toLocaleString('ko-KR')} placeholder={placeholder}
         onChange={(e) => { const d = e.target.value.replace(/[^\d]/g, ''); onChange(d === '' ? null : Math.min(9999999, +d)); }} />
     </span>
   );
@@ -65,6 +65,7 @@ export function Sheet({ open, onClose, title, children, footer, height }) {
   const [dy, setDy] = useState(0);
   const start = useRef(null);
   const closing = useRef(false);
+  const closeRef = useRef(null);
   useEffect(() => {
     if (!open) return;
     closing.current = false;
@@ -72,14 +73,19 @@ export function Sheet({ open, onClose, title, children, footer, height }) {
     // 뒤로가기로 '이 창'의 기록이 빠졌을 때만 닫는다 (창이 겹쳐 열려도 위에 있는 것부터 닫힘)
     const onPop = () => { if (!closing.current && (history.state?.sheet || 0) < hid.current) { closing.current = true; onClose?.(); } };
     window.addEventListener('popstate', onPop);
+    // 키보드: Esc 로 맨 위 창만 닫는다
+    const onKey = (e) => { if (e.key === 'Escape' && (history.state?.sheet || 0) === hid.current) { e.stopPropagation(); closeRef.current?.(); } };
+    window.addEventListener('keydown', onKey);
     return () => {
       window.removeEventListener('popstate', onPop);
+      window.removeEventListener('keydown', onKey);
       // 바깥에서 닫았을 때(버튼으로 고르고 닫힘 등) 남은 기록을 정리해 '헛도는 뒤로가기'를 없앤다
       if (!closing.current && history.state?.sheet === hid.current) { closing.current = true; history.back(); }
     };
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
   if (!open) return null;
   const close = () => { if (closing.current) return; closing.current = true; closeSheetHistory(hid.current); onClose?.(); };
+  closeRef.current = close;
   return (
     <>
       <div className="backdrop" onClick={close} />
@@ -157,11 +163,11 @@ export function Loading({ text = '불러오는 중…' }) {
 }
 
 // 파일 고르기 버튼 (사진)
-export function PhotoPick({ onPick, children, className = 'btn sec', capture = false }) {
+export function PhotoPick({ onPick, children, className = 'btn sec', capture = false, label }) {
   const ref = useRef(null);
   return (
     <>
-      <button type="button" className={className} onClick={() => ref.current?.click()}>{children}</button>
+      <button type="button" className={className} aria-label={label} onClick={() => ref.current?.click()}>{children}</button>
       <input ref={ref} type="file" accept="image/*" {...(capture ? { capture: 'environment' } : {})} hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; if (f) onPick(f); }} />
     </>
   );

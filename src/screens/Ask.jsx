@@ -134,7 +134,7 @@ export function AskCard({ s }) {
       </div>
       <div className="chips">{CHIPS.map((x) => <button key={x} className="chip" onClick={() => go(x)}>{x}</button>)}</div>
       <div className="row askin">
-        <input className="inp grow" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && q.trim()) go(q.trim()); }} placeholder="궁금한 걸 물어보세요" maxLength={120} />
+        <input aria-label="질문 입력" className="inp grow" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && q.trim()) go(q.trim()); }} placeholder="궁금한 걸 물어보세요" maxLength={120} />
         <button className="askgo" onClick={() => (q.trim() ? go(q.trim()) : go(''))}>질문</button>
       </div>
     </div>
@@ -229,7 +229,7 @@ export function AskAI({ params, path }) {
           <button className={`pillbtn pink ${mode === 'owner' ? 'on' : ''}`} onClick={seller}>판매자 문의</button>
         </div>
         <div className="row sendrow">
-          <input className="inp grow" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) ask(); }} placeholder={mode === 'owner' ? '사장님께 물어볼 내용을 적어주세요' : '궁금한 걸 물어보세요'} maxLength={200} />
+          <input aria-label="질문 입력" className="inp grow" value={q} onChange={(e) => setQ(e.target.value)} onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing) ask(); }} placeholder={mode === 'owner' ? '사장님께 물어볼 내용을 적어주세요' : '궁금한 걸 물어보세요'} maxLength={200} />
           <button className={`sendbtn ${q.trim() ? 'on' : ''}`} onClick={() => ask()} aria-label="보내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5" /></svg></button>
         </div>
       </div>

@@ -113,7 +113,7 @@ export function QuoteNew() {
             <h2 className="qn-q">사장님께 더 전할 말이 있나요?</h2>
             <p className="qn-sub">없으면 비워 둬도 돼요.</p>
             <div className="chips wrap" style={{ marginBottom: 10 }}>{MEMO_CHIPS.map((c) => <button key={c} className="chip sm" onClick={() => set({ memo: a.memo.includes(c) ? a.memo : (a.memo ? `${a.memo}, ${c}` : c) })}>+ {c}</button>)}</div>
-            <textarea className="inp" rows={3} maxLength={120} value={a.memo} onChange={(e) => set({ memo: e.target.value })} placeholder="예: 글씨는 진한 초코색으로 해 주세요" />
+            <textarea aria-label="사장님께 전할 말" className="inp" rows={3} maxLength={120} value={a.memo} onChange={(e) => set({ memo: e.target.value })} placeholder="예: 글씨는 진한 초코색으로 해 주세요" />
             <div className="qn-lbl">요청서 확인</div>
             <div className="qsum">
               {[['크기', `${sz.name} · ${sz.cm}cm`, 0], ['픽업', `${md(a.date)} ${a.time}`, 1], ['받을 곳', `${st.loc.label} · ${AREAS.find((x) => x[0] === a.km)?.[1]}`, 2], ['맛 · 예산', `${FLAVORS.find((f) => f.id === a.flavor)?.name} · ${BUDGETS_Q.find((b) => String(b[0]) === String(a.budget))?.[1]}`, 3]].map(([k, v, i]) => (

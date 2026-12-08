@@ -70,7 +70,7 @@ function findImage(o) { // 응답 어디에 있든 base64 사진 찾기 (보낸 
   walk(o);
   return out;
 }
-const gErr = (j, status) => { const m = j?.error?.message || ''; if (status === 400 && /API key/i.test(m)) return '제미나이 키가 맞지 않아요'; if (status === 403) return '제미나이 키 권한(결제·API 사용 설정)을 확인해 주세요'; if (status === 429) return '제미나이 사용량이 다 됐어요'; return m ? `제미나이: ${m.slice(0, 80)}` : '제미나이가 사진을 만들지 못했어요'; };
+const gErr = (j, status) => { const m = j?.error?.message || ''; if (status === 400 && /API key/i.test(m)) return '제미나이 키가 맞지 않아요'; if (status === 403) return '제미나이 키 권한(결제·API 사용 설정)을 확인해 주세요'; if (status === 429) return '제미나이 사용량이 다 됐어요. 잠시 뒤 다시 눌러 주세요'; if (status >= 500) return '제미나이 서버가 잠시 응답하지 않아요. 조금 뒤 다시 눌러 주세요'; return m ? `제미나이가 사진을 만들지 못했어요. 다시 눌러 주세요 (${m.slice(0, 60)})` : '제미나이가 사진을 만들지 못했어요. 다시 눌러 주세요'; };
 // models 를 주면(글씨가 중요한 'AI로 케이크 만들기') 그 모델들만 순서대로 — 글씨를 잘 쓰는 Pro·나노바나나 2
 // image: 사진 한 장(dataURL) 또는 여러 장 배열 (손님 사진 + 스타일 참고 사진)
 async function gemini(key, text, image, aspect = '4:5', models = null) {

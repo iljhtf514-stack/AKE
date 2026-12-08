@@ -582,7 +582,7 @@ function WorkTab({ st, shop, list }) {
           <div className="row"><Field label="출근"><input type="time" className="inp" value={add.start} onChange={(e) => setAdd({ ...add, start: e.target.value })} /></Field><Field label="퇴근"><input type="time" className="inp" value={add.end} onChange={(e) => setAdd({ ...add, end: e.target.value })} /></Field></div>
           <div className="lbl">휴게 시간</div>
           <Seg value={add.rest || 0} onChange={(v) => setAdd({ ...add, rest: v })} items={[[0, '없음'], [30, '30분'], [60, '1시간'], [90, '1시간 30분']]} />
-          <Field label="메모"><input className="inp" value={add.memo || ''} onChange={(e) => setAdd({ ...add, memo: e.target.value })} placeholder="예) 2호 캐릭터 3개 제작, 재료 정리" maxLength={80} /></Field>
+          <Field label="메모"><input aria-label="근무 메모" className="inp" value={add.memo || ''} onChange={(e) => setAdd({ ...add, memo: e.target.value })} placeholder="예) 2호 캐릭터 3개 제작, 재료 정리" maxLength={80} /></Field>
         </>)}
       </Sheet>
       <StaffSheet open={staffOpen} onClose={() => setStaffOpen(false)} staff={staff} />
@@ -598,11 +598,11 @@ function StaffSheet({ open, onClose, staff }) {
       <div className="card" style={{ padding: '0 12px' }}>
         {staff.map((s, i) => (
           <div key={s.name} className="pricerow"><div className="nm">{s.name}</div>
-            <span className="w"><input className="inp" inputMode="numeric" value={s.wage ? s.wage.toLocaleString() : ''} placeholder="시급" onChange={(e) => upd(staff.map((x, k) => (k === i ? { ...x, wage: +e.target.value.replace(/[^\d]/g, '') || 0 } : x)))} /></span>
+            <span className="w"><input aria-label="시급" className="inp" inputMode="numeric" value={s.wage ? s.wage.toLocaleString() : ''} placeholder="시급" onChange={(e) => upd(staff.map((x, k) => (k === i ? { ...x, wage: +e.target.value.replace(/[^\d]/g, '') || 0 } : x)))} /></span>
             {staff.length > 1 && <button className="btn xs ghost" onClick={() => upd(staff.filter((_, k) => k !== i))}>삭제</button>}
           </div>))}
       </div>
-      <div className="row" style={{ marginTop: 10 }}><input className="inp grow" value={name} onChange={(e) => setName(e.target.value)} placeholder="직원 이름 추가" maxLength={12} /><button className="btn dark sm" style={{ minHeight: 48 }} onClick={() => { const n = name.trim(); if (n && !staff.some((s) => s.name === n)) { upd([...staff, { name: n, wage: 10320 }]); setName(''); } }}>추가</button></div>
+      <div className="row" style={{ marginTop: 10 }}><input aria-label="직원 이름" className="inp grow" value={name} onChange={(e) => setName(e.target.value)} placeholder="직원 이름 추가" maxLength={12} /><button className="btn dark sm" style={{ minHeight: 48 }} onClick={() => { const n = name.trim(); if (n && !staff.some((s) => s.name === n)) { upd([...staff, { name: n, wage: 10320 }]); setName(''); } }}>추가</button></div>
       <div className="xs muted" style={{ marginTop: 8 }}>새 직원 시급은 2026년 최저시급(10,320원)으로 채워져요. 바꿀 수 있어요.</div>
     </Sheet>
   );
