@@ -216,7 +216,7 @@ function ReviseSheet({ open, onClose, order, store }) {
       <div style={{ height: 170, borderRadius: 14, overflow: 'hidden', background: 'var(--p50)' }}><CakeView o={{ ...orderView(order), ...p, text: cur.noText ? '' : cur.text }} /></div>
       {summary && <div className="note pink" style={{ marginTop: 8 }}>바뀌는 점: <b>{summary}</b></div>}
       <div className="lbl">문구</div>
-      <div className="inp-w"><input className="inp" style={{ paddingRight: 64 }} maxLength={40} value={cur.text || ''} onChange={(e) => setP({ ...p, text: e.target.value, noText: false })} /><span className={`cnt ${textLen(cur.text) > lim ? 'over' : ''}`}>{textLen(cur.text)}/{lim}</span></div>
+      <div className="inp-w"><input aria-label="레터링 문구" className="inp" style={{ paddingRight: 64 }} maxLength={40} value={cur.text || ''} onChange={(e) => setP({ ...p, text: e.target.value, noText: false })} /><span className={`cnt ${textLen(cur.text) > lim ? 'over' : ''}`}>{textLen(cur.text)}/{lim}</span></div>
 {cur.text && <div className="spell">한 글자씩 확인: <b>{[...cur.text].map((c) => (c === ' ' ? '␣' : c)).join(' ')}</b>
         {p.text != null && p.text !== x.text && <button className={`spellok ${p.textOk ? 'on' : ''}`} onClick={() => setP({ ...p, textOk: p.textOk ? null : new Date().toISOString() })}>{p.textOk ? <><Icon n="check" size="sm" />새 문구 확인 완료</> : '한 글자씩 맞는지 확인했어요'}</button>}</div>}
       <div className="lbl">글씨 색 · 글씨체</div>
@@ -376,7 +376,7 @@ export function CustomerOrder({ params, path }) {
         {s === 'external' && (
           <div className="card pad todo">
             <div className="b">가게에 주문서를 직접 보내 주세요</div>
-            <div className="small muted" style={{ margin: '4px 0 10px' }}>아직 에이크 입점 전인 가게라, 완성된 주문서를 가게 카톡·인스타로 보내야 해요.</div>
+            <div className="small muted" style={{ margin: '4px 0 10px' }}>아직 iAKE 입점 전인 가게라, 완성된 주문서를 가게 카톡·인스타로 보내야 해요.</div>
             <div className="btns"><button className="btn pri sm" onClick={async () => { const ok = await copyText(orderText(order, await orderLink(order))); toast(ok ? '주문서를 복사했어요. 가게 채팅창에 붙여 넣으세요' : '복사하지 못했어요'); }}><Icon n="copy" size="sm" />주문서 복사</button>
               <button className="btn line sm" onClick={async () => { const r = await shareText({ title: '케이크 주문서', text: orderText(order), url: await orderLink(order) }); if (r === 'copied') toast('공유 대신 복사했어요'); }}><Icon n="share" size="sm" />카톡·문자</button></div>
             {store && <div className="linkrow">{store.insta && <a href={mapLinks(store).insta} target="_blank" rel="noreferrer"><Icon n="insta" />인스타</a>}<a href={mapLinks(store).kakao} target="_blank" rel="noreferrer"><Icon n="chat" />카카오맵</a><a href={mapLinks(store).naver} target="_blank" rel="noreferrer"><Icon n="search" />네이버지도</a></div>}

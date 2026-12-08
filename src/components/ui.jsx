@@ -1,6 +1,5 @@
-import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
+import { cloneElement, isValidElement, useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from 'react';
 import { createPortal } from 'react-dom';
-import qrcode from 'qrcode-generator';
 import Icon from './Icon.jsx';
 import { Candle } from './Logo.jsx';
 import { back, openSheetHistory, closeSheetHistory } from '../lib/router.js';
@@ -48,7 +47,10 @@ export function Stepper({ value, onChange, min = 0, max = 99, step = 1, fmt = (v
   );
 }
 export function Field({ label, hint, children }) {
-  return <div className="field">{label && <label>{label}</label>}{children}{hint && <div className="hint">{hint}</div>}</div>;
+  // 칸이 하나(input·select·textarea)면 라벨과 이어 준다 (화면 읽기 · 라벨 눌러 칸 고르기)
+  const id = useId();
+  const one = isValidElement(children) && ['input', 'select', 'textarea'].includes(children.type) && !children.props.id;
+  return <div className="field">{label && <label htmlFor={one ? id : undefined}>{label}</label>}{one ? cloneElement(children, { id }) : children}{hint && <div className="hint">{hint}</div>}</div>;
 }
 export function PriceInput({ value, onChange, placeholder = '0', label = '금액(원)' }) {
   return (
@@ -149,13 +151,20 @@ export function Empty({ icon, children }) {
 }
 
 export function QR({ text, size = 140 }) {
-  const svg = useMemo(() => {
-    const q = qrcode(0, 'M');
-    q.addData(text);
-    q.make();
-    return q.createSvgTag({ cellSize: 4, margin: 2, scalable: true });
+  // QR 그리는 도구는 화면에 실제로 보일 때만 불러온다 (휴대폰에서 숨겨진 데스크톱 안내의 QR 때문에 첫 화면이 무거워지지 않게)
+  const ref = useRef(null);
+  const [svg, setSvg] = useState('');
+  useEffect(() => {
+    if (!ref.current || ref.current.offsetParent === null) return undefined;
+    let live = true;
+    import('qrcode-generator').then(({ default: qrcode }) => {
+      if (!live) return;
+      const q = qrcode(0, 'M'); q.addData(text); q.make();
+      setSvg(q.createSvgTag({ cellSize: 4, margin: 2, scalable: true }));
+    }).catch(() => {});
+    return () => { live = false; };
   }, [text]);
-  return <div style={{ width: size, height: size }} dangerouslySetInnerHTML={{ __html: svg }} />;
+  return <div ref={ref} style={{ width: size, height: size }} role="img" aria-label="QR 코드" dangerouslySetInnerHTML={{ __html: svg }} />;
 }
 
 export function Loading({ text = '불러오는 중…' }) {

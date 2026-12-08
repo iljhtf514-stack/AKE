@@ -1,9 +1,9 @@
 /* ═════ Apple Liquid Glass (iOS 26) 느낌 ═════ styles.css 다음에 읽는다. 기능과 데이터는 그대로.
    참고: Apple HIG. 큰 제목 34, 본문 17, 누르는 영역 44, 떠 있는 유리 탭바, 알약 버튼 */
 .phone.th-c { --pri: #C23A55; --pri2: #A92D46; --on-pri: #fff; --tonal: #F8E2E7; --on-tonal: #B03444; --accent: #C23A55; --page: #F6F2F4; --rose: #C23A55; --sw: #E5738A; }
-.phone.th-o { --pri: #52752F; --pri2: #43631F; --on-pri: #fff; --tonal: #E3ECD9; --on-tonal: #456426; --accent: #52752F; --page: #F2F4EF; --sw: #567D36; }
+.phone.th-o { --pri: #52752F; --pri2: #43631F; --on-pri: #fff; --tonal: #E3ECD9; --on-tonal: #456426; --accent: #52752F; --page: #F2F4EF; --sw: #52752F; }
 .phone { --font: -apple-system, 'SF Pro Text', 'Pretendard Variable', Pretendard, 'Apple SD Gothic Neo', sans-serif; --g: 16px; --ls: -0.022em; --ls-h: -0.026em; --ease: cubic-bezier(0.32, 0.72, 0, 1);
-  --ink: #1C1A1B; --ink2: #4B4749; --mute: #6F6A72; --line: rgba(60, 50, 60, 0.12); --line2: rgba(60, 50, 60, 0.16); --surf: #fff; --fill: rgba(120, 110, 120, 0.11); --dis-bg: rgba(120, 110, 120, 0.16); --dis-ink: #77717b; --bg2: rgba(120, 110, 120, 0.1);
+  --ink: #1C1A1B; --ink2: #4B4749; --mute: #625D65; --line: rgba(60, 50, 60, 0.12); --line2: rgba(60, 50, 60, 0.16); --surf: #fff; --fill: rgba(120, 110, 120, 0.11); --dis-bg: rgba(120, 110, 120, 0.16); --dis-ink: #77717b; --bg2: rgba(120, 110, 120, 0.1);
   --glass: rgba(255, 255, 255, 0.62); --glass-sh: inset 0 0 0 0.5px rgba(255, 255, 255, 0.9), inset 1px 1px 1px rgba(255, 255, 255, 0.95), inset -1px -1px 1px rgba(255, 255, 255, 0.55), 0 0 0 0.5px rgba(0, 0, 0, 0.05), 0 8px 28px rgba(30, 15, 25, 0.16);
   --rc: 26px; --rc-sm: 22px; --rb: 999px; --ri: 16px; --rq: 999px; --rim: 18px; --rs: 38px; --rch: 999px; --rtag: 8px; --rseg: 999px; --ropt: 18px; --rbub: 20px; --rrole: 36px; --rtoast: 22px; --rday: 50%;
   --cbd: 0 solid transparent; --csh: none; --ibd: 0 solid transparent; --ibg: #fff; --focus: var(--pri); --btn-fs: 17px; --btn-w: 600; --hdr: 60px; --apphdr: 72px; --fs-large: 34px; --fs-bar: 17px; --fs-sec: 20px; --w-row: 400; --chip-bd: transparent; --on-bg: var(--pri); --on-ink: #fff; --ms-h: 50px; --qbg: rgba(120, 110, 120, 0.12); --qh: 46px;

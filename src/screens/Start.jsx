@@ -13,7 +13,7 @@ const SP_STARS = [
   { x: 300, y: 728, r: 6, c: '#f0a43a', s: 0.7 },
 ];
 const easeInBack = (t) => { const c1 = 1.70158, c3 = c1 + 1; return c3 * t * t * t - c1 * t * t; };
-const LOADING = '로딩중입니다...'.split('');
+const LOADING = '로딩 중입니다...'.split('');
 const yank = (T, start) => { if (T <= start) return 0; if (T >= start + 0.55) return 600; return 600 * easeInBack((T - start) / 0.55); };
 
 export function Splash({ out, onSkip }) {

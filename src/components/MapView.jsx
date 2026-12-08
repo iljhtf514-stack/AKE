@@ -38,7 +38,7 @@ export const pinHTML = (p, sel, r = 0) => {
   const s = p.s;
   const cls = s.kind === 'partner' ? 'app' : s.kind === 'public' && !s.verified && !s.price && !s.k ? 'dimmed' : 'pub';
   const tag = p.match != null ? `<em>${p.match}%</em>` : p.price ? `<b>${esc(p.price)}</b>` : '';
-  const stamp = cls === 'app' ? `<span class="stamp" title="에이크 입점 · 앱 주문">${STAMP}</span>` : '';
+  const stamp = cls === 'app' ? `<span class="stamp" title="iAKE 입점 · 앱 주문">${STAMP}</span>` : '';
   return `<div class="pin2 v2 ${cls}${tag ? '' : ' solo'}${sel ? ' sel' : ''}" data-r="${r}" title="${esc(s.name)}"><div class="pb">${stamp}<i></i>${tag}</div><div class="tip"></div><span class="pn">${esc(p.name)}</span></div>`;
 };
 const meHTML = (kind) => `<div class="me-dot ${kind === 'gps' ? '' : 'place'}"></div>`;
